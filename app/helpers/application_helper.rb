@@ -41,6 +41,60 @@ module ApplicationHelper
       { label: "back end", empty: false }
     end
   end
+
+  # How much room a photograph's picture will take, and that it can wait until it is scrolled to — for a page of forty of
+  # them, which a year of the gallery can be, nothing is fetched until it is near enough to be seen. A photograph nothing
+  # is known of is simply fetched at once, since there is no telling how much room to keep for it
+  def lazy_picture( photo )
+    width, height = photo.web_size
+    width ? { width: width, height: height, loading: "lazy" } : {}
+  end
+
+  # What a page of the gallery is called: a year, or what has no year, at its top and on its square of the map. Page zero, the featured works, is
+  # called nothing to a guest — no title at its top, no lettering on its square — and the name here is the back end's, and a screen reader's
+  def gallery_page_title( page )
+    case page
+    when YearMap::FEATURED then "the featured works"
+    when YearMap::UNDATED then "sometime"
+    else page
+    end
+  end
+
+  # Where a page of the gallery is. Page zero is the gallery's own address; every other page asks for itself by name
+  def gallery_page_path( page )
+    page == YearMap::FEATURED ? see_path : see_path( year: page )
+  end
+
+  # Where a square on the map of the years leads: a year to that year's own page, a trip or an event listed by hand to its
+  # album — or, an album of one photograph being no more than the photograph, to that photograph on its year's page
+  def year_map_path( entry )
+    return gallery_page_path( entry.year ) if entry.year_tile?
+    return album_path( entry.album ) if entry.album.photos.size > 1
+    see_path( year: entry.year, anchor: "album-#{ entry.album.identifier }" )
+  end
+
+  # One line of the lettering on a square of the map of the years, with the width of its text in ems — what the stylesheet sizes it by,
+  # so that it runs from one side of its square to the other. The width is that of the text as it is read, not as it is written: tags
+  # and entities out. Never a line in small caps, whatever it says: a browser makes them out of capitals at a share of their size that is its own — a
+  # lowercase letter is 0.7 of its capital in Chromium and 0.8 in Firefox, so the width of such a line in ems cannot be known — and a word that is all
+  # lowercase, in capitals fitted to the width of its square, looks as small caps would
+  def year_map_line( css_class, text )
+    ems = ArialBold.ems( CGI.unescapeHTML( strip_tags( text.to_s ) ) )
+    tag.span( text, class: css_class, style: ( "--label_ems: #{ ems }" if ems.positive? ) )
+  end
+
+  # What a button of the footer says: the page before the one being shown, the page after it or — on page zero, which has no title and no
+  # place in the order of the years, and leads on to the newest — the last one, of the kind of page it is: a year's, an event's or a still's.
+  # Where the last year is the current one, entire, it is this year — to: the page the button leads to
+  def gallery_step_label( step, kind = :year, to: nil )
+    step = :this if step == :last && kind == :year && to == Date.current.year
+    "#{ step } #{ kind }"
+  end
+
+  # A button of the footer menu: a link set like the send button of the contact form — a filled squircle behind it, which squircle_fill_controller.js draws, and its label in the colour of the page's background
+  def footer_button( label, path )
+    tag.span( link_to( label, path, data: { controller: "blink-on-press" } ), class: "footer_button", data: { controller: "squircle-fill" } )
+  end
 end
 
 #	application_helper.rb

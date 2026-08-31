@@ -1,0 +1,67 @@
+
+<section id="gallery">
+	<%= render "year_map", map: @map, page: @page %>
+	<%# page zero, the featured works, has no heading: it is where the gallery opens, and says nothing of itself %>
+	<% if @page.present? && @page != YearMap::FEATURED %><h2 class="gallery_heading<%= " undated" if @page == YearMap::UNDATED %>"><%= gallery_page_title( @page ) %></h2><% end %>
+	<% if @albums.empty? %>
+		<p>Nothing here yet.</p>
+	<% end %>
+
+	<% @albums.each do |album| %>
+		<% photos = album.photos.to_a %>
+		<% if photos.size == 1 %>
+			<div id="album-<%= album.identifier %>" class="album_solo <%= "draft" unless album.published? %>">
+				<%= image_tag photos[ 0 ].web_image, class: "album_photo", draggable: false, data: ( admin? ? {} : { controller: "dwell-tracker", dwell_tracker_photo_id_value: photos[ 0 ].id } ), **lazy_picture( photos[ 0 ] ) %>
+				<%#= image_tag photos[ 0 ].image, class: "album_photo", draggable: false, data: ( admin? ? {} : { controller: "dwell-tracker", dwell_tracker_photo_id_value: photos[ 0 ].id } ) %>
+				<%#= photo_tag photos[ 0 ].image, class: "album_photo", draggable: false, data: ( admin? ? {} : { controller: "dwell-tracker", dwell_tracker_photo_id_value: photos[ 0 ].id } ) %>
+				<p class="album_meta">
+					<% if album.title.present? %><span class="album_title"><%= smart_quotes( album.title ) %></span><% end %>
+					<%= render "photos/info", photo: photos[ 0 ] %>
+				</p>
+				<%= link_to "Edit album", edit_album_path( album ), class: "photo_edit_link" if admin? %>
+			</div>
+		<% else %>
+			<%= link_to album_path( album ), id: "album-#{ album.identifier }", class: "album_cover_flow #{"draft" unless album.published?}" do %>
+				<div class="cover_flow_stage" data-controller="cover-flow-depth">
+					<% if photos[3] %><%= photo_tag photos[3].web_image, class: "cover_flow_hint cover_flow_hint_left", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", medallion_physics_max_drag_fraction_value: "0.015", medallion_physics_scroll_kick_value: "0.25", cover_flow_depth_target: "hint" } %><% end %>
+					<%#= image_tag photos[3].web_image, class: "cover_flow_hint cover_flow_hint_left", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", medallion_physics_max_drag_fraction_value: "0.015", medallion_physics_scroll_kick_value: "0.25", cover_flow_depth_target: "hint" } %>
+					<%#= photo_tag photos[3].image, class: "cover_flow_hint cover_flow_hint_left", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", medallion_physics_max_drag_fraction_value: "0.015", medallion_physics_scroll_kick_value: "0.25", cover_flow_depth_target: "hint" } %>
+					<% if photos[1] %><%= image_tag photos[1].web_image, class: "cover_flow_side cover_flow_side_left", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", cover_flow_depth_target: "side" } %><% end %>
+					<%#= image_tag photos[1].web_image, class: "cover_flow_side cover_flow_side_left", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", cover_flow_depth_target: "side" } %>
+					<%#= photo_tag photos[1].image, class: "cover_flow_side cover_flow_side_left", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", cover_flow_depth_target: "side" } %>
+					<% if photos[0] %><%= image_tag photos[0].web_image, class: "cover_flow_cover", draggable: false, data: ( admin? ? {} : { controller: "dwell-tracker", dwell_tracker_photo_id_value: photos[0].id } ) %><% end %>
+					<%#= image_tag photos[0].image, class: "cover_flow_cover", draggable: false, data: ( admin? ? {} : { controller: "dwell-tracker", dwell_tracker_photo_id_value: photos[0].id } ) %>
+					<%#= photo_tag photos[0].image, class: "cover_flow_cover", draggable: false, data: ( admin? ? {} : { controller: "dwell-tracker", dwell_tracker_photo_id_value: photos[0].id } ) %>
+					<% if photos[2] %><%= image_tag photos[2].web_image, class: "cover_flow_side cover_flow_side_right", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", cover_flow_depth_target: "side" } %><% end %>
+					<%#= image_tag photos[2].web_image, class: "cover_flow_side cover_flow_side_right", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", cover_flow_depth_target: "side" } %>
+					<%#= photo_tag photos[2].image, class: "cover_flow_side cover_flow_side_right", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", cover_flow_depth_target: "side" } %>
+					<% if photos[4] %><%= photo_tag photos[4].web_image, class: "cover_flow_hint cover_flow_hint_right", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", medallion_physics_max_drag_fraction_value: "0.015", medallion_physics_scroll_kick_value: "0.25", cover_flow_depth_target: "hint" } %><% end %>
+					<%#= image_tag photos[4].web_image, class: "cover_flow_hint cover_flow_hint_right", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", medallion_physics_max_drag_fraction_value: "0.015", medallion_physics_scroll_kick_value: "0.25", cover_flow_depth_target: "hint" } %>
+					<%#= photo_tag photos[4].image, class: "cover_flow_hint cover_flow_hint_right", draggable: false, data: { controller: "medallion-physics", medallion_physics_bounds_selector_value: ".cover_flow_cover", medallion_physics_max_drag_fraction_value: "0.015", medallion_physics_scroll_kick_value: "0.25", cover_flow_depth_target: "hint" } %>
+				</div>
+				<%= render "caption", album: album %>
+			<% end %>
+			<%= link_to "Edit album", edit_album_path( album ), class: "photo_edit_link" if admin? %>
+		<% end %>
+	<% end %>
+</section>
+
+<% content_for :footer_menu do %>
+	<%# the gallery runs from the most recent to the oldest, so the page after this one — the more recent — comes first from left to right %>
+	<%= footer_button( gallery_step_label( :next ), gallery_page_path( @newer_page ) ) if @newer_page %>
+	<%# page zero's only button says "last year" and no more: it has no place in the order of the years, and what it leads to is the newest %>
+	<%= footer_button( gallery_step_label( @page == YearMap::FEATURED ? :last : :previous, :year, to: @older_page ), gallery_page_path( @older_page ) ) if @older_page %>
+<% end %>
+
+<%#
+	index.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

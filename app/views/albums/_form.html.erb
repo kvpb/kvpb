@@ -1,0 +1,74 @@
+<%= form_with model: album, url: ( album.persisted? ? album_path( album ) : see_path ), scope: :album do |form| %>
+	<% if album.errors.any? %>
+		<ul class="errors">
+			<% album.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+		</ul>
+	<% end %>
+
+	<%= form.label :title, "Title" %>
+	<div class="text_field_glass" data-controller="squircle-dash-border">
+		<%= form.text_field :title %>
+	</div>
+
+	<%= form.label :location, "Location" %>
+	<div class="text_field_glass" data-controller="squircle-dash-border">
+		<%= form.text_field :location %>
+	</div>
+
+	<%= form.label :description, "Description" %>
+	<div class="text_field_glass" data-controller="squircle-dash-border">
+		<%= form.text_area :description %>
+	</div>
+
+	<%= form.label :cover_photo, "Cover photo" %>
+	<%= form.file_field :cover_photo, accept: "image/*" %>
+	<p class="field_hint">Optional. Defaults to the first photo.</p>
+
+	<%= form.label :photos, "Photos" %>
+	<%= form.file_field :photos, multiple: true, accept: "image/*" %>
+	<p class="field_hint">
+		Newly selected photos are added to the album; existing ones stay. Taken on, shown on the album, is read from the photos' own EXIF automatically — oldest shot to most recent — not typed in here.
+		<%= "Currently: #{ album.captured_period_label }." if album.captured_period_label.present? %>
+	</p>
+
+	<%= form.label :featured do %>
+		<%= form.check_box :featured %> Featured work
+	<% end %>
+	<p class="field_hint">The gallery opens on its featured works, under the map of the years, with no title. A featured work is shown there as well as on the page of its year and in its album. While nothing is featured there is no such page, and the gallery opens on the newest year. Whether the map also has a square of its own for them is set in the settings.</p>
+
+	<%= form.label :map_listed do %>
+		<%= form.check_box :map_listed %> List on the map of the years
+	<% end %>
+	<p class="field_hint">Adds this album, a trip or an event say, as a square of its own on the map at the foot of the gallery, placed among the years by its own date. Every year already has its own square, shown by the photograph visitors have looked at longest.</p>
+
+	<%= form.label :map_title, "Title on the map" %>
+	<div class="text_field_glass" data-controller="squircle-dash-border">
+		<%= form.text_field :map_title %>
+	</div>
+	<p class="field_hint">Optional. Blank takes the album's own title, or just its dates.</p>
+
+	<% if album.persisted? && album.photos.size > 1 %>
+		<%= form.label :map_photo_id, "Picture on the map" %>
+		<%= form.select :map_photo_id, album.photos.map { |photo| [ "Photo #{ photo.position }", photo.id ] }, include_blank: "The one visitors have looked at longest" %>
+		<p class="field_hint">Optional. One of this album's own photographs.</p>
+	<% end %>
+
+	<%= form.label :published_at, "Publish at" %>
+	<%= form.datetime_field :published_at, value: album.published_at&.strftime( "%Y-%m-%dT%H:%M" ) %>
+	<p class="field_hint">Blank stays a draft. A future date schedules it. Now or the past publishes it immediately.</p>
+
+	<%= form.submit album.persisted? ? "Save changes" : "Create album" %>
+<% end %>
+
+<%#
+	_form.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

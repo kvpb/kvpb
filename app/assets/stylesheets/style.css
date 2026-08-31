@@ -85,9 +85,71 @@ and then out would draw the logotype in the wrong shapes first */
 	--stone-text-blend: multiply; /* dark text absorbed into pale stone */
 }
 
+/* the gallery is the one section built around images rather than text, so nothing on it — nav, header, footer, background included, all the way out past #gallery/#album's own boundary — should read at the same full strength the rest of the site's own monochrome does. Redefining the tokens themselves, not a filter over the page, is what lets that reach navigation/header/footer/background at all (a filter on some wrapping element would catch the photos too, and there's no way to carve them back out of a filter afterward) while leaving actual photos untouched by construction: an <img>'s own pixels never consult a CSS custom property to begin with. Two passes bring every value here: first ordinary colors (--color-twitter, --color-github, --color-youtube) get desaturated to their own equivalent gray — luminance, not a flat average, per the standard BT.709 weights (0.2126R + 0.7152G + 0.0722B), same as any real grayscale conversion — then every value, including fg/bg/mid which were already gray, moves 20% of its own distance from mid-gray (128) back toward it: true black lightens 10% of the full 0-255 range, true white darkens by that same 10%, exactly mirroring contrast(80%) as a formula but computed by hand here since a filter can't be scoped this way. --color-title is the one exception, mirroring contrast(90%) instead — half that shift — so a photo's or album's own title (like an article's own headline outside the gallery entirely) still reads close to true black against the rest of this section's own de-contrasted chrome, rather than fading to the same reduced strength as everything around it */
+body.gallery_page{
+	--color-fg: rgb( 26, 26, 26 );
+	--color-title: rgb( 13, 13, 13 );
+	--color-bg: rgb( 230, 230, 230 );
+	--color-muted: rgb( 94, 94, 94 );
+	--color-hover: rgba( 26, 26, 26, 0.9 );
+	--color-faint: rgb( 210, 210, 210 );
+	--color-mid: rgb( 146, 146, 146 );
+	--color-border: rgb( 186, 186, 186 );
+
+	--color-twitter: rgb( 133, 133, 133 );
+	--color-github: rgb( 58, 58, 58 );
+	--color-youtube: rgb( 58, 58, 58 );
+	--color-danger: rgb( 78, 78, 78 );
+	--color-success: rgb( 83, 83, 83 );
+}
+:root[data-theme="dark"] body.gallery_page{
+	--color-fg: rgb( 230, 230, 230 );
+	--color-title: rgb( 242, 242, 242 );
+	--color-bg: rgb( 26, 26, 26 );
+	--color-muted: rgb( 162, 162, 162 );
+	--color-hover: rgba( 230, 230, 230, 0.9 );
+	--color-faint: rgb( 77, 77, 77 );
+	--color-mid: rgb( 110, 110, 110 );
+	--color-border: rgb( 70, 70, 70 );
+
+	--color-danger: rgb( 139, 139, 139 );
+	--color-success: rgb( 177, 177, 177 );
+}
+@media ( prefers-color-scheme: dark ){
+	:root:not([data-theme="light"]) body.gallery_page{
+		--color-fg: rgb( 230, 230, 230 );
+		--color-bg: rgb( 26, 26, 26 );
+		--color-muted: rgb( 162, 162, 162 );
+		--color-hover: rgba( 230, 230, 230, 0.9 );
+		--color-faint: rgb( 77, 77, 77 );
+		--color-mid: rgb( 110, 110, 110 );
+		--color-border: rgb( 70, 70, 70 );
+
+		--color-danger: rgb( 139, 139, 139 );
+		--color-success: rgb( 177, 177, 177 );
+	}
+}
+/* html's own background-color (declared below, unconditionally) is what actually shows through as the page's true canvas — the one background not subject to normal stacking order at all, painted beneath even #backdrop's own negative z-index, which is exactly why #backdrop is visible over it in the first place. body itself painting var(--color-bg) directly, tried first, broke that: body is an ordinary in-flow box, so its own background paints in its own, later stacking step, ahead of #backdrop's negative one, blotting the emblem out entirely. :has() lets html read the same gallery_page state one of its own descendants carries without needing to duplicate --color-bg's redefinition down on body only to have it not reach the one element (html) that actually needs it */
+html:has( body.gallery_page ){
+	--color-bg: rgb( 230, 230, 230 );
+}
+/* :root IS html — [data-theme] and :has() both have to land on that same one element, not chained as ancestor/descendant, which would ask for an html nested inside itself */
+html[data-theme="dark"]:has( body.gallery_page ){
+	--color-bg: rgb( 26, 26, 26 );
+}
+@media ( prefers-color-scheme: dark ){
+	html:not([data-theme="light"]):has( body.gallery_page ){
+		--color-bg: rgb( 26, 26, 26 );
+	}
+}
+
 /* every element eases between its light and dark colors instead of snapping, so flipping the theme reads as one smooth cut rather than a harsh jump; elements with their own transition (the toggle, the wordmark) override this outright rather than merging with it, which is fine since those already resolve to the same 1/4s */
 *{
 	transition: background-color .25s ease, color .25s ease, border-color .25s ease, fill .25s ease, stroke .25s ease, filter .25s ease;
+}
+/* a full second here, not the sitewide quarter — gallery_theme_controller.js adds gallery_page one animation frame after this page's own first paint specifically so this duration has a real "before" state to shift the whole page's colors from, all the way out to chrome nothing else in the section otherwise touches. transition-duration alone, not the shorthand, is deliberate: redeclaring transition here would silently reset the property list/easing above back to their initial values instead of just slowing them down */
+body.gallery_page *{
+	transition-duration: 1s;
 }
 
 html{
@@ -869,9 +931,181 @@ form input[type="submit"]{
 	margin: 2em auto 0;
 	font-size: 13pt;
 }
+
+/* one Cover Flow stage per album, stacked down the page — only the stage itself goes full-bleed, the same -1em/+1em pair that cancels body's right padding on the album's own page. The caption below stays put, subject to the ordinary margins like everything else */
+.album_cover_flow{
+	display: block;
+	margin: 0 0 3em 0;
+}
+/* a#read/#see/etc — small text sitting on a plain background — reads as "this is blinking to get your attention" the way a:hover's own site-wide blink intends. The exact same animation on this link instead swallows three full photos and their captions into nothing once a second, since the blink is opacity on the link itself and everything inside an <a> is exactly as opaque as the <a> is: not "clickable," just broken. The color shift a:hover also sets stays, same as any other link — only the animation needs turning off here */
+.album_cover_flow:hover{
+	animation: none;
+}
+.album_cover_flow.draft, .album_solo.draft{
+	opacity: 0.6;
+}
+/* a one-photo album isn't a Cover Flow — there's nothing to flow through, so it's just the photo itself, full-bleed like .album_photo already is on the album's own page, sitting here unlinked. No gap between the photo and .album_meta below it: .album_meta already carries its own top margin, the same one that alone spaces a real album's caption under its Cover Flow stage — adding a flex gap on top of that here doubled the space above this one, reading as room held open for a title once that title wasn't there to fill it */
+.album_solo{
+	display: flex;
+	flex-direction: column;
+	margin: 0 0 3em 0;
+}
+/* unselectable like the nav/header/footer chrome around it — the caption below is a sibling, not a descendant, of this stage, so it keeps the site's normal text selection untouched without needing an override rule of its own */
+/* clipped sideways only. The side and tertiary covers are kept between the top and bottom of the center cover by medallion_physics_controller.js itself (boundsSelector), and rebound off them; an overflow:hidden here as well cut off whatever a bounce still carried past, in a flat line across the photograph. Left and right, the stage still has to hold back what the 3D lean and the shared perspective push past its edges, or the page would scroll sideways */
+/* height is auto now, not a guessed vh/px number retuned by hand every time a cover's own aspect ratio changes — min-height only keeps an unusually wide, short cover from collapsing the whole stage down too far, well below what even the tallest side/tertiary cover (max-height:45vh) could otherwise want to use */
+.cover_flow_stage{
+	position: relative;
+	min-height: 160px;
+	margin-right: -1em;
+	width: calc( 100% + 1em );
+	/*overflow: hidden;*/
+	overflow-x: clip;
+	overflow-y: visible;
+	perspective: 1600px;
+	user-select: none;
+	-webkit-user-select: none;
+}
+/* never cropped — the whole photo always shows, at whatever height its own aspect ratio and the 60% width cap come out to. In normal flow, unlike the side/tertiary covers below, specifically so its own rendered size is what gives the stage a real height in the first place: a stage with only absolutely positioned children collapses to zero height on its own, which is exactly what forced a guessed vh/px number here before. position:relative (not the default static) purely so z-index still applies — z-index is a no-op on a statically positioned box — letting this still paint over the absolutely positioned side/tertiary covers despite sitting in normal flow */
+.cover_flow_cover{
+	position: relative;
+	display: block;
+	margin: 0 auto;
+	width: auto;
+	max-width: 60%;
+	height: auto;
+	max-height: 60vh;
+	object-fit: contain;
+	z-index: 3;
+}
+/* the side covers ride the same shared perspective as the stage itself, so both lean away at a consistent angle rather than each carrying its own vanishing point */
+/* the two outermost things in the stage — a side cover if there are only 2 or 3 photos, or the gray hint behind it if there are more — reach the true left/right edge of the stage, same as the center cover's own full-bleed edge. Never cropped, same as the center cover: width and height are both auto, each capped by its own max- so the box always shrink-wraps its own photo at that photo's real aspect ratio instead of ever slicing one to fit a fixed box or forcing a fixed height that would just as often leave the wrong side of the photo letterboxed */
+/* full opacity, same as the center cover — real Cover Flow never dims a cover for being off to the side, depth reads off the rotation alone */
+/* max-height in vh, not a percentage of the stage — the stage's own height is auto now, and a percentage height only ever resolves against a containing block whose own height is explicitly set, top/left percentages further down being the one exception that still works fine against an auto-height parent */
+.cover_flow_side{
+	position: absolute;
+	top: 50%;
+	height: auto;
+	max-height: 45vh;
+	width: auto;
+	max-width: 38%;
+	object-fit: contain;
+	z-index: 2;
+	will-change: translate;
+}
+/* transform-origin left at its own default (center) rather than pinned to either edge — pivoting there is what makes the two halves of the same tilted card lean in opposite directions instead of one edge just sitting still while the whole card leans away from it: the lateral half (the outer edge, toward the stage's own edge) comes forward toward the viewer, the medial half (the inner edge, toward the center cover) recedes toward the background, the same way a real card fanned out from a stack would. translateY(-50%) is what the fixed top:8%/height:84% pairing used to do on its own before height went auto above — top:50% alone would pin the box's own top edge, not its center, to the stage's own vertical middle; translateY and rotateY land in the same transform property, harmlessly, since one only ever moves along Y and the other only ever rotates around Y — a wiggle from medallion-physics still lands cleanly on top of this through the separate translate property, same as before */
+.cover_flow_side_left{
+	left: 0;
+	transform: translateY( -50% ) rotateY( 60deg );
+}
+.cover_flow_side_right{
+	right: 0;
+	transform: translateY( -50% ) rotateY( -60deg );
+}
+/* wiggles the same way the about-me medallion does — spring physics kicked by a sudden change in scroll speed, not steady scrolling — but through element.style.translate rather than transform: the side cover's own rotateY lean above already lives in transform, and translate is its own independent CSS property precisely so this can drift the photo without overwriting that lean. The center cover never gets the controller at all, so it alone stays put while the two side covers around it wiggle */
+/* the actual 4th/5th photo, not a placeholder — a flat gray block standing in for "something's further back" read as a stray drop-shadow rather than part of the same photo stack, since it carried no photographic texture of its own to tie it to its neighbors. A real photo fixes that outright. transform-origin stays pinned to its own outer edge here, unlike the side cover's own center pivot just above: pivoting a box at center would swing its own lateral half far enough into positive z that, combined with the stage's shared perspective, it visibly outgrows and bleeds past the side cover in front of it instead of reading as a smaller, further-back card. Pinning the pivot to the edge keeps its whole box between the stage's own resting plane and the background, the same one-directional lean the side cover used before it got a center pivot of its own, just at a shallower angle — less exaggerated, per the side cover's own steeper lean below. Real Cover Flow — the actual reference this is chasing — never fades, dims, or desaturates a single cover no matter how far back it sits: every one of them stays exactly as sharp and full-color as the one in front, depth read entirely off the rotation angle and nothing else, so no opacity/saturate/mask-fade here either, same crisp hard edge the side cover already gets. Never cropped either, same as the side cover just above and the center cover before it: width and height are both auto, each capped by its own max-, so the box shrink-wraps its own photo instead of forcing a fixed height that leaves a transparent letterboxed gap the side cover's own gap could otherwise line up with and bleed a second photo's pixels through both at once. max-height stays well under the side cover's own 45vh, deliberately, and in vh for the same reason the side cover's own is (the stage's own height is auto, so a percentage wouldn't resolve at all) — a tall-ish photo landing here without that ceiling renders far closer to the side cover's own size than something sitting further back in the stack ever should, and reads as oversized rather than receding. This flat vh figure is only ever the fallback, though: it's a fixed ceiling, not a fraction of whatever the side cover in front of it actually rendered at, so a wide side cover (short) paired with a portrait tertiary (naturally tall) could still let the tertiary come out taller than the side cover despite both ceilings being what they are — cover_flow_depth_controller.js measures the side cover's real height once its image has loaded and overrides this inline with a true fraction of that, which always wins over this since an inline style beats a class selector regardless of source order. It wiggles too — same controller, in the view, with its own max-drag-fraction/scroll-kick values overridden well below the side covers' own defaults — so it drifts noticeably less than they do: real parallax has whatever's further back moving less across the same physical shake, and matching that here is what feigns the stack actually having depth instead of every layer just wiggling in lockstep */
+.cover_flow_hint{
+	position: absolute;
+	top: 50%;
+	height: auto;
+	max-height: 22vh;
+	width: auto;
+	max-width: 28%;
+	object-fit: contain;
+	z-index: 1;
+	will-change: translate;
+}
+.cover_flow_hint_left{
+	left: 1%/*0*/;
+	transform-origin: left center;
+	transform: translateY( -50% ) rotateY( 20deg );
+}
+.cover_flow_hint_right{
+	right: 1%/*0*/;
+	transform-origin: right center;
+	transform: translateY( -50% ) rotateY( -20deg );
+}
+/* sized like a nav entry (#see/#read/etc's own 16pt) — the gallery's own titles are meant to read with the same weight as a section of the site, not as a caption line underneath one. color is explicit, not inherited, because its parent .album_meta sets its own color to --color-mid for the author/date/location line beneath — without an override here the title would fade to that same muted gray instead of standing out from it */
+.album_title{
+	font-family: /*'Helvetica Now', 'Helvetica Neue LT', */'Arial', sans-serif;
+	font-weight: 900;
+	font-size: 16pt;
+	color: var( --color-title );
+	display: block;
+}
+/* title, then author, location, date, and the lens with the camera — one line, the lens first and a comma between them — each on its own line — both here (the caption stacked under a Cover Flow entry) and in .album_header on the album's own page (real <p> tags there, already block on their own). Formatted like the timeline's own secondary metadata (.timeline_dates/.timeline_location) — letter-spaced, and not set in capitals, which would hide how what they say is capitalized, as its language has it, proper nouns and no more — rather than plain body text, since this is the same kind of "when/where/by what" line the timeline already has a established look for, but in the page's own text colour like any other text of it: clear on its background, not muted */
+.album_author, .album_location, .album_date, .album_gear{
+	font-size: 9pt;
+	color: var( --color-fg );
+	letter-spacing: 0.5pt;
+	display: block;
+	margin: 0.2em 0 0 0;
+}
+.album_meta{
+	font-size: 9pt;
+	color: var( --color-fg );
+	margin: 0.75em 0 0 0;
+}
+/* each photo's own entry on the album's own page: image, its own info (read straight off that one Photo, not the album's aggregate), and its edit link, grouped tightly so .album_photos' own gap reads as space between photos rather than between an image and its own caption */
+.album_photo_entry{
+	display: block;
+}
 .photo_edit_link{
 	display: block;
 	margin: 0.75em 0 0 0;
+}
+/* overrides the generic header{display:flex;flex-direction:row} — title, author, and date need to stack, not sit in a row */
+.album_header{
+	display: block;
+	margin: 1em 0;
+}
+/* the title of an album's own page, at the size of a year's on the gallery's own: that of the Japanese line of the wordmark and of the header, 24pt */
+.album_title_large{
+	font-size: 24pt;
+	color: var( --color-title );
+	margin: 0;
+}
+.album_description{
+	max-width: 40em;
+	margin: 1em 0;
+}
+.album_photos{
+	display: flex;
+	flex-direction: column;
+	gap: 1em;
+}
+/* written passages sit in the same single column the photos run down, so the album reads as one
+continuous piece rather than prose and pictures in separate zones. The extra top margin is what
+separates a new stretch of writing from the photo it follows, .album_photos' own 1em gap being tuned
+for the space between two photographs instead */
+.album_passage{
+	max-width: 40em;
+	margin: 1.5em 0 0.5em 0;
+}
+/* a section opening — the dated chapter heading of a long album. Sized and weighted off .subheadline,
+the journal's own equivalent rank, rather than a size picked independently here */
+.album_passage_heading{
+	font-family: /*'Helvetica Now', 'Helvetica Neue LT', */'Arial', sans-serif;
+	font-weight: 900;
+	text-transform: uppercase;
+	font-size: 20px;
+	line-height: 1.3;
+	margin: 0 0 0.5em 0;
+	color: var( --color-title );
+}
+/* no max-width of its own — .album_passage above already holds the whole block to a reading measure,
+the same 40em .album_description is held to */
+.album_passage_body{
+	margin: 0;
+}
+/* full-bleed: the 1em cancels out body's own padding on the right, the same distance the nav already keeps main clear of on the left, so the photo reaches the true window edge on both sides without needing to know the nav's own width */
+.album_photo{
+	width: calc( 100% + 1em );
+	max-width: calc( 100% + 1em );
+	height: auto;
+	display: block;
+	margin-right: -1em;
+	user-select: none;
+	-webkit-user-select: none;
 }
 
 .pagination{
@@ -883,6 +1117,205 @@ form input[type="submit"]{
 	text-transform: uppercase;
 	letter-spacing: 1pt;
 	font-size: 10pt;
+}
+/* the page of the gallery being shown — a year, or sometime; the featured works, page zero, are titled nothing — said once at its top: every photograph below carries its own date, but a year with forty of them in a row would otherwise never say which year it is. Set at the exact size of the Japanese line of the wordmark and of the header, 24pt (#line_3_logotype, #section_label_ja), and centered over the photographs below it: it is the title of the page, and the page is a year. Still the site's own h2 otherwise; its top margin the bottom one's, 0.4em, the map of the years being above it, and its right one taken back, by the body's padding, 12pt, which is the 1em the photographs take back, so that it runs to the window's edge as they do. A thick rule runs out from either side of it, from the left edge of the photographs to the right edge of the window, as wide as the strokes of its digits and in the same colour, so that the year is set on a line, as the dateline of a front page is */
+.gallery_heading{
+	display: flex;
+	align-items: center;
+	gap: 0.3em;
+	font-size: 24pt;
+	text-align: center;
+	margin-top: 0.4em;
+	margin-right: -12pt;
+	color: var( --color-title );
+}
+.gallery_heading::before, .gallery_heading::after{
+	content: "";
+	flex: 1 1 0;
+	height: 0.15em;
+	background-color: currentColor;
+}
+/* the albums with no date, "sometime", in small caps: lowercase in the page, capitals as small as lowercase letters are on the screen */
+.gallery_heading.undated{
+	font-variant: small-caps;
+}
+/* page zero, the featured works, has no heading: its first picture comes straight after the map, set as far off it as one album is from the next — 3em, the bottom margin of .album_solo, which is what the eye sees of empty room between the last line of a caption and the next picture, 52px with the line's own leading, the map's tiles resting a twentieth inside their cells for the rest. It was 10em, as far as two pictures are from each other measured from one picture's bottom to the next one's top, which counts the caption between them: 160px of nothing, "ridiculously big" */
+.year_map + .album_solo, .year_map + .album_cover_flow{
+	margin-top: 3em;
+}
+/* a page of the gallery fits the window sideways, whatever a browser counts as reaching past it: the photographs, the map and the year's rules run to its right edge exactly, by design, and nothing of the page is to scroll across */
+body[data-controller~="gallery-theme"]{
+	overflow-x: hidden;
+}
+/* the map of the years at the top of every page of the gallery, and again in the navigation on the gallery's own pages — which it is not, for the present: the render is commented out of _navigate.html.erb, and all that is for it is kept below: squares in a grid, seven across here unless --year_map_columns says otherwise, each a year or something listed by hand. The grid is the container every size in it is taken from — --year_map_tile is the width of one cell, worked out from the grid's own — so the text in a square and the room it takes scale with the cell, whatever the width of the page or of the column the grid sits in. No gap between cells and no margin around it: from the left edge of the column, where the photographs start, to the right edge of the window, where they end — the 1em of the body's padding, which a margin of -1em takes back, as it does for them. A square never grows past its own cell, and only the square of the page being shown fills it, so that one, when it is the farthest to the side, is flush with the left border of the body or the right border of the window and goes no further; the others, smaller, are that much short of it. */
+.year_map{
+	--year_map_gap: 0px;
+	--year_map_rest: 0.9;
+	--year_map_hover: calc( ( 1 + var( --year_map_rest ) ) / 2 );
+	--year_map_tile: calc( ( 100cqw - ( var( --year_map_columns, 7 ) - 1 ) * var( --year_map_gap ) ) / var( --year_map_columns, 7 ) );
+	container-type: inline-size;
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat( var( --year_map_columns, 7 ), minmax( 0, 1fr ) );
+	gap: var( --year_map_gap );
+	margin: 0 -1em 0 0;
+}
+/* a cell is laid out at the size its square has when it is the year being shown, and the square rests a share smaller — --year_map_rest is how much — and, pointed at, grows halfway back — --year_map_hover — so that it never grows past the cell it is in, nor into the square of the year being shown. No overflow:hidden and no background of its own: the picture and its lettering are cut together to a power-5 squircle by squircle_clip_controller.js, on .year_map_clip below, and anything behind them would show in the four corners it takes off. scale, not transform, so that growing and the page's own transforms never meet; 250ms, like the rest of the site's transitions, and no overshoot, which would be growing past the cell after all. A border round it, the same as the one round the page's letters — a pixel of the page's own colour — drawn on the square and not on what is inside it, whose clip-path would cut it off: so that it follows the squircle */
+.year_map_tile{
+	position: relative;
+	display: block;
+	aspect-ratio: 1 / 1;
+	scale: var( --year_map_rest );
+	transition: scale 0.25s cubic-bezier( 0.2, 0.8, 0.2, 1 );
+	filter: drop-shadow( 1px 0 0 var( --color-bg ) ) drop-shadow( -1px 0 0 var( --color-bg ) ) drop-shadow( 0 1px 0 var( --color-bg ) ) drop-shadow( 0 -1px 0 var( --color-bg ) );
+}
+/* a photograph under a link isn't small text on a plain background, which is all the blink a:hover gives every link was meant for — same as .album_cover_flow above — so a square grows under the pointer instead — to halfway between its size at rest and the whole of its cell, which is the size of the square of the page being shown, so that it never touches that one — and rises over its neighbours while it does */
+.year_map_tile:hover{
+	animation: none;
+	scale: var( --year_map_hover );
+	z-index: 2;
+}
+/* a square that is pointed at, or in keyboard focus, and is not the year being shown, pulses — contracts and relaxes, smoothly and with no beat in it, a second and a half to the round, round and round. By the scale of its own transform, laid over the scale it is grown or rested at, so that it pulses from where it already stands. :where, so that held down it still blinks, as the rule for that, below, is meant to win */
+.year_map_tile:where( :hover, :focus-visible ):not( [ aria-current="true" ] ){
+	animation: year_map_pulse 1.5s cubic-bezier( 0.37, 0, 0.63, 1 ) infinite;
+}
+@keyframes year_map_pulse{
+	0%, 100%{
+		transform: scale( 1 );
+	}
+	50%{
+		transform: scale( 0.945 );
+	}
+}
+@media ( prefers-reduced-motion: reduce ){
+	.year_map_tile:where( :hover, :focus-visible ):not( [ aria-current="true" ] ){
+		animation: none;
+	}
+}
+/* the year being shown is the one square at its full size at rest: the whole page is that year, so its square stands out of the grid instead of being fenced off in it */
+.year_map_tile[ aria-current="true" ]{
+	scale: 1;
+	z-index: 1;
+}
+/* held down, a square blinks the way the nav's entries do — fast, and driven by blink_on_press_controller.js, which every square carries, as well as by :active, since neither engages reliably on its own. Stated after :hover above, so that it wins while both are true at once */
+.year_map_tile.pressed, .year_map_tile:active{
+	animation-name: blink;
+	animation-duration: 0.1s;
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+	animation-play-state: running;
+	-moz-animation-name: blink;
+	-moz-animation-duration: 0.1s;
+	-moz-animation-timing-function: linear;
+	-moz-animation-iteration-count: infinite;
+	-moz-animation-play-state: running;
+	-webkit-animation-name: blink;
+	-webkit-animation-duration: 0.1s;
+	-webkit-animation-timing-function: linear;
+	-webkit-animation-iteration-count: infinite;
+	-webkit-animation-play-state: running;
+}
+.year_map_image{
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	user-select: none;
+	-webkit-user-select: none;
+}
+/* what the squircle cuts: the picture and, over it, the lettering, which goes a little past the square and is cut off by its shape. Not the border, which is drawn outside, on the square. Clipped as a box too, overflow: clip, since a clip-path cuts what is drawn and not what a browser counts as reaching past the window — the lettering's twentieth over the side of the last square of a row, which made a page that scrolled sideways */
+.year_map_clip{
+	position: absolute;
+	inset: 0;
+	display: block;
+	overflow: clip;
+}
+/* the colour of the page's background — in the gallery its dark white by day and its light black by night — so that the letters read as cut out of the picture, with no border to them and no shadow of any kind. On the picture itself, set to the right at the bottom of the square, a little wider than it — a twentieth over on each side — and cut off by its shape where it goes past, the bottom of the letters included: a year, or a title and its dates. No outline of the navigation's halo: the navigation draws every one of its letters with one, and a square in the navigation is not an entry of it */
+.year_map_label{
+	position: absolute;
+	left: calc( var( --year_map_tile ) * -0.05 );
+	right: calc( var( --year_map_tile ) * -0.05 );
+	bottom: 0;
+	color: var( --color-bg );
+	font-family: /*'Helvetica Now', 'Helvetica Neue LT', */'Arial', sans-serif;
+	font-weight: 900;
+	text-transform: uppercase;
+	text-align: right;
+	white-space: nowrap;
+	font-kerning: none;
+	-webkit-text-stroke: 0;
+	pointer-events: none;
+}
+/* each line 1.1 times as wide as its square, which is what the label is: --label_ems is the width of its text in ems, worked out on the server (ArialBold, by year_map_line), so a font size of 1.1 squares over that is exactly that wide — a year at about half the square. Set without kerning, which is what makes the width worked out exactly the width laid out: a pair like WA would otherwise come up to four in a hundred short. Never more than 0.55 of the square, which is what a line of two or three letters would otherwise come to, and which keeps it set to the right rather than spread. The line box is as tall as a capital, so that the lines sit on each other without a gap of their own; and the last is let down by a twelfth of a capital, so that the square cuts a little off the bottom of the letters as it does off their sides. */
+.year_map_year, .year_map_title, .year_map_date{
+	display: block;
+	font-size: min( calc( var( --year_map_tile ) * 1.1 / var( --label_ems, 2.224 ) ), calc( var( --year_map_tile ) * 0.55 ) );
+	line-height: 0.72;
+}
+.year_map_label > :last-child{
+	margin-bottom: -0.072em;
+}
+.year_map_title + .year_map_date{
+	margin-top: calc( var( --year_map_tile ) * 0.03 );
+}
+@media ( max-width: 40em ){
+	#year_map{
+		--year_map_columns: 2;
+	}
+}
+/* the same map in the navigation, kept and not drawn for the present — _navigate.html.erb has its render commented out — on the gallery's own pages only: two squares across, in the room the navigation has to spare under its entries, scrolling when there are more of them than fit. A taller wrapper makes that room — only where this map is, so no page without it is touched — and the navigation, a flex column, hands what is left of its height to the map. With no margin and no padding, a square only ever growing to fill its own cell; the dates left out, there being no room for them */
+#nav_year_map{
+	--year_map_columns: 2;
+	flex: 1 1 0;
+	min-height: 0;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	align-content: start;
+	overflow-x: hidden;
+	overflow-y: auto;
+	scrollbar-width: thin;
+}
+#nav_year_map .year_map_date{
+	display: none;
+}
+#nav_wrapper:has( #nav_year_map ){
+	height: calc( 100vh - 1em - 5.5em );
+}
+#nav_wrapper:has( #nav_year_map ) nav{
+	height: 100%;
+}
+#print{
+	max-width: 50em;
+	margin: 0 auto;
+}
+.print_image{
+	max-width: 100%;
+	height: auto;
+	display: block;
+}
+.print_caption{
+	margin: 1em 0 0 0;
+}
+.print_title{
+	font-size: 20pt;
+	margin: 0 0 0.5em 0;
+}
+.print_exif{
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.25em 0.75em;
+	margin: 0;
+	font-size: 10pt;
+}
+.print_exif dt{
+	color: var( --color-mid );
+	text-transform: uppercase;
+	letter-spacing: 0.5pt;
+}
+.print_exif dd{
+	margin: 0;
 }
 
 .about_layout{
@@ -1223,6 +1656,33 @@ with an !important — the buttons set their own, 10pt, as the send button's is.
 	font-weight: 900;
 	text-transform: uppercase;
 	letter-spacing: 1pt;
+}
+/* a button of the footer menu, set like the send button of the contact form (.submit_squircle and #contact_form_section form input[type="submit"] above): squircle_fill_controller.js draws its filled squircle, in the colour of the text, behind the link, whose label is in the colour of the
+page's background — Arial 900 in capitals at 10pt, letter-spaced, 0.5em 1.5em of padding. It blinks under the pointer like every link (a:hover, opacity only) while the fill takes the hover colour, as the send button's does. No halo round the label: the one every nav has is in the very colour
+of the label, and would only thicken its letters */
+.footer_button{
+	position: relative;
+	isolation: isolate;
+	display: block;
+	width: fit-content;
+}
+.footer_button a{
+	position: relative;
+	z-index: 1;
+	display: block;
+	padding: 0.5em 1.5em;
+	font-size: 10pt;
+	line-height: normal;
+	color: var( --color-bg );
+	-webkit-text-stroke-width: 0;
+	cursor: pointer;
+}
+/* the label stays in the background colour under the pointer and held down, where a:hover and a:active would turn it to the fill's own */
+.footer_button a:hover, .footer_button a:active{
+	color: var( --color-bg );
+}
+.footer_button:has( a:hover ) .squircle_fill_path{
+	fill: var( --color-hover );
 }
 /* the photograph pivot_photo_controller.js swings in, on one page load in a hundred, after ten seconds of nobody touching the page. position:fixed, so it belongs to the window and not to the page, which scrolls under it. Only halfway in: right is minus half its own width, which puts its middle — and with it the pivot, the middle of its bottom edge — on the window's right edge, so the half of it that is in view is the left one and the other half is out of the room, unlike everything else on the page, which keeps its 19.7734375px from that edge. Placed so that the highest point of the photograph, once the spring has it at rest on its lean, touches the top of the header's text: #section_header's box begins at body's 1em of padding plus the header's 22px of margin above itself, and the photograph's own box begins higher than that by 0.262 of its size, which is how much lower than the top of its box the highest part of the figure lies once it is turned 40 degrees about its pivot (measured on EB145906A7534480030E8A5995278A5B700F368E3B84C2DC190EF99A1460B5DA.PNG's own outline, so it has to be worked out again if the photograph or the lean is changed). Square, like the cutout that stands in for the photograph for now (EB145906A7534480030E8A5995278A5B700F368E3B84C2DC190EF99A1460B5DA.PNG, transparent wherever the figure isn't), and object-fit:cover, so that any other photograph put in its place is cropped to that square, the way the about-me medallion crops its own to its disc. No squircle corners here: a cutout has no frame to round. --pivot-photo-size is what both its width and its offset are worked out from, so it can't come half in at one size and a third in at another; it is the size at which the photograph, at rest, fills the header's height and no more: the header's text runs from body's 1em of padding plus 22px, where the top of its KARL is, down to 115px, where its Japanese line ends, and once it is turned the figure spans 0.808 of the size of its box (from 0.262 to 1.069 of it, measured on the PNG's own outline), so the box is that height over 0.808 — 95px, whatever the width of the window, since the header's own type is set in points and never grows with it. It must be worked out again if the header's type, the photograph or the lean is changed. Hidden until the controller has the image and adds .shown. Under the search overlay (45 and 50), over everything else. Only #pivot_photo_swing takes the pointer: the box around it never turns, and it is the pivot's frame, not something to grab. A fixed box past the window's edge adds nothing to what the page can scroll, so no sideways scrollbar */
 #pivot_photo{

@@ -1,0 +1,204 @@
+require "test_helper"
+
+class YearMapTest < ActiveSupport::TestCase
+  test "its years are the ones something was photographed in, the newest first, and the undated after the oldest" do
+    album_in( 2023 )
+    album_in( 2025 )
+    album_in( 2023, title: "Another" )
+    album_in( nil, title: "No date" )
+
+    assert_equal [ 2025, 2023, :undated ], YearMap.new( Album.published ).years
+  end
+
+  test "an empty gallery has no years and no squares" do
+    map = YearMap.new( Album.published )
+
+    assert_equal [], map.years
+    assert_equal [], map.entries
+  end
+
+  test "drafts are left out of it for a visitor, and kept in it for the albums an admin is given" do
+    album_in( 2022, published: false )
+    album_in( 2021 )
+
+    assert_equal [ 2021 ], YearMap.new( Album.published ).years
+    assert_equal [ 2022, 2021 ], YearMap.new( Album.all ).years
+  end
+
+  test "a year is shown by the photograph visitors have looked at longest that year" do
+    album = album_in( 2024 )
+    quiet = photo_in( album, position: 1, dwell: 5 )
+    famous = photo_in( album, position: 2, dwell: 90 )
+    other = album_in( 2024, title: "Other" )
+    photo_in( other, position: 1, dwell: 60 )
+
+    entry = YearMap.new( Album.published ).entries.find( &:year_tile? )
+
+    assert_equal famous, entry.photo
+    assert_not_equal quiet, entry.photo
+  end
+
+  test "until visitors have looked at anything, a year is shown by the photograph its own page shows first" do
+    older = album_in( 2024, date: Date.new( 2024, 2, 1 ) )
+    photo_in( older, position: 1 )
+    newer = album_in( 2024, date: Date.new( 2024, 9, 1 ), title: "Newer" )
+    first = photo_in( newer, position: 1 )
+    photo_in( newer, position: 2 )
+
+    assert_equal first, YearMap.new( Album.published ).entries.find( &:year_tile? ).photo
+  end
+
+  test "what Karl lists by hand sits among the years by its own date, newest first, a year's own square before it" do
+    album_in( 2025 )
+    album_in( 2024, title: "February", date: Date.new( 2024, 2, 1 ) )
+    july = album_in( 2024, title: "Brittany", date: Date.new( 2024, 7, 9 ), listed: true )
+    september = album_in( 2024, title: "Road trip", date: Date.new( 2024, 9, 10 ), listed: true )
+
+    entries = YearMap.new( Album.published ).entries
+
+    assert_equal [ [ 2025, nil ], [ 2024, nil ], [ 2024, september ], [ 2024, july ] ], entries.map { |entry| [ entry.year, entry.album ] }
+  end
+
+  test "an album that is not listed has no square of its own, only its year does" do
+    album_in( 2024, title: "Unlisted" )
+
+    assert_equal 1, YearMap.new( Album.published ).entries.size
+  end
+
+  test "a listed square is called by the title it was given, else the album's, else by nothing, its dates alone saying what it is" do
+    given = album_in( 2024, title: "Brittany", listed: true, map_title: "Summer in Brittany" )
+    named = album_in( 2023, title: "Paris", listed: true )
+    bare = album_in( 2022, title: nil, listed: true )
+
+    titles = YearMap.new( Album.published ).entries.reject( &:year_tile? ).to_h { |entry| [ entry.album, entry.title ] }
+
+    assert_equal "Summer in Brittany", titles[ given ]
+    assert_equal "Paris", titles[ named ]
+    assert_nil titles[ bare ]
+  end
+
+  test "a listed square carries the dates of its album" do
+    album_in( 2024, title: "Brittany", date: Date.new( 2024, 7, 9 ), from: Date.new( 2024, 7, 1 ), listed: true )
+
+    entry = YearMap.new( Album.published ).entries.reject( &:year_tile? ).first
+
+    assert_equal "July 1, 2024 – July 9, 2024", entry.date_label
+  end
+
+  test "a listed square is shown by the photograph picked for it, else by the album's own most looked at" do
+    album = album_in( 2024, listed: true )
+    plain = photo_in( album, position: 1, dwell: 40 )
+    picked = photo_in( album, position: 2, dwell: 1 )
+    album.update!( map_photo: picked )
+
+    assert_equal picked, listed_entry_photo
+
+    album.update!( map_photo: nil )
+
+    assert_equal plain, listed_entry_photo
+  end
+
+  test "an album with no date, listed by hand, is placed with the undated" do
+    album_in( 2024 )
+    undated = album_in( nil, title: "Whenever", listed: true )
+
+    entries = YearMap.new( Album.published ).entries
+
+    assert_equal [ 2024, :undated ], entries.map( &:year ).uniq
+    assert_equal undated, entries.last.album
+  end
+
+  test "the featured works are page zero ahead of every year, and there is none while nothing is featured" do
+    album_in( 2025 )
+
+    assert_not YearMap.new( Album.published ).featured?
+    assert_equal [ 2025 ], YearMap.new( Album.published ).pages
+
+    album_in( 2023, title: "Beloved", featured: true )
+    album_in( 2023, title: "Plain" )
+    map = YearMap.new( Album.published )
+
+    assert map.featured?
+    assert_equal [ :featured, 2025, 2023 ], map.pages
+  end
+
+  test "the featured works have a square of their own, first of all, only once it is asked for, and only if there are any" do
+    album_in( 2025 )
+    album_in( 2023, title: "Beloved", featured: true )
+
+    assert_equal [ 2025, 2023 ], YearMap.new( Album.published ).entries.map( &:year )
+
+    map = YearMap.new( Album.published, featured_tile: true )
+
+    assert_equal [ :featured, 2025, 2023 ], map.entries.map( &:year )
+    assert map.entries.first.year_tile?
+    assert_equal [ 2025 ], YearMap.new( Album.published.where( featured: false ), featured_tile: true ).entries.map( &:year )
+  end
+
+  test "a featured work is on the page of its year as well, so a year with nothing but featured works has its square like any other" do
+    album_in( 2024, title: "Kept" )
+    album_in( 2024, title: "Beloved", featured: true )
+    album_in( 2019, title: "Only one", featured: true )
+    album_in( nil, title: "Whenever", featured: true )
+
+    map = YearMap.new( Album.published )
+
+    assert_equal [ 2024, 2019, :undated ], map.years
+    assert_equal [ :featured, 2024, 2019, :undated ], map.pages
+    assert_equal [ 2024, 2019, :undated ], map.entries.map( &:year )
+  end
+
+  test "the featured works are shown by the one visitors have looked at longest, and a year by the photograph looked at longest in it, a featured work's included" do
+    plain = photo_in( album_in( 2024, title: "Plain" ), position: 1, dwell: 5 )
+    famous = photo_in( album_in( 2024, title: "Famous", featured: true ), position: 1, dwell: 500 )
+    quiet = photo_in( album_in( 2023, title: "Quiet", featured: true ), position: 1, dwell: 7 )
+
+    entries = YearMap.new( Album.published, featured_tile: true ).entries
+
+    assert_equal famous, entries.find { |entry| entry.year == :featured }.photo
+    assert_equal famous, entries.find { |entry| entry.year == 2024 }.photo
+    assert_equal quiet, entries.find { |entry| entry.year == 2023 }.photo
+    assert_not_equal plain, entries.find { |entry| entry.year == 2024 }.photo
+  end
+
+  test "until visitors have looked at anything, the featured works are shown by the one their own page shows first, the most recent" do
+    photo_in( album_in( 2020, title: "Older", featured: true, date: Date.new( 2020, 3, 1 ) ), position: 1 )
+    newer = photo_in( album_in( 2024, title: "Newer", featured: true, date: Date.new( 2024, 8, 1 ) ), position: 1 )
+
+    assert_equal newer, YearMap.new( Album.published, featured_tile: true ).entries.first.photo
+  end
+
+  test "what Karl lists by hand stays a square of its own whether it is a featured work or not, placed among the years by its own date" do
+    album_in( 2025 )
+    trip = album_in( 2024, title: "Brittany", date: Date.new( 2024, 7, 9 ), listed: true, featured: true )
+
+    entries = YearMap.new( Album.published, featured_tile: true ).entries
+
+    assert_equal [ [ :featured, nil ], [ 2025, nil ], [ 2024, nil ], [ 2024, trip ] ], entries.map { |entry| [ entry.year, entry.album ] }
+  end
+
+  private
+    def album_in( year, title: "Album #{ Album.count }", date: nil, from: nil, published: true, listed: false, map_title: nil, featured: false )
+      date ||= year && Date.new( year, 6, 15 )
+      Album.create!( title: title, published_at: ( 1.day.ago if published ), taken_from: from || date, taken_until: date, map_listed: listed, map_title: map_title, featured: featured )
+    end
+
+    def photo_in( album, position:, dwell: 0 )
+      album.photos.create!( position: position, dwell_seconds: dwell )
+    end
+
+    def listed_entry_photo
+      YearMap.new( Album.published ).entries.reject( &:year_tile? ).first.photo
+    end
+end
+
+#	year_map_test.rb
+#	kvpb.fr
+#
+#	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+#	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+#	local-part@domain
+#
+#	Copyright 2026 by Karl Vincent Pierre Bertin
+#
+#	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.

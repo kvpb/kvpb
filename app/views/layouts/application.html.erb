@@ -18,6 +18,17 @@
     <%= javascript_importmap_tags %>
   </head>
 
+  <body data-controller="sunset-theme nav-drawer<%= " gallery-theme" if controller_name == "albums" %>">
+		<%# a page that is being reloaded is drawn with its drawer as it was left, from the first frame, since where it was left only means something in the layout it was left in — see place in nav_drawer_controller.js, which puts the window back %>
+		<script>
+			try {
+				var place = JSON.parse( sessionStorage.getItem( "place:" + location.pathname + location.search ) )
+				if ( place && place.closed && ( performance.getEntriesByType( "navigation" )[ 0 ] || {} ).type === "reload" ) {
+					document.body.classList.add( "nav_closed", "nav_instant" )
+					if ( place.width ) document.body.style.setProperty( "--nav_width", place.width )
+				}
+			} catch ( error ) {}
+		</script>
 		<div id="backdrop" aria-hidden="true"></div>
 		<%= render 'navigate' %>
 		<main>
