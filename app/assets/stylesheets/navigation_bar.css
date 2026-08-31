@@ -1,0 +1,141 @@
+/* The navigation of the type navigation_bar: the gallery's floating layer, and, in the page, under its header, the parts of the site in one line, as The New York Times's site has its own. It goes with the page, so that what is under it has the whole window */
+#bar{
+	display: block !important;
+	color: var( --color-fg );
+	-webkit-text-stroke: 0;
+	font-size: 8.5pt !important;
+	font-family: 'Arial', 'Hiragino Kaku Gothic Pro', sans-serif;
+	font-weight: 700;
+	line-height: 1.25;
+	margin: 0 0 1em 0;
+	padding: 0;
+	border-top: .5pt solid var( --color-fg );
+	border-bottom: .5pt solid var( --color-border );
+	user-select: none;
+	-webkit-user-select: none;
+}
+#bar ul{
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: .3em 1.8em;
+	font-size: inherit;
+	line-height: inherit;
+	list-style: none;
+	margin: 0;
+	padding: .55em 0;
+}
+#bar li{
+	font: inherit;
+	margin: 0;
+}
+#bar a, #bar .section_empty{
+	-webkit-text-stroke: 0;
+	color: inherit;
+}
+#bar > ul :is( a, .section_empty ){
+	display: inline-block;
+	text-transform: uppercase;
+	letter-spacing: .5pt;
+	white-space: nowrap;
+	transition: scale .15s ease;
+}
+/* an empty part grows under the pointer as the others do, though it leads nowhere yet */
+#bar > ul .section_empty:hover{
+	scale: 1.25;
+}
+#bar a[ aria-current ]{
+	text-decoration: underline;
+	text-decoration-thickness: 1.5pt;
+	text-underline-offset: .25em;
+}
+
+/*   l a b e l s   h a n g i n g   */
+
+/* at -45 degrees, each by its end from the line under the header; --label is how long the longest is */
+#bar.labels_sloped > ul{
+	flex-wrap: nowrap;
+	justify-content: center;
+	gap: 0;
+	height: calc( ( var( --label ) + 1.25em ) * sin( 45deg ) + .3em );
+	padding: .3em 0 0 calc( var( --label ) * cos( 45deg ) );
+	box-sizing: border-box;
+}
+#bar.labels_sloped > ul > li{
+	position: relative;
+	flex: 0 1 4em;
+	min-width: 1.8em;
+}
+#bar.labels_sloped > ul > li > :is( a, .section_empty ){
+	position: absolute;
+	top: 0;
+	right: 50%;
+	transform-origin: 100% 0;
+	rotate: -45deg;
+}
+
+/*   n e w s   */
+
+#news{
+	border-top: .5pt solid var( --color-border );
+	overflow: hidden;
+	font-weight: 400;
+}
+#news li{
+	max-width: 100%;
+}
+#news a:hover{
+	text-decoration: underline;
+}
+#news.still ul{
+	gap: .2em 1.8em;
+}
+#news.still li + li{
+	border-left: .5pt solid var( --color-border );
+	padding-left: 1.8em;
+}
+/* the titles go by twice, one after the other, so that they never end */
+#news.running{
+	display: flex;
+	white-space: nowrap;
+}
+#news.running ul{
+	flex: 0 0 auto;
+	flex-wrap: nowrap;
+	justify-content: space-around;
+	gap: 0;
+	min-width: 100%;
+	animation: news 40s linear infinite;
+}
+#news.running li{
+	margin-right: 4em;
+}
+#news.running:is( :hover, :focus-within ) ul{
+	animation-play-state: paused;
+}
+@keyframes news{
+	to{ transform: translateX( -100% ); }
+}
+@media ( prefers-reduced-motion: reduce ){
+	#news.running{
+		overflow-x: auto;
+	}
+	#news.running ul{
+		animation: none;
+	}
+	#news.running ul[ inert ]{
+		display: none;
+	}
+}
+
+/*//	navigation_bar.css
+////	kvpb.fr
+////
+////	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+////	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+////	local-part@domain
+////
+////	Copyright 2026 by Karl Vincent Pierre Bertin
+////
+////	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+*/

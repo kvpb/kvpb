@@ -1,0 +1,45 @@
+<%# The journal's own navigation: the parts of the site in one line under the header, then the search, and Karl's places elsewhere %>
+<% setting = Setting.current %>
+<% parts = parts_shown.map { |part, section| [ part, manually_translate( part ), section_empty?( section ) ? nil : part_front( part ) ] } %>
+<% parts.map! { |part, words, address| [ part, words, address || ( "https://github.com/kvpb?tab=repositories" if part == "code" ) ] } %>
+<% search = manually_translate( "search" ) %>
+<% elsewhere = { "YouTube" => ( "https://www.youtube.com/@kvpb" if setting.youtube_visible? ), "Twitter\\X" => ( "https://x.com/ktgwkvpb" if setting.twitter_visible? ), "GitHub" => ( "https://github.com/kvpb" if setting.github_visible? ) }.compact %>
+<% longest = ( parts.map { |_part, words, _address| words } + [ search ] + elsewhere.keys ).map { |words| announcement_text_em( words ) }.max %>
+<nav id="bar" class="labels_<%= choice( :journal_bar ) %>" aria-label="Parts of the site" data-controller="bar" style="--label: <%= longest.round( 2 ) %>em">
+	<ul <%= tag.attributes( lang: translation_language ) %>>
+		<% parts.each do |part, words, address| %>
+			<li><% if address %><%= link_to words, address, "aria-current": ( "page" if part == current_part ), target: ( "_blank" if address.start_with?( "http" ) ), rel: ( "noopener" if address.start_with?( "http" ) ) %><% else %><span class="section_empty"><%= words %></span><% end %></li>
+		<% end %>
+		<li><%= link_to search, search_path, data: { action: "click->bar#search:prevent" } %></li>
+		<% elsewhere.each do |words, address| %>
+			<li lang="en"><%= link_to words, address, target: "_blank", rel: "noopener" %></li>
+		<% end %>
+	</ul>
+	<% if choice( :journal_news ) != "none" %>
+		<% latest = Article.published.includes( :editions ).limit( 5 ).filter_map { |article| article.edition_for( Current.language )&.then { |edition| [ article, edition ] } } %>
+		<% if latest.any? %>
+			<div id="news" class="<%= choice( :journal_news ) %>">
+				<% ( choice( :journal_news ) == "running" ? 2 : 1 ).times do |turn| %>
+					<ul <%= tag.attributes( "aria-hidden": ( true if 0 < turn ), inert: 0 < turn ) %>>
+						<% latest.each do |article, edition| %>
+							<li lang="<%= edition.language %>"><%= link_to article_path( article ) do %><%= article_title( edition.headline ) %><% end %></li>
+						<% end %>
+					</ul>
+				<% end %>
+			</div>
+		<% end %>
+	<% end %>
+</nav>
+
+<%#
+	_bar.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

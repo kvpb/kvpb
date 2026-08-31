@@ -1,0 +1,196 @@
+/* ANNOUNCEMENT BARS (Karl, 2026-12-21: "enlarge them a lot, rotate them through -15 degrees, make the running direction alternate from one to another, spread them all over the background as a pattern"; announcement_bars in the helper, _announcement_bars.html.erb): the layer is a square much larger than the window, so that, turned through -15 degrees about its middle, it covers every corner of it, and fixed, so that it is the background and does not scroll; behind everything, the emblem too, faint, and out of reach of the pointer and of the eye that wants to select. Its bars stack down it, each as tall as its capitals, and run — all at one pace, half of a bar's own length in two minutes, which is a bar's whole run, said twice — to the left, or to the right, by turns; and, in the review of 2026-12-21, at one pace in ems a second whatever a bar says (--announcement_pace below), its run taking what its own length asks (--announcement_run, worked out by the page from the letters it holds): two minutes for a run of any length had become some 155 pixels a second once the names were set, which disturbs whoever reads the foreground */
+/* THE BARS' OWN TYPE (Karl, 2026-12-21: "For this text only use Arial Black." and, of the Japanese, "Gotta find its black weight."): Arial Black for the letters and, for the kana, the black weight of the Hiragino the rest of the site uses, Hiragino Sans W9 (weight 900: the Pro family stops at W6), each declared at weight 900 under its own name, so that the bars ask for them as they are and no browser thickens a lighter face by itself. They are made and kept as the other faces are (style.css, above its font-face rules): a WOFF of each, under the original file's name (a subset of Hiragino's, Arial Black's whole, being small, so that its kerning goes with it), and the original file behind it, /public/fonts being git-ignored and the files reaching the server by hand. The W9 is not given the name 'Hiragino Kaku Gothic Pro': the logotype asks that family for weight 900 and gets W6, and a face of weight 900 under that name would redraw it */
+@font-face{
+	font-family: 'Arial Black';
+	font-style: normal;
+	font-weight: 900;
+	font-display: block;
+	/* src: local( 'Arial Black' ), local( 'Arial-Black' ), url( '/fonts/arial-black-b176e8a5.woff' ) format( 'woff' ), url( '/fonts/arial-black.ttf' ) format( 'truetype' ); */
+	src: local( 'Arial Black' ), local( 'Arial-Black' ), url( '/fonts/arial-black.woff' ) format( 'woff' ), url( '/fonts/arial-black.ttf' ) format( 'truetype' );
+}
+@font-face{
+	font-family: 'Hiragino Sans W9';
+	font-style: normal;
+	font-weight: 900;
+	font-display: block;
+	/* src: local( 'Hiragino Sans W9' ), local( 'HiraginoSans-W9' ), local( 'ヒラギノ角ゴシック W9' ), url( '/fonts/hiragino-sans-w9-44060913.woff' ) format( 'woff' ), url( '/fonts/hiragino-sans-w9.ttc' ) format( 'collection' ); */
+	src: local( 'Hiragino Sans W9' ), local( 'HiraginoSans-W9' ), local( 'ヒラギノ角ゴシック W9' ), url( '/fonts/hiragino-sans-w9.woff' ) format( 'woff' ), url( '/fonts/hiragino-sans-w9.ttc' ) format( 'collection' );
+}
+/* the ideograms that the bars may say, which the file above, of the kana, doesn't have: those that follow Karl's names behind the map (Karl, 2026-12-26: "append 'worldwide' to my name in Latin, '世界中で' in Japanese") and those of the parts' own names, the other thing the bars may say (世界中, 音楽, 動画, 地図). In a file of their own, which a browser asks for only where one of them is printed */
+@font-face{
+	font-family: 'Hiragino Sans W9';
+	font-style: normal;
+	font-weight: 900;
+	font-display: block;
+	src: local( 'Hiragino Sans W9' ), local( 'HiraginoSans-W9' ), local( 'ヒラギノ角ゴシック W9' ), url( '/fonts/hiragino-sans-w9-ideograms.woff' ) format( 'woff' );
+	unicode-range: U+4E16, U+4E2D, U+52D5, U+56F3, U+5730, U+697D, U+753B, U+754C, U+97F3;
+}
+/* THE BARS, DRAWN (Karl, 2026-12-26: "I want the background announcement text pattern line to be distorted slightly, slightly randomly curved up and high. See lines of topography images in top view? I'd like these paths to be drawn like that somewhat.", "The announcement bars are swelled, right. That's the verb.", "And randomly on top of that."; announcement_bars_controller.js): on a canvas, over the whole of the window and at their depth, which is told here the type, the size, the pace, the slant and the color of their text. The layer turned about its middle and the bars stacked down it, which the first paragraph is about, are the straight version's, whose code is kept, commented out (Karl, 2026-12-26: "Keep the code for the straight version. Just comment it out.") */
+/* #announcement_bars{ */
+#announcement_lines{
+	/* the pace every bar goes at, in ems a second: an em is the letters' own size, so the pace looks the same in a small window and in a large one — 0.07 is some 10 pixels a second where the letters are 144 pixels tall, slow, so as not to disturb whoever is reading the foreground (Karl, 2026-12-21: "The text scrolls slowly. It mustn't disturb the guest, while they're reading the foreground.") */
+	--announcement_pace: 0.07;
+	/* a bar's run, in ems, for a bar whose page has not said how long it is (each bar says it: _announcement_bars.html.erb, announcement_run_em in the helper) */
+	/* --announcement_run: 128; */
+	/* the slant of the bars, which is the straight ones' layer's own, below */
+	--announcement_slant: -15deg;
+	/* the grey of the letters, in percent of the page's text colour mixed into its background, by day; by night, its own share, below (Karl, 2026-12-21: "How gray is this text by the way? If it's 5-% gray, color it 2.5-% gray."): it had been the page's faint colour, which is 9.8% gray by day (rgb 230 on 255) and 25% at night (rgb 64 on 0), and before that 6% (opacity .06 of the text colour) */
+	/* --announcement_gray: 2.5%; */
+	/* the same, by night (Karl, 2026-12-21: "I can hardly read the announcement letters on the dark appearance. What were the percentages again? I just chose a gray twice lighter than the lightest for the light appearance."): 2.5% of the text colour in the black of the page is 6 levels of 255 over it (rgb 6 on 0), which is not seen, and the stylesheet knows that a grey reads dimmer on black than on white (#line_2_logotype's, and the error pages': by night the same gray, only lighter). 8% is 20 levels over it (rgb 20 on 0), between the 2.5% and the page's faint colour, 25% (rgb 64 on 0), that it had been */
+	/* --announcement_gray_night: 8%; */
+	position: fixed;
+	/* top: 50%; */
+	/* left: 50%; */
+	/* width: 220vmax; */
+	/* height: 220vmax; */
+	/* translate: -50% -50%; */
+	/* rotate: -15deg; */
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	/* z-index: -2; */
+	/* in front of the emblem, which is the backdrop's (-1, and earlier in the page), and behind everything else: the foremost of the background (Karl, 2026-12-21) */
+	/* z-index: -1; */
+	/* behind the emblem, which is the backdrop's, at -1: one layer below it, then, and in front of nothing but the page's own colour (Karl, 2026-12-21: "Let's place the text behind the emblem.") */
+	z-index: -2;
+	/* display: flex; */
+	/* flex-direction: column; */
+	/* justify-content: center; */
+	/* overflow: hidden; */
+	pointer-events: none;
+	/* user-select: none; */
+	/* -webkit-user-select: none; */
+	/* font-family: 'Arial', sans-serif; */
+	/* font-family: 'Arial', 'Hiragino Kaku Gothic Pro', sans-serif; */
+	/* Arial Black and, for the kana, the black weight of Hiragino, and no other typeface behind them but the generic keyword (Karl, 2026-12-21: "For this text only use Arial Black." / "Gotta find its black weight.") */
+	font-family: 'Arial Black', 'Hiragino Sans W9', sans-serif;
+	font-weight: 900;
+	font-size: clamp( 6rem, 16vmin, 12rem );
+	line-height: 1.05;
+	/* the text is written as it is to be read, lower case with the capitals its words have, and not made capitals by the stylesheet (Karl, 2026-12-21) */
+	/* text-transform: uppercase; */
+	/* capitals again, and made by the stylesheet, as they were: the text itself is written as it is to be read, lower case with the capitals its words have, and it is the stylesheet that capitalizes it (Karl, 2026-12-21: "the CSS capitalizes the text as in text-transform: uppercase") */
+	/* text-transform: uppercase; */
+	/* white-space: nowrap; */
+	/* the drawing makes the capitals itself, the text being written in the page as it was */
+	/* opaque, with the border all text of the site has, the page's background colour, 1px, round the letters — which the body gives it, and which was taken off here, with the letters faint by opacity: the page's faint colour now, whole */
+	/* -webkit-text-stroke: 0; */
+	/* color: var( --color-fg ); */
+	/* opacity: 0.06; */
+	/* -webkit-text-stroke: 1px var( --color-bg ); */
+	/* paint-order: stroke fill; */
+	/* no border, for this text only (Karl, 2026-12-21: "And since the announcement text is colored opposite to the background even light, and it's the backmost element, disable the border for it only."): the border of the site's text sets it apart from what is behind it, and nothing is behind this, which is the backmost element and is coloured against the background, however light */
+	/* -webkit-text-stroke: 0; */
+	/* color: var( --color-faint ); */
+	/* opaque, as asked, and as grey as --announcement_gray says it is: a share of the text colour mixed into the background, so it follows each appearance's two colours, at that appearance's share */
+	/* color: color-mix( in srgb, var( --color-fg ) var( --announcement_gray ), var( --color-bg ) ); */
+	/* the emblem's color, and the emblem has the bars' (Karl, 2026-12-26: "In the light appearance color the background announcement bar text like the emblem, in the dark appearance, the emblem like the background announcement bar text."): they are of one gray, which style.css gives with the colors of each appearance, the emblem's by day, 9.8%, where the text had 2.5%, and the text's by night, 8%, where the emblem had 25% */
+	color: var( --color-emblem );
+}
+/* by night, as the site says it: by its forced theme, and by the system's, unless the theme is forced to the day's */
+/* :root[data-theme="dark"] #announcement_bars{
+	--announcement_gray: var( --announcement_gray_night );
+}
+@media ( prefers-color-scheme: dark ){
+	:root:not([data-theme="light"]) #announcement_bars{
+		--announcement_gray: var( --announcement_gray_night );
+	}
+} */
+/* #announcement_bars .announcement_bar{
+	flex: none; */
+	/* overflow: hidden; */
+	/* clipped across, where the run goes out of the layer, and not down: a bar is only as tall as its line, and what a letter has below its line (the tail of a g, a cedilla, an ogonek) or above it (the dots of a capital Ü, an accent) was cut at the bar's own edge (Karl, 2026-12-21: "isn't the bottom of the lower-case G of 'George' cut?") */
+	/* overflow-x: clip;
+	overflow-y: visible;
+} */
+/* #announcement_bars .announcement_track{
+	display: flex;
+	width: max-content; */
+	/* how far along the bar begins, in ems, for a bar that says so (announcement_start_em in the helper); the loop is as exact, the whole track being moved by it, and a reader who has asked for no motion has it too */
+	/* margin-left: calc( var( --announcement_start, 0 ) * -1em ); */
+	/* animation: announcement_bar_toward_the_left 120s linear infinite; */
+	/* the time a run takes is its length over the pace, in ems both, so that every bar goes at the same pace whatever it says, and slowly (Karl, 2026-12-21: "The text scrolls slowly. It mustn't disturb the guest, while they're reading the foreground."); the run being half of the track, the loop is exact whatever the length said */
+	/* animation: announcement_bar_toward_the_left calc( var( --announcement_run ) / var( --announcement_pace ) * 1s ) linear infinite;
+	will-change: transform;
+}
+#announcement_bars .announcement_bar[ data-direction="right" ] .announcement_track{
+	animation-name: announcement_bar_toward_the_right;
+}
+#announcement_bars .announcement_run{
+	display: flex;
+	flex: none;
+}
+#announcement_bars .announcement_text{
+	flex: none; */
+	/* a word's room after it, and no dot: what stands between one announcement and the next is room (Karl, 2026-12-21: "remove the weird middle dots") */
+	/* padding-right: 1em;
+} */
+/* the dot that stood between them, kept:
+#announcement_bars .announcement_text::after{
+	content: "•";
+	padding: 0 0.35em;
+}
+*/
+/* @keyframes announcement_bar_toward_the_left{
+	from{
+		transform: translateX( 0 );
+	}
+	to{
+		transform: translateX( -50% );
+	}
+}
+@keyframes announcement_bar_toward_the_right{
+	from{
+		transform: translateX( -50% );
+	}
+	to{
+		transform: translateX( 0 );
+	}
+} */
+/* THE EMBLEM, OPAQUE (Karl, 2026-12-21: "I can still see through the light areas of my emblem. It's opaque, all of it."): the emblem (#backdrop, in style.css) is painted as a mask, its ink in the faint colour wherever its artwork is white and nothing wherever it is black or clear, so each light area it encloses, the inside of its disc, of its eye, of its letters and of the strokes of its signature, was a hole, and the bars behind it showed through. Under it, then, goes its silhouette: the same artwork with every light area it encloses filled in (karlsemblem_silhouette.png, made from karlsemblem.png: the ink thickened a hair, which closes the thin white lines that run through it and across its outline, the outside flooded from the whole edge of the canvas, whatever the flood does not reach taken as the emblem's, the thickening taken off again and the ink united with the result), painted in the page's own background colour, at the same size and in the same place as the emblem, which the same mask properties give it. It is the root's before-element: first in the page's order, so under #backdrop, which has the same z-index and comes later, and over the bars, which are one below. Only where the page has bars, since nowhere else is anything behind the emblem */
+/* html:has( #announcement_bars )::before{ */
+html:has( #announcement_lines )::before{
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background-color: var( --color-bg );
+	-webkit-mask-image: url(karlsemblem_silhouette.png);
+	mask-image: url(karlsemblem_silhouette.png);
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-mode: luminance;
+	mask-mode: luminance;
+	-webkit-mask-size: 252px 289px;
+	mask-size: 252px 289px;
+	-webkit-mask-position: calc( 50vw - 125.25px ) calc( 50% - 18.125px );
+	mask-position: calc( 50vw - 125.25px ) calc( 50% - 18.125px );
+	pointer-events: none;
+}
+/* @media ( prefers-reduced-motion: reduce ){
+	#announcement_bars .announcement_track{
+		animation: none;
+	}
+} */
+@media print{
+	/* #announcement_bars{ */
+	#announcement_lines{
+		display: none;
+	}
+	/* html:has( #announcement_bars )::before{ */
+	html:has( #announcement_lines )::before{
+		display: none;
+	}
+}
+
+/*//	announcement_bars.css
+////	kvpb.fr
+////
+////	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+////	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+////	local-part@domain
+////
+////	Copyright 2026 by Karl Vincent Pierre Bertin
+////
+////	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+*/

@@ -32,3 +32,12 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+
+# Ignore key files for decrypting credentials and more.
+/config/credentials/*.key
+
+
+/.claude/
+
+# Ignore the commercial typefaces (Arial, Hiragino Kaku Gothic Pro): they live on the server, never in the public repository.
+/public/fonts/

@@ -1,0 +1,105 @@
+<% if controller_name == "pages" && action_name == "gettoknowandcontact" %>
+	<%# the names as they were, each wrapping onto a new line when there was no room for it, kept (Karl, 2026-12-21): %>
+	<% if false %>
+	<header id="section_header" class="name_header">
+		<span class="name_header_primary">Vincent Pierre Bertin</span>
+		<span class="name_header_aka">Thomas George West</span>
+		<span class="name_header_primary_ja">ビンセント・ピエール・ベルティン</span>
+		<span class="name_header_aka_ja">トーマス・ジョージ・ウェスト</span>
+	</header>
+	<% end %>
+	<%# the names as they were fitted when each was written as its initials all at once, and in Japanese too (Karl, 2026-12-21), kept: %>
+	<% if false %>
+	<header id="section_header" class="name_header" data-controller="header-fit">
+		<span class="name_header_primary" data-header-fit-target="line" data-plan="name" data-text data-full="Vincent Pierre Bertin" data-short="<%= name_initials( "Vincent Pierre Bertin" ) %>">Vincent Pierre Bertin</span>
+		<span class="name_header_aka" data-header-fit-target="line" data-plan="name" data-text data-full="Thomas George West" data-short="<%= name_initials( "Thomas George West" ) %>">Thomas George West</span>
+		<span class="name_header_primary_ja" data-header-fit-target="line" data-plan="name" data-text data-full="ビンセント・ピエール・ベルティン" data-short="<%= name_initials( "ビンセント・ピエール・ベルティン", japanese: true ) %>">ビンセント・ピエール・ベルティン</span>
+		<span class="name_header_aka_ja" data-header-fit-target="line" data-plan="name" data-text data-full="トーマス・ジョージ・ウェスト" data-short="<%= name_initials( "トーマス・ジョージ・ウェスト", japanese: true ) %>">トーマス・ジョージ・ウェスト</span>
+	</header>
+	<% end %>
+	<%# the names as they were fitted when each line did so by itself, the second of a language with no regard for the first (Karl, 2026-12-21), kept: %>
+	<% if false %>
+	<header id="section_header" class="name_header" data-controller="header-fit">
+		<span class="name_header_primary" data-header-fit-target="line" data-plan="name" data-text data-full="Vincent Pierre Bertin" data-forms="<%= name_forms( "Vincent Pierre Bertin" ).to_json %>">Vincent Pierre Bertin</span>
+		<span class="name_header_aka" data-header-fit-target="line" data-plan="name" data-text data-full="Thomas George West" data-forms="<%= name_forms( "Thomas George West" ).to_json %>">Thomas George West</span>
+		<span class="name_header_primary_ja" data-header-fit-target="line" data-plan="name_ja" data-text data-full="ビンセント・ピエール・ベルティン" data-forms="<%= name_forms( "ビンセント・ピエール・ベルティン", japanese: true ).to_json %>">ビンセント・ピエール・ベルティン</span>
+		<span class="name_header_aka_ja" data-header-fit-target="line" data-plan="name_ja" data-text data-full="トーマス・ジョージ・ウェスト" data-forms="<%= name_forms( "トーマス・ジョージ・ウェスト", japanese: true ).to_json %>">トーマス・ジョージ・ウェスト</span>
+	</header>
+	<% end %>
+	<%# each name is on one line, at all costs (Karl, 2026-12-21), header_fit_controller.js seeing that it fits, by the forms it is given in the order it gives way to them (data-forms; see name_forms): in English, the second names as initials and the surname whole — "while the surname can be printed whole, do it" —, then every name as its initial, then condensed, by 1pt at most, then erased; in Japanese, which has no initials, the second names erased first, then the surname %>
+	<header id="section_header" class="name_header" data-controller="header-fit">
+		<span class="name_header_primary" data-header-fit-target="line" data-plan="name" data-text data-full="Vincent Pierre Bertin" data-forms="<%= name_forms( "Vincent Pierre Bertin" ).to_json %>">Vincent Pierre Bertin</span>
+		<span class="name_header_aka" data-header-fit-target="line" data-plan="name" data-follows="name_header_primary" data-text data-full="Thomas George West" data-forms="<%= name_forms( "Thomas George West" ).to_json %>">Thomas George West</span>
+		<%# his family name as a French name is written in Japanese, a foreign person's name being written as near its own sound as it can be (the Agency for Cultural Affairs; Karl, 2026-12-22) %>
+		<% if false %>
+		<span class="name_header_primary_ja" data-header-fit-target="line" data-plan="name_ja" data-text data-full="ビンセント・ピエール・ベルティン" data-forms="<%= name_forms( "ビンセント・ピエール・ベルティン", japanese: true ).to_json %>">ビンセント・ピエール・ベルティン</span>
+		<% end %>
+		<span class="name_header_primary_ja" data-header-fit-target="line" data-plan="name_ja" data-text data-full="ヴァンサン・ピエール・ベルタン" data-forms="<%= name_forms( "ヴァンサン・ピエール・ベルタン", japanese: true ).to_json %>">ヴァンサン・ピエール・ベルタン</span>
+		<span class="name_header_aka_ja" data-header-fit-target="line" data-plan="name_ja" data-follows="name_header_primary_ja" data-text data-full="トーマス・ジョージ・ウェスト" data-forms="<%= name_forms( "トーマス・ジョージ・ウェスト", japanese: true ).to_json %>">トーマス・ジョージ・ウェスト</span>
+	</header>
+<% elsif ( section = current_section_suffix ) %>
+	<%# the header as it was, before the name of the part led to the front of the part (Karl, 2026-12-21), kept: %>
+	<% if false %>
+	<header id="section_header" class="<%= "section_empty" if section[ :empty ] %>">
+		<span id="section_possessive">’s</span> <%= section[ :label ] %>
+		<% if section[ :label_ja ].present? %><span id="section_label_ja">の<%= section[ :label_ja ] %></span><% end %>
+	</header>
+	<% end %>
+	<%# the header as it was when its name led to the front of the part, before the name was its own spans (Karl, 2026-12-21), kept: %>
+	<% if false %>
+	<header id="section_header" class="<%= "section_empty" if section[ :empty ] %>">
+		<% if front %><a href="<%= front %>"><% end %>
+		<span id="section_possessive">’s</span> <%= section[ :label ] %>
+		<% if section[ :label_ja ].present? %><span id="section_label_ja">の<%= section[ :label_ja ] %></span><% end %>
+		<% if front %></a><% end %>
+	</header>
+	<% end %>
+	<%# the name of the part leads to the front of the part, unless the part has nothing yet to lead to (a part that is empty is no link in the navigation either); and the name — in English and in Japanese, the 's and the の being what they are, not it — is the part of the link that blinks when it is pointed at, as the word mark's does (style.css) %>
+	<%# section = translated_section( section ) %>
+	<% section = manually_translate_header( section ) %>
+	<% front = ( part_front( current_part ) unless section[ :empty ] ) %>
+	<%# the header as it was before its lines were each fitted to the room there is for them (Karl, 2026-12-21), kept: %>
+	<% if false %>
+	<header id="section_header" class="<%= "section_empty" if section[ :empty ] %>">
+		<% if front %><a href="<%= front %>"><% end %>
+		<span id="section_possessive">’s</span> <span class="section_name"><%= section[ :label ] %></span>
+		<% if section[ :label_ja ].present? %><span id="section_label_ja"><span class="section_genitive">の</span><span class="section_name_ja"><%= section[ :label_ja ] %></span></span><% end %>
+		<% if front %></a><% end %>
+	</header>
+	<% end %>
+	<%# each line of the header — the name of the part in English, and in Japanese — is on one line, at all costs (Karl, 2026-12-21: "before a new line is started, automatically condense the text up to a limit of 1 pt, then abbreviate the text [write only the first letter of each syllable], then truncate the text with an ellipsis, but keep it on one single line at all costs"), header_fit_controller.js seeing that it fits: the 's and the の stay, and the name goes by those stages %>
+	<% if false %><header id="section_header" class="<%= "section_empty" if section[ :empty ] %>" data-controller="header-fit"><% end %>
+	<header id="section_header" class="<%= "section_empty" if section[ :empty ] %>" data-controller="header-fit<%= " header-inversion" if section[ :preposition ] %>">
+		<% if front %><a href="<%= front %>"><% end %>
+		<% if false %><span class="section_line section_line_en" data-header-fit-target="line" data-plan="part">
+			<span id="section_possessive">’s</span> <span class="section_name" data-text data-full="<%= section[ :label ] %>" data-short="<%= section[ :abbreviation ] %>"><%= section[ :label ] %></span>
+		</span><% end %>
+		<span class="section_line section_line_en" data-header-fit-target="line" data-plan="part" <%= tag.attributes( lang: section[ :language ] ) %>>
+			<%# French says it in the poetic inversion, "de Karl la galerie": "de" before the word mark, which stands in the room the line leaves for it, and the article where the 's stands %>
+			<% if section[ :preposition ] %>
+				<% if false %><span id="section_preposition" data-article="<%= section[ :possessive ] %>"><%= section[ :preposition ] %></span><% end %>
+				<span id="section_preposition" data-article="<%= section[ :possessive ] %>"><%= small_capitals( section[ :preposition ] ) %></span> <span class="wordmark_room"></span>
+			<% end %>
+			<% if false %><span id="section_possessive"><%= section[ :possessive ] || "’s" %></span><% end %>
+			<span id="section_possessive"><%= small_capitals( section[ :possessive ] || "’s" ) %></span> <span class="section_name" data-text data-full="<%= section[ :label ] %>" data-short="<%= section[ :abbreviation ] %>"><%= section[ :label ] %></span>
+		</span>
+		<%# the Japanese line as it was when each kana stood in its square, kept: %>
+		<% if false %><span id="section_label_ja" class="section_line" data-header-fit-target="line" data-plan="part"><span class="section_genitive">の</span><span class="section_name_ja" data-text data-full="<%= section[ :label_ja ] %>" data-short="<%= section[ :abbreviation_ja ] %>"><%= section[ :label_ja ] %></span></span><% end %>
+		<%# each kana is set by what is drawn of it, so that they are seen to be spaced evenly (Karl, 2026-12-23) %>
+		<% if section[ :label_ja ].present? %><span id="section_label_ja" class="section_line" data-header-fit-target="line" data-plan="part"><span class="section_genitive"><%= kana_by_their_ink( "の" ) %></span><span class="section_name_ja" data-text data-full="<%= section[ :label_ja ] %>" data-short="<%= section[ :abbreviation_ja ] %>"><%= kana_by_their_ink( section[ :label_ja ] ) %></span></span><% end %>
+		<% if front %></a><% end %>
+	</header>
+<% end %>
+
+<%#
+	_section_header.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

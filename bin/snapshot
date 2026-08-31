@@ -1,0 +1,54 @@
+#!/usr/bin/env ruby
+# The site as it was at the end of each day, whole, incremental, and kept apart from it. It is meant to run every night, just after midnight, where the site itself can't reach what it writes:
+#
+#   bin/snapshot take <snapshots> <folder>…              saves the day before, if anything has changed since the last one saved
+#   bin/snapshot list <snapshots>                        the days saved
+#   bin/snapshot verify <snapshots> [<day>]              whether everything is still as it was saved
+#   bin/snapshot restore <snapshots> <day> <new folder>  a day, back
+#   bin/snapshot fetch <host:snapshots> <snapshots>      the days that aren't here yet, brought from another machine, on which nothing can touch those that are here
+
+Encoding.default_external = Encoding::UTF_8
+
+require_relative "../lib/snapshots"
+
+def usage
+  abort( File.foreach( __FILE__ ).grep( /\A#   bin/ ).map { |line| line.delete_prefix( "#   " ) }.join )
+end
+
+command, *words = ARGV
+
+begin
+  case [ command, words.length ]
+  in [ "take", 2.. ]
+    folder, *sources = words
+    day = Snapshots.new( folder ).take( sources, ( Date.today - 1 ).iso8601 )
+    puts( day ? "#{ day } saved" : "nothing has changed since #{ Snapshots.new( folder ).days.last }" )
+  in [ "list", 1 ]
+    puts( Snapshots.new( words[ 0 ] ).days )
+  in [ "verify", 1..2 ]
+    snapshots = Snapshots.new( words[ 0 ] )
+    faults = ( words[ 1 ] ? [ words[ 1 ] ] : snapshots.days ).flat_map { |day| snapshots.verify( day ).map { |fault| "#{ day }: #{ fault }" } }
+    abort( faults.join( "\n" ) ) if faults.any?
+    puts( "everything is as it was saved" )
+  in [ "restore", 3 ]
+    puts( "#{ Snapshots.new( words[ 0 ] ).restore( words[ 1 ], words[ 2 ] ) } restored in #{ words[ 2 ] }" )
+  in [ "fetch", 2 ]
+    days = Snapshots.new( words[ 1 ] ).fetch( words[ 0 ] )
+    puts( days.empty? ? "nothing new" : days.map { |day| "#{ day } brought" } )
+  else
+    usage
+  end
+rescue Snapshots::Error, SystemCallError => error
+  abort( error.message )
+end
+
+#	snapshot
+#	kvpb.fr
+#
+#	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+#	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+#	local-part@domain
+#
+#	Copyright 2026 by Karl Vincent Pierre Bertin
+#
+#	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.

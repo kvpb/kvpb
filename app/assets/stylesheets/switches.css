@@ -1,0 +1,297 @@
+/* The switch beside the light switch, in the parts that have one: its shape exactly, as far from it as the notice of copyright is from the switches. Both then have an icon on their knob.
+The light switch's is a bulb, lit or out, and it is Karl's own drawing (2026-12-25: "I tend to draw pictograms out of circles with stars, stripes, squares, triangles... I like that."): seven circles in a frame of 1000, which is the knob, 20px. The bulb is 500 across, in the middle; its foot is 250, 250 lower; its five lights are 125 each, 375 from the middle, along the five top axes of a star that has seven points, so that along each axis a light is as far from the bulb as from the knob's edge, 62.5, half its own width. Out, it has no lights.
+The second switch's are drawn out of the same shapes: for dyslexic readers "Aa", or "d" and "b", which are each other in a mirror; for colour-blind visitors three circles, one for each kind of cone of the eye, one of them empty, or a circle in two halves. */
+
+:root{
+	--switch_gap: calc( 10px / 3 + 1pt );
+}
+@property --second_knob{
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+@property --lit{
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 1;
+}
+
+/*   t h e   s w i t c h   */
+
+#second_toggle{
+	/* 1 while the switches are the negative of what is behind them, as the light switch says of itself */
+	--second_negative: var( --drawer );
+	--second_knob: 0;
+	position: fixed;
+	left: calc( 19.7734375px + 20px + var( --switch_gap ) );
+	bottom: 19.7734375px;
+	box-sizing: border-box;
+	width: 20px;
+	height: 40px;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 10px;
+	background: transparent;
+	cursor: pointer;
+	appearance: none;
+	z-index: 40;
+	anchor-name: --second_toggle;
+	transition: --second_knob .25s ease;
+}
+#second_toggle[ aria-checked="true" ]{
+	--second_knob: 1;
+}
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #second_toggle{
+	--second_negative: max( var( --drawer ), var( --navigation_contents-first_footer_over ) );
+}
+#second_toggle::before{
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: var( --color-mid );
+	opacity: calc( 1 - var( --second_negative ) );
+	transition: background-color .25s ease;
+}
+#second_toggle_knob{
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	transform: translateY( calc( var( --second_knob ) * 20px ) );
+	-webkit-backdrop-filter: blur( calc( var( --second_negative ) * 12px ) ) invert( var( --second_negative ) );
+	backdrop-filter: blur( calc( var( --second_negative ) * 12px ) ) invert( var( --second_negative ) );
+}
+#second_toggle_knob::before{
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: var( --color-fg );
+	opacity: calc( 1 - var( --second_negative ) );
+	transition: background-color .25s ease;
+}
+/* inverted: the knob is of the page's colour where the light switch's is of the text's, and, the switches turned negative, the track is the negative of the page and the knob is not */
+#second_toggle_track{
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+#second_toggle.inverted #second_toggle_track{
+	-webkit-backdrop-filter: invert( var( --second_negative ) );
+	backdrop-filter: invert( var( --second_negative ) );
+	/* under the knob's edge, so that nothing shows between the two, but not round the end of the track the knob is at, where it was a line round it */
+	mask-image: radial-gradient( circle at 10px calc( 10px + var( --second_knob ) * 20px ), transparent 8.75px, #000 9.25px );
+	clip-path: inset( max( 0px, 8.5px - var( --second_knob ) * 40px ) 0 max( 0px, 8.5px - ( 1 - var( --second_knob ) ) * 40px ) 0 );
+}
+#second_toggle.inverted::before{
+	mask: radial-gradient( circle at 10px calc( 10px + var( --second_knob ) * 20px ), transparent 10px, #000 10.5px );
+}
+#second_toggle.inverted #second_toggle_knob::before{
+	background: var( --color-bg );
+}
+#second_toggle.inverted #second_toggle_knob{
+	-webkit-backdrop-filter: blur( calc( var( --second_negative ) * 12px ) );
+	backdrop-filter: blur( calc( var( --second_negative ) * 12px ) );
+}
+
+/*   t h e   i c o n s   */
+
+/* No picture: the browser draws them itself, shape by shape, from the figures (Karl, 2026-12-25: "if these pictograms can be drawn in real time instead of displayed as SVG files in there, I'm taking it"). An icon is a list of masks laid one on another; the edge of a circle is softened over one pixel of the screen, half of it on either side, or it would be jagged */
+#theme_toggle, #second_toggle{
+	--edge: .5px;
+}
+@media ( min-resolution: 1.5dppx ){
+	#theme_toggle, #second_toggle{
+		--edge: .3px;
+	}
+}
+@media ( min-resolution: 2dppx ){
+	#theme_toggle, #second_toggle{
+		--edge: .25px;
+	}
+}
+@media ( min-resolution: 3dppx ){
+	#theme_toggle, #second_toggle{
+		--edge: .15px;
+	}
+}
+/* --lit, from 0 to 1, is how far the lights have come out of the bulb, along their axes: at 0 they are in it, and don't show. It is eased with the knob */
+body:has( #second_toggle ) #theme_toggle{
+	--lit: 1;
+	--away: calc( 2.5px + var( --lit ) * 5px );
+	--light: #000 calc( 1.25px - var( --edge ) ), transparent calc( 1.25px + var( --edge ) );
+	--icon:
+		radial-gradient( circle at 10px 10px, #000 calc( 5px - var( --edge ) ), transparent calc( 5px + var( --edge ) ) ),
+		radial-gradient( circle at 10px 15px, #000 calc( 2.5px - var( --edge ) ), transparent calc( 2.5px + var( --edge ) ) ),
+		radial-gradient( circle at calc( 10px + var( --away ) * sin( -2turn / 7 ) ) calc( 10px - var( --away ) * cos( -2turn / 7 ) ), var( --light ) ),
+		radial-gradient( circle at calc( 10px + var( --away ) * sin( -1turn / 7 ) ) calc( 10px - var( --away ) * cos( -1turn / 7 ) ), var( --light ) ),
+		radial-gradient( circle at 10px calc( 10px - var( --away ) ), var( --light ) ),
+		radial-gradient( circle at calc( 10px + var( --away ) * sin( 1turn / 7 ) ) calc( 10px - var( --away ) * cos( 1turn / 7 ) ), var( --light ) ),
+		radial-gradient( circle at calc( 10px + var( --away ) * sin( 2turn / 7 ) ) calc( 10px - var( --away ) * cos( 2turn / 7 ) ), var( --light ) );
+	transition: background-color .25s ease, --lit .25s ease;
+}
+:root[ data-theme="dark" ] body:has( #second_toggle ) #theme_toggle{
+	--lit: 0;
+}
+#second_toggle.letters{
+	--slope: atan( .375 );
+	--side: transparent, #000 3deg, #000 calc( 2 * var( --slope ) ), transparent calc( 2 * var( --slope ) + 3deg );
+	--icon:
+		radial-gradient( circle at 14px 11.875px, transparent calc( 1.25px - var( --edge ) ), #000 calc( 1.25px + var( --edge ) ), #000 calc( 3.125px - var( --edge ) ), transparent calc( 3.125px + var( --edge ) ) ),
+		linear-gradient( #000 0 0 ) 15.25px 8.75px / 1.875px 6.25px no-repeat,
+		conic-gradient( from calc( 178.5deg - var( --slope ) ) at 6.5px 5px, var( --side ) ) 0 0 / 20px 15px no-repeat subtract,
+		conic-gradient( from calc( 178.5deg - var( --slope ) ) at 6.5px 11.667px, var( --side ) );
+}
+#second_toggle.mirror{
+	--ring: transparent calc( 1.25px - var( --edge ) ), #000 calc( 1.25px + var( --edge ) ), #000 calc( 3.75px - var( --edge ) ), transparent calc( 3.75px + var( --edge ) );
+	--icon:
+		radial-gradient( circle at 5px 11.875px, var( --ring ) ),
+		linear-gradient( #000 0 0 ) 6.25px 4.375px / 2.5px 11.25px no-repeat,
+		linear-gradient( #000 0 0 ) 11.25px 4.375px / 2.5px 11.25px no-repeat,
+		radial-gradient( circle at 15px 11.875px, var( --ring ) );
+}
+#second_toggle.cones{
+	--full: #000 calc( 3.75px - var( --edge ) ), transparent calc( 3.75px + var( --edge ) );
+	--icon:
+		radial-gradient( circle at 10px 5px, transparent calc( 2.5px - var( --edge ) ), #000 calc( 2.5px + var( --edge ) ), var( --full ) ),
+		radial-gradient( circle at calc( 10px + 5px * sin( 1turn / 3 ) ) calc( 10px - 5px * cos( 1turn / 3 ) ), var( --full ) ),
+		radial-gradient( circle at calc( 10px - 5px * sin( 1turn / 3 ) ) calc( 10px - 5px * cos( 1turn / 3 ) ), var( --full ) );
+}
+#second_toggle.halves{
+	--full: #000 calc( 7.5px - var( --edge ) ), transparent calc( 7.5px + var( --edge ) );
+	--icon:
+		radial-gradient( circle at 10px 10px, transparent calc( 6.25px - var( --edge ) ), #000 calc( 6.25px + var( --edge ) ), var( --full ) ),
+		linear-gradient( #000 0 0 ) 10px 0 / 10px 20px no-repeat intersect,
+		radial-gradient( circle at 10px 10px, var( --full ) );
+}
+/* cut out of the knob, which shows the track through it. The inverted knob is of the page's own colour: its icon is laid on it, in the track's */
+#second_toggle_knob, body:has( #second_toggle ) #theme_toggle_knob{
+	mask: linear-gradient( #000 0 0 ) exclude, var( --icon );
+}
+#second_toggle.inverted #second_toggle_knob{
+	mask: none;
+}
+#second_toggle.inverted #second_toggle_knob::after{
+	content: "";
+	position: absolute;
+	inset: 0;
+	mask: var( --icon );
+	background: var( --color-mid );
+	opacity: calc( 1 - var( --second_negative ) );
+	transition: background-color .25s ease;
+}
+/* and, the switches turned negative, the icon is of the knob's own glass, its negative: cut out of it alone, it was a window on the text that goes by under it, which was read through it. Whichever of the two is not inverted is a whole disc, drawn first, so that the other has nothing but the page to blur, and the page nowhere to show between them: what is behind the icon, but for the inverted switch, whose knob it is */
+body:has( #second_toggle ) #theme_toggle{
+	--switch_negative: var( --drawer );
+}
+#second_toggle::after, body:has( #second_toggle ) #theme_toggle::after{
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 20px;
+	height: 20px;
+	z-index: -1;
+	border-radius: 50%;
+	pointer-events: none;
+}
+body:has( #second_toggle ) #theme_toggle::after{
+	-webkit-backdrop-filter: blur( calc( var( --switch_negative ) * 12px ) );
+	backdrop-filter: blur( calc( var( --switch_negative ) * 12px ) );
+	transition: transform .25s ease;
+}
+:root[ data-theme="dark" ] body:has( #second_toggle ) #theme_toggle::after{
+	transform: translateY( 20px );
+}
+/* with no script to say which, the appearance is the system's, and so is the switch */
+@media ( prefers-color-scheme: dark ){
+	:root:not( [ data-theme="light" ] ) body:has( #second_toggle ) #theme_toggle{
+		--lit: 0;
+	}
+	:root:not( [ data-theme="light" ] ) body:has( #second_toggle ) #theme_toggle::after{
+		transform: translateY( 20px );
+	}
+}
+#second_toggle::after{
+	-webkit-backdrop-filter: blur( calc( var( --second_negative ) * 12px ) );
+	backdrop-filter: blur( calc( var( --second_negative ) * 12px ) );
+	transform: translateY( calc( var( --second_knob ) * 20px ) );
+}
+#second_toggle.inverted::after{
+	z-index: 0;
+	mask: var( --icon );
+	-webkit-backdrop-filter: blur( calc( var( --second_negative ) * 12px ) ) invert( var( --second_negative ) );
+	backdrop-filter: blur( calc( var( --second_negative ) * 12px ) ) invert( var( --second_negative ) );
+}
+
+/*   r o u n d   t h e m   */
+
+body:has( #second_toggle ) #copyright_notice_block{
+	left: calc( 19.7734375px + 40px + 2 * var( --switch_gap ) );
+}
+/* the blur is cut out behind both, each by a box of its own: one box for the two was a pixel off the second on a screen of ordinary density */
+body:has( #second_toggle ) #nav_wrapper::after{
+	mask-image: linear-gradient( to top right, #000 50%, transparent 50% ), var( --fade_across ), var( --fade_along ), var( --switch_box ), var( --switch_box );
+	mask-composite: intersect, intersect, subtract, add, add;
+	mask-size: auto, auto, auto, 20px 40px, 20px 40px;
+	mask-repeat: repeat, repeat, repeat, no-repeat, no-repeat;
+	mask-position: 0 0, 0 0, 0 0, left 19.7734375px bottom 19.7734375px, left calc( 19.7734375px + 20px + var( --switch_gap ) ) bottom 19.7734375px;
+}
+
+/*   t h e   b u b b l e   */
+
+#second_toggle_hint{
+	position: fixed;
+	inset: auto;
+	position-anchor: --second_toggle;
+	position-area: top span-right;
+	margin: 0 0 5pt 0;
+	padding: .35em .7em;
+	border: none;
+	border-radius: 1em;
+	background: var( --color-fg );
+	color: var( --color-bg );
+	font-family: 'Arial', 'Hiragino Kaku Gothic Pro', sans-serif;
+	font-size: 9pt;
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+	-webkit-text-stroke: 0;
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+	opacity: 0;
+	transform: translateY( 3pt );
+	transition: opacity .15s ease, transform .15s ease, display .15s allow-discrete, overlay .15s allow-discrete;
+}
+#second_toggle_hint:popover-open{
+	opacity: 1;
+	transform: none;
+}
+@starting-style{
+	#second_toggle_hint:popover-open{
+		opacity: 0;
+		transform: translateY( 3pt );
+	}
+}
+@media ( prefers-reduced-motion: reduce ){
+	#second_toggle_hint{
+		transition: none;
+	}
+}
+
+/*//	switches.css
+////	kvpb.fr
+////
+////	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+////	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+////	local-part@domain
+////
+////	Copyright 2026 by Karl Vincent Pierre Bertin
+////
+////	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+*/

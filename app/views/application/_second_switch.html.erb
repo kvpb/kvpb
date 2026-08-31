@@ -1,0 +1,18 @@
+<%# The switch to the right of the light switch, in the parts that have one: for dyslexic readers in the journal, for colour-blind ones in the code. Its bubble is the browser's own; the script only opens and closes it %>
+<% words = "#{ name }?" %>
+<% live = name == "colorblind" && choice( :code_colorblind ) == "live" %>
+<button type="button" id="second_toggle" class="<%= token_list( name, choice( :"#{ name }_icon" ), choice( :switch_colors ), live: live ) %>" role="switch" aria-checked="false" aria-labelledby="second_toggle_hint" data-controller="<%= token_list( "second-switch", "hint", "color-blindness": live ) %>" data-second-switch-name-value="<%= name %>" data-second-switch-memory-value="<%= choice( :switch_memory ) %>" data-hint-target-value="second_toggle_hint"<% if name == "dyslexic" %> data-typeface="<%= choice( :dyslexic_typeface ) %>"<% end %> data-action="second-switch#toggle"><span id="second_toggle_track"></span><span id="second_toggle_knob"></span></button>
+<div id="second_toggle_hint" popover="hint" role="tooltip" <%= tag.attributes( lang: language_of( words ) ) %>><%= manually_translate( words ) %></div>
+
+<%#
+	_second_switch.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

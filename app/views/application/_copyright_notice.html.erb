@@ -1,0 +1,29 @@
+<%# the block as it was, which every page fits, kept: %>
+<% if false %>
+<div id="copyright_notice_block" data-controller="notice-fit">
+<% end %>
+<%# the block as the error pages' rule alone left it, which every page but an error page's fitted, kept: %>
+<% if false %>
+<div id="copyright_notice_block"<%= ' data-controller="notice-fit"'.html_safe if local_assigns.fetch( :fit, true ) %>>
+<% end %>
+<%# the line of Karl's name is condensed to the longest of the others, by notice_fit_controller.js, on every page but an error page's (Karl, 2026-12-21: "On error webpages don't condense the first line of the copyright notice."), whose layout hands this partial fit: false, and but the front page, the part about Karl (Karl, 2026-12-21: "On this webpage also can the first line of the copyright notice be expanded."), which about_page?, in the helper, tells %>
+<div id="copyright_notice_block"<%= ' data-controller="notice-fit"'.html_safe if local_assigns.fetch( :fit, true ) && !about_page? %>>
+	<span id="copyright_notice_0" class="copyright_notice">&copy; <%= Date.current.year %> Karl Vincent Pierre Bertin</span>
+	<span id="copyright_notice_1" class="copyright_notice">Tous droits réservés.</span>
+	<span id="copyright_notice_2" class="copyright_notice">Alle Rechte vorbehalten.</span>
+	<span id="copyright_notice_3" class="copyright_notice">All rights reserved.</span>
+</div>
+
+<%#
+	_copyright_notice.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>
+

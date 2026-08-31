@@ -1,0 +1,132 @@
+/* THE NAVIGATION OF THE TYPE navigation_none (Karl, 2026-12-21: "Just remove the general navigation from the gallery. Watch out: the word mark, light switch and copyright notice were included in this navigation. They've been nested in both the navigation of the entire web app and the header and footer, as they should, but when no type of this navigation is used in a part of the web app, they must then only belong to the header and footer respectively."), which stands by itself in this file: a page whose body does not have the class below is not touched by any rule in it.
+
+There is none: no links, no drawer, no search to open, nothing to close, and none of the navigation's controllers on the body. What the navigation held, in any other part, stays on the page and belongs to the page's own header and footer: the word mark to the header (#page_header, at the top of the page, which the header of the part, its name, goes on from: KARL's GALLERY), the light switch and the notice of copyright to the footer (#page_footer, at the bottom of main, in the row the signature and the footer menu are in). Both go with the page, as a header and a footer do. The page has the whole window: the gallery's runs out to its edge, its photographs and its map with it, as it does when the drawer is closed.
+
+Below 30em, the window is too short for the masthead and the footer at their size, and they are scaled down together — the word mark, the header, which goes with it as it does wherever the word mark is scaled, and the footer — to --navigation_wordmark_scale, which the word mark is scaled to when any navigation is closed, and the notice of copyright, which would then be set in 2.5pt, is erased */
+
+/* THE LAYOUT AS IT WAS, when a part with no navigation had its header and its footer in the page, at the top and at the bottom, and nothing floated (until the night of 2026-12-21, when Karl said it was the web app's, not the navigation's, that made the word mark and the light switch float, blur and invert), kept, commented out:
+
+body.navigation_none{
+	/* how far the page stands from the window's left edge, in px, and not in em, which a rule of the header would read at the header's own size: the body's own padding, 16px, for every page but the gallery's, which runs out to the edge itself (the same --page_edge the drawer closed has, there) * /
+	--page_edge: 16px;
+	/* the scale of the masthead and of the footer: 1, and --navigation_wordmark_scale below 30em * /
+	--navigation_none_factor: 1;
+	/* what the word mark's column is wide, in the nav the other types have: the word mark's own 181.94px, and the .1cm of padding either side of it, measured — which the header goes on from, KARL's L as far as its first letter's, 25.88px short of it, so that 's GALLERY picks up where KARL leaves off * /
+	--navigation_none_wordmark_column: 189.5px;
+}
+body.navigation_none[ data-controller~="gallery-theme" ]{
+	--page_edge: 0px;
+}
+@media ( max-width: 30em ){
+	body.navigation_none{
+		--navigation_none_factor: var( --navigation_wordmark_scale );
+	}
+}
+/* the page has the whole window, and the room it stands in from its edge is the page edge's alone: main is pulled out over what the body's padding keeps of it, all but --page_edge * /
+body.navigation_none main{
+	margin-left: calc( var( --page_edge ) - 16px );
+}
+/* the header: the word mark, where it is at the top of the page in the navigation of any other type — the body's padding and the nav's .1cm of its own from the window's top and left edges, 19.7734375px, as the light switch is from its left and bottom ones — scaled down about its top left corner, as it is when any navigation is closed. Above the page, whose header goes on from it and runs under it by a few pixels: its box is wider than its letters * /
+body.navigation_none #page_header{
+	position: absolute;
+	top: 19.7734375px;
+	left: 19.7734375px;
+	z-index: 40;
+	display: block;
+	margin: 0;
+	padding: 0;
+}
+body.navigation_none #page_header a{
+	display: block;
+}
+body.navigation_none #wordmark{
+	transform-origin: 0 0;
+	scale: var( --navigation_none_factor );
+}
+/* the header of the part, its name, goes on from the word mark at the scale the word mark has, and shrinks in height with it, as it does everywhere (style.css): above, 22px, and .1cm x ( 1 - F ) / F more, in the units the zoom scales; across, where the word mark's own corner and F times what the header stands from it at full size put it, less where the page begins — the page edge —, all in the units the zoom scales, so over F * /
+body.navigation_none #section_header{
+	zoom: var( --navigation_none_factor );
+	margin-top: calc( 22px + .1cm * ( 1 - var( --navigation_none_factor ) ) / var( --navigation_none_factor ) );
+	margin-left: calc( ( 16px + .1cm + ( var( --navigation_none_wordmark_column ) - 25.88px - .1cm ) * var( --navigation_none_factor ) - var( --page_edge ) ) / var( --navigation_none_factor ) );
+}
+/* the footer: in the row at the bottom of main that the signature and the footer menu are in, at the left of it, as far from the window's left and bottom edges as the word mark is from its left and top ones; the switch and the notice side by side as they stand in the navigation, set in the navigation's own face, which the notice took from it. Scaled about its bottom left corner, so that it stays where it stands * /
+body.navigation_none #page_footer{
+	grid-row: 2;
+	grid-column: 1;
+	align-self: end;
+	justify-self: start;
+	display: flex;
+	flex-direction: row;
+	flex-wrap: nowrap;
+	align-items: flex-end;
+	gap: calc( 10px / 3 + 1pt );
+	height: 40px;
+	margin: 16px 0 calc( 19.7734375px - 1em ) calc( 19.7734375px - var( --page_edge ) );
+	position: relative;
+	z-index: 40;
+	transform-origin: 0 100%;
+	scale: var( --navigation_none_factor );
+	color: var( --color-fg );
+	font-family: 'Arial', sans-serif;
+	font-weight: 900;
+}
+/* they are in the footer's own row, no longer fixed to the window: not where they were put for the navigation, whose left and bottom they are measured from * /
+body.navigation_none #theme_toggle, body.navigation_none #copyright_notice_block{
+	position: static;
+	flex: none;
+}
+/* the footer menu is centred on the window, as it is in every type: the page's left edge being the page edge's, with no navigation * /
+body.navigation_none #footer_menu{
+	margin-left: calc( 50vw - var( --page_edge ) );
+}
+/* the words of the pictures, with the page out at the window's edge: off the border as they are with the drawer closed (style.css) * /
+body.navigation_none[ data-controller~="gallery-theme" ] :is( .album_meta, .album_header, .album_description, .album_passage ){
+	padding-left: calc( 1.225 * 9pt );
+}
+/* erased: the notice of copyright, below 30em, where the footer is scaled down and the notice would be set in 2.5pt — erased, that is, from the eye, and left to whoever reads the page aloud * /
+@media ( max-width: 30em ){
+	body.navigation_none #copyright_notice_block{
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset( 50% );
+		white-space: nowrap;
+	}
+}
+
+*/
+
+/* THE FLOATING LAYER WITH NO NAVIGATION IN IT (Karl, 2026-12-21 night: "It wasn't the navigation that did this; it's the web app."): a part of this type has the layer and everything it does — the drawer's controller, the blur, the negative, the scales, Escape, the notice — and the stylesheet of the type navigation_contents-first, which is that machinery: its body has that class too. What this file says is what a layer with no <nav> in it needs: the header holds the word mark, as the nav's first place did, with the same room round it, and the footer, which holds the light switch and the notice, which are fixed to the window as they always were, takes no room of its own */
+#nav_wrapper > header#page_header{
+	display: block;
+	margin: 0;
+	padding: .1cm;
+}
+#nav_wrapper > header#page_header > a{
+	display: block;
+}
+#nav_wrapper > footer#page_footer{
+	display: contents;
+	font-family: 'Arial', sans-serif;
+	font-weight: 900;
+	color: var( --color-fg );
+}
+/* below 30em the window is too short for the masthead at its size (Karl, 2026-12-21: "when the viewport is too short automatically scale the word mark down au carré along with the header and footer, and accordingly erase the copyright notice"): the layer is closed, as it is away from the edges, whatever the page says — the word mark and the header at --navigation_wordmark_scale, the notice erased — and stays so */
+@media ( max-width: 30em ){
+	body.navigation_none{
+		--drawer: 1;
+	}
+}
+
+/*//	navigation_none.css
+////	kvpb.fr
+////
+////	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+////	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+////	local-part@domain
+////
+////	Copyright 2026 by Karl Vincent Pierre Bertin
+////
+////	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+*/

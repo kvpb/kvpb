@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= @status %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%# day or night, by the light switch or the visitor's clock, before anything is drawn %>
+    <%= javascript_include_tag "daylight" %>
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <%# the body as it was, which a real error still has, kept: <body class="error_page"> %>
+  <%# a fake one takes the colours of an ordinary page once its lines have been rewritten, day's or night's by the time, as the web app was first coloured, with no light switch (Karl, 2026-12-22) %>
+  <% if false %><body class="error_page"<%= ' data-controller="sunset-theme error-recolor" data-sunset-theme-ignore-switch-value="true" data-action="animationstart->error-recolor#transformed"'.html_safe if @fake %>><% end %>
+  <%# those the web app had just before it, rather, as the light switch left them or, where nobody touched it, as the sun gives them (Karl, 2026-12-23: "au dernier state avant elles"). The switch itself is displayed on no error page, fake or real, by his order %>
+  <% if false %><body class="error_page"<%= ' data-controller="sunset-theme error-recolor" data-action="animationstart->error-recolor#transformed"'.html_safe if @fake %>><% end %>
+  <%# and only one that is rewritten: the others, those of the codes that are no errors, keep the gray, as a real error's does %>
+  <body class="error_page"<%= ' data-controller="sunset-theme error-recolor" data-action="animationstart->error-recolor#transformed"'.html_safe if @rewritten %>>
+	<div id="nav_wrapper" data-controller="search-overlay">
+	<nav id="error_nav">
+		<%= render "application/wordmark" %>
+		<hr>
+		<%= render "application/nav_links" %>
+		<%#= render "application/copyright_notice" %>
+		<%= render "application/copyright_notice", fit: false %>
+	</nav>
+	<%= render "application/search_overlay" %>
+	</div>
+	<main id="error_main">
+		<%= yield %>
+	</main>
+	<footer id="signature" aria-hidden="true"></footer>
+  </body>
+</html>
+
+<%#
+	error.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>
