@@ -1,0 +1,84 @@
+<section id="settings_page">
+	<%= form_with model: @setting, url: settings_path, method: :patch do |form| %>
+		<div class="setting_entry">
+			<%= form.check_box :youtube_visible %>
+			<%= form.label :youtube_visible, "Show YouTube in the menu" %>
+		</div>
+		<div class="setting_entry">
+			<%= form.check_box :twitter_visible %>
+			<%= form.label :twitter_visible, "Show Twitter\\X in the menu" %>
+		</div>
+		<div class="setting_entry">
+			<%= form.check_box :github_visible %>
+			<%= form.label :github_visible, "Show GitHub in the menu" %>
+		</div>
+		<div class="setting_entry">
+			<%= form.check_box :featured_works_visible %>
+			<%= form.label :featured_works_visible, "Show the featured works in the gallery’s map" %>
+		</div>
+		<div class="setting_entry">
+			<span>The word mark leads to the part itself, not to the front of the site, in:</span>
+		</div>
+		<%= hidden_field_tag "setting[wordmark_stays_in][]", "", id: nil %>
+		<% Setting::PARTS.each do |part| %>
+			<div class="setting_entry">
+				<%= check_box_tag "setting[wordmark_stays_in][]", part, @setting.wordmark_stays_in?( part ), id: "setting_wordmark_stays_in_#{ part }" %>
+				<%= label_tag "setting_wordmark_stays_in_#{ part }", part %>
+			</div>
+		<% end %>
+		<div class="setting_entry">
+			<span>The navigation closes by itself, once its header has left the window, in the parts ticked, and in the others only by hand, with Escape:</span>
+		</div>
+		<%= hidden_field_tag "setting[nav_closes_itself_in][]", "", id: nil %>
+		<%# but where it stays, as on the map: Setting::NAV_PARTS.each do |part| %>
+		<% Setting::NAV_PARTS.reject { |part| ApplicationHelper::NAVIGATION_TYPES[ part ] == "original" }.each do |part| %>
+			<div class="setting_entry">
+				<%= check_box_tag "setting[nav_closes_itself_in][]", part, @setting.nav_closes_itself_in?( part ), id: "setting_nav_closes_itself_in_#{ part }" %>
+				<%= label_tag "setting_nav_closes_itself_in_#{ part }", part == "about" ? "about me" : part %>
+			</div>
+		<% end %>
+		<div class="setting_entry">
+			<span>The menu shows:</span>
+		</div>
+		<%= hidden_field_tag "setting[parts_shown][]", "", id: nil %>
+		<% Setting::PARTS.each do |part| %>
+			<div class="setting_entry">
+				<%= check_box_tag "setting[parts_shown][]", part, !@setting.part_hidden?( part ), id: "setting_parts_shown_#{ part }" %>
+				<%= label_tag "setting_parts_shown_#{ part }", part %>
+			</div>
+		<% end %>
+		<div class="setting_entry">
+			<span>Words run behind everything, as they do behind the front page, in:</span>
+		</div>
+		<%= hidden_field_tag "setting[announcements_in][]", "", id: nil %>
+		<% Setting::ANNOUNCEMENT_PARTS.each do |part| %>
+			<div class="setting_entry">
+				<%= check_box_tag "setting[announcements_in][]", part, @setting.announcements_in?( part ), id: "setting_announcements_in_#{ part }" %>
+				<%= label_tag "setting_announcements_in_#{ part }", part %>
+			</div>
+		<% end %>
+		<div class="setting_entry">
+			<span>What can be done in several ways, and the way visitors get. You alone may look at another before picking it, by its name at the end of an address, “?journal_format=seven”:</span>
+		</div>
+		<% SettingsHelper::CHOICE_LABELS.each do |name, ( title, labels )| %>
+			<div class="setting_entry">
+				<%= label_tag "setting_choices_#{ name }", title %>
+				<%= select_tag "setting[choices][#{ name }]", options_for_select( Setting::CHOICES.fetch( name ).map { |value| [ "#{ labels.fetch( value ) } (#{ value })", value ] }, @setting.choice( name ) ), id: "setting_choices_#{ name }" %>
+			</div>
+		<% end %>
+		<%= form.submit "Save" %>
+	<% end %>
+</section>
+
+<%#
+	edit.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>
