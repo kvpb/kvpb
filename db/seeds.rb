@@ -39,6 +39,11 @@ end
 # (Until 2026-12-22. Since then the timeline and the lists are written in app/models/resume.rb, read from no table and seeded by nothing.)
 
 
+print_sample_path = Rails.root.join( "db", "seed_assets", "print_sample.jpg" )
+if !Rails.env.production? && print_sample_path.exist? && !Print.exists?( title: "Placeholder title for layout testing" )
+  print = Print.create!( title: "Placeholder title for layout testing", published_at: Time.current )
+  print.image.attach( io: File.open( print_sample_path ), filename: "print_sample.jpg", content_type: "image/jpeg" )
+end
 
 #	seeds.rb
 #	kvpb.fr

@@ -26,6 +26,40 @@
     <%= javascript_importmap_tags %>
   </head>
 
+  <%# the body as it was before the types of navigation (Karl, 2026-12-21), kept: %>
+  <% if false %>
+  <body data-controller="sunset-theme nav-drawer<%= " gallery-theme" if controller_name == "albums" %>" data-nav-drawer-closes-itself-value="<%= nav_closes_itself? %>">
+  <% end %>
+  <%# the class names the type of navigation (navigation_contents-first, navigation_drawer, navigation_original), which the stylesheet reads; the drawer's controller is on every body but the original's, and told the type %>
+  <%# the body as it was before the part with no navigation (Karl, 2026-12-21), kept: %>
+  <% if false %>
+  <body class="navigation_<%= navigation_type %>" data-controller="sunset-theme<%= " nav-drawer" unless navigation_type == "original" %><%= " gallery-theme" if controller_name == "albums" %>" data-nav-drawer-closes-itself-value="<%= nav_closes_itself? %>" data-nav-drawer-type-value="<%= navigation_type %>">
+  <% end %>
+  <%# and neither did a part with no navigation at all (navigation_none) have the drawer's controller, there being no drawer to be controlled, until Karl said the floating, the blur and the rest were the web app's, not the navigation's, and the gallery had lost them (2026-12-21 night), kept: %>
+  <% if false %>
+  <body class="navigation_<%= navigation_type %>" data-controller="sunset-theme<%= " nav-drawer" unless %w[ original none ].include?( navigation_type ) %><%= " gallery-theme" if controller_name == "albums" %>" data-nav-drawer-closes-itself-value="<%= nav_closes_itself? %>" data-nav-drawer-type-value="<%= navigation_type %>">
+  <% end %>
+  <%# a part with no navigation floats, as the type navigation_contents-first does, and has that type's stylesheet for it: the word mark and the light switch above the page, the blur and the negative, the header scaled with the word mark, the notice of copyright erased as the layer closes — no links in it, there being none %>
+  <%# the body as it was before the journal's bar, kept: %>
+  <% if false %>
+  <body class="navigation_<%= navigation_type %><%= " navigation_contents-first" if navigation_type == "none" %>" data-controller="sunset-theme<%= " nav-drawer" unless navigation_type == "original" %><%= " gallery-theme" if controller_name == "albums" %>" data-nav-drawer-closes-itself-value="<%= nav_closes_itself? %>" data-nav-drawer-type-value="<%= navigation_type %>">
+  <% end %>
+  <%# a part with a bar floats as one without a navigation does, and has the bar besides, in the page %>
+  <% floating = %w[ none bar ].include?( navigation_type ) %>
+  <body class="navigation_<%= navigation_type %><%= " navigation_none" if navigation_type == "bar" %><%= " navigation_contents-first" if floating %>" data-controller="sunset-theme<%= " nav-drawer" unless navigation_type == "original" %><%= " gallery-theme" if controller_name == "albums" %>" data-nav-drawer-closes-itself-value="<%= nav_closes_itself? %>" data-nav-drawer-type-value="<%= navigation_type %>">
+		<%# (not for a part with no navigation, until the night of 2026-12-21: it has the drawer's controller again) %>
+		<%# a page that is being reloaded is drawn with its drawer as it was left, from the first frame, since where it was left only means something in the layout it was left in — see place in nav_drawer_controller.js, which puts the window back. A navigation that stays has no drawer that could have been closed %>
+		<% unless navigation_type == "original" %>
+		<script>
+			try {
+				var place = JSON.parse( sessionStorage.getItem( "place:" + location.pathname + location.search ) )
+				if ( place && place.closed && ( performance.getEntriesByType( "navigation" )[ 0 ] || {} ).type === "reload" ) {
+					document.body.classList.add( "nav_closed", "nav_instant" )
+					if ( place.width ) document.body.style.setProperty( "--nav_width", place.width )
+				}
+			} catch ( error ) {}
+		</script>
+		<% end %>
 		<div id="backdrop" aria-hidden="true"></div>
 		<%# the announcement bars a page asks for (announcement_bars, in the helper), behind everything, the backdrop too — never in the gallery %>
 		<% announcement_bars( *part_announcements ) %>
@@ -38,7 +72,7 @@
 		<% end %>
 		<% end %>
 		<%# the floating layer, which is the web app's and not the navigation's, holds the header and the footer of a part with no navigation: the word mark, and the light switch and the notice of copyright — and no links %>
-		<% if %w[ none bar ].include?( navigation_type ) %>
+		<% if floating %>
 			<div id="nav_wrapper" data-controller="<%= "search-overlay " if navigation_type == "bar" %>cursor-hint" data-cursor-hint-shapes-value="<%= choice( :cursor_shapes ) %>"<% if navigation_type == "bar" %> data-action="bar:search@document->search-overlay#open"<% end %>>
 				<header id="page_header"><%= render 'wordmark' %></header>
 				<footer id="page_footer">

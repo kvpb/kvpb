@@ -13,10 +13,87 @@ Rails.application.routes.draw do
 
   resource :registration, only: %i[new create]
 
+  # the old primary — see_path and friends keep their own name below, only the literal URL changes
+  # get    "/gallery",                          to: "albums#index"
+  # get    "/see",                              to: "albums#index",    as: "see"
+  # post   "/see",                              to: "albums#create"
+  # get    "/see/new",                          to: "albums#new",      as: "new_album"
+  # get    "/see/stats",                        to: "photo_dwells#index", as: "photo_dwells"
+  # get    "/see/stats/events",                 to: "photo_dwell_events#index",   as: "photo_dwell_events"
+  # delete "/see/stats/events/:id",             to: "photo_dwell_events#destroy", as: "photo_dwell_event"
+  # get    "/see/:identifier",                  to: "albums#show",     as: "album"
+  # get    "/see/:identifier/edit",             to: "albums#edit",     as: "edit_album"
+  # patch  "/see/:identifier",                  to: "albums#update"
+  # delete "/see/:identifier",                  to: "albums#destroy"
+  #
+  # get    "/see/prints/:identifier",           to: "prints#show",     as: "print"
+  #
+  # get    "/see/:album_identifier/photos/:id/edit", to: "photos#edit",    as: "edit_photo"
+  # patch  "/see/:album_identifier/photos/:id",      to: "photos#update"
+  # delete "/see/:album_identifier/photos/:id",      to: "photos#destroy", as: "photo"
+  #
+  # get    "/see/:album_identifier/passages/new",      to: "passages#new",     as: "new_passage"
+  # post   "/see/:album_identifier/passages",          to: "passages#create",  as: "passages"
+  # get    "/see/:album_identifier/passages/:id/edit", to: "passages#edit",    as: "edit_passage"
+  # patch  "/see/:album_identifier/passages/:id",      to: "passages#update"
+  # delete "/see/:album_identifier/passages/:id",      to: "passages#destroy", as: "passage"
+  get    "/see",                              to: "albums#index",    as: "old_see"
+  get    "/gallery",                          to: "albums#index",    as: "see"
+  get    "/gallery/stats",                    to: "photo_dwells#index", as: "photo_dwells"
+  get    "/gallery/stats/events",             to: "photo_dwell_events#index",   as: "photo_dwell_events"
+  delete "/gallery/stats/events/:id",         to: "photo_dwell_events#destroy", as: "photo_dwell_event"
+  get    "/gallery/:identifier",              to: "albums#show",     as: "album"
+
+  get    "/gallery/prints/:identifier",       to: "prints#show",     as: "print"
+
+  # an album's own new/create/edit/update/destroy, and everything about its photos and passages, are
+  # never a visitor's to reach — only the back end creates or changes this content, so all of it
+  # moved under /backend the same way messages did below. see_path, album_path and print_path (what
+  # a visitor reads), and the two dwell reports above, keep their own URL; every helper name below
+  # keeps its name too, only backend_album_path is new, for the update/destroy a form aims at
+  # album_path today
+  # post   "/gallery",                          to: "albums#create"
+  # get    "/gallery/new",                      to: "albums#new",      as: "new_album"
+  # get    "/gallery/:identifier/edit",         to: "albums#edit",     as: "edit_album"
+  # patch  "/gallery/:identifier",              to: "albums#update"
+  # delete "/gallery/:identifier",              to: "albums#destroy"
+  # get    "/gallery/:album_identifier/photos/:id/edit", to: "photos#edit",    as: "edit_photo"
+  # patch  "/gallery/:album_identifier/photos/:id",      to: "photos#update"
+  # delete "/gallery/:album_identifier/photos/:id",      to: "photos#destroy", as: "photo"
+  # get    "/gallery/:album_identifier/passages/new",      to: "passages#new",     as: "new_passage"
+  # post   "/gallery/:album_identifier/passages",          to: "passages#create",  as: "passages"
+  # get    "/gallery/:album_identifier/passages/:id/edit", to: "passages#edit",    as: "edit_passage"
+  # patch  "/gallery/:album_identifier/passages/:id",      to: "passages#update"
+  # delete "/gallery/:album_identifier/passages/:id",      to: "passages#destroy", as: "passage"
+  post   "/backend/gallery",                          to: "albums#create"
+  get    "/backend/gallery/new",                      to: "albums#new",       as: "new_album"
+  get    "/backend/gallery/:identifier/edit",         to: "albums#edit",      as: "edit_album"
+  patch  "/backend/gallery/:identifier",              to: "albums#update"
+  delete "/backend/gallery/:identifier",              to: "albums#destroy",   as: "backend_album"
+
   # the picture a year is shown by on the map of the years at the foot of the gallery: chosen by Karl from the year's own page, or put
   # back to the one visitors have looked at longest. Only ever written by the back end too; the map itself is what a visitor reads
   patch  "/backend/gallery/years/:year/cover",        to: "year_covers#update", as: "year_cover"
   delete "/backend/gallery/years/:year/cover",        to: "year_covers#destroy"
+
+  get    "/backend/gallery/:album_identifier/photos/:id/edit", to: "photos#edit",    as: "edit_photo"
+  patch  "/backend/gallery/:album_identifier/photos/:id",      to: "photos#update"
+  delete "/backend/gallery/:album_identifier/photos/:id",      to: "photos#destroy", as: "photo"
+
+  get    "/backend/gallery/:album_identifier/passages/new",      to: "passages#new",     as: "new_passage"
+  post   "/backend/gallery/:album_identifier/passages",          to: "passages#create",  as: "passages"
+  get    "/backend/gallery/:album_identifier/passages/:id/edit", to: "passages#edit",    as: "edit_passage"
+  patch  "/backend/gallery/:album_identifier/passages/:id",      to: "passages#update"
+  delete "/backend/gallery/:album_identifier/passages/:id",      to: "passages#destroy", as: "passage"
+
+  # a Print, the other of the two shapes a gallery post can take — a single photograph on a page of its own,
+  # rather than an album's, for one that carries no story of its own to be told alongside others. Only ever
+  # written by the back end too; print_path (what a visitor reads) is unaffected, unchanged, above
+  get    "/backend/gallery/prints/new",             to: "prints#new",     as: "new_print"
+  post   "/backend/gallery/prints",                 to: "prints#create",  as: "backend_prints"
+  get    "/backend/gallery/prints/:identifier/edit", to: "prints#edit",    as: "edit_print"
+  patch  "/backend/gallery/prints/:identifier",      to: "prints#update"
+  delete "/backend/gallery/prints/:identifier",      to: "prints#destroy", as: "backend_print"
 
   post   "/photos/:id/dwell",                      to: "photo_dwells#create", as: "photo_dwell"
 

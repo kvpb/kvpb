@@ -61,12 +61,12 @@ class AnnouncementBarsTest < ActionDispatch::IntegrationTest
     colors = style.scan( /\{([^{}]*--color-emblem:[^{}]*)\}/ ).map { |( block )| %w[ fg bg faint emblem ].index_with { |name| block[ /--color-#{ name }: rgb\( (\d+), \1, \1 \);/, 1 ].to_i } }
 
     assert_match( /^#backdrop\{[^}]*\tbackground-color: var\( --color-emblem \);/, style )
-    assert_equal 3, colors.size
+    assert_equal 6, colors.size
     colors.each do |color|
       by_day = color[ "fg" ] < color[ "bg" ]
       assert_equal by_day ? color[ "faint" ] : ( color[ "bg" ] + 0.08 * ( color[ "fg" ] - color[ "bg" ] ) ).round, color[ "emblem" ], color.inspect
     end
-    assert_equal [ 230 ], colors.select { |color| color[ "fg" ] < color[ "bg" ] }.pluck( "emblem" ).sort
+    assert_equal [ 210, 230 ], colors.select { |color| color[ "fg" ] < color[ "bg" ] }.pluck( "emblem" ).sort
   end
 
   test "the bars are in the layout's slot, after the backdrop and before the navigation" do

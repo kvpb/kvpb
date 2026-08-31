@@ -39,8 +39,15 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
-# Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
+# Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images] — here, the JPEG a browser is shown in place of a HEIC (Photo#web_image), made by ImageMagick (config/application.rb)
 # gem "image_processing", "~> 1.2"
+# Karl, 2026-12-23: "Update tout. Des vulnerabilities sont discovered partout en ce moment." The limit above held this
+# library at 1.14.0, while 2.0 to 2.3.1 close several ways to run a command or read a file through it. Since 2.0 it no
+# longer brings mini_magick along, which Watermark and Active Storage both call: hence a line of its own
+gem "image_processing", "~> 2.3"
+gem "mini_magick", "~> 5.4"
+# Read EXIF metadata (capture date, camera, lens, GPS) from uploaded photographs [https://github.com/remvee/exifr]
+gem "exifr", "~> 1.5"
 # Ruby 3.4 unbundled csv from the standard library — HttpStatusRegistry reads the IANA registry's own export
 # with it
 gem "csv"

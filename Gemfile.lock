@@ -112,6 +112,7 @@ GEM
     erubi (1.13.1)
     et-orbi (1.4.2)
       tzinfo
+    exifr (1.5.1)
     fugit (1.14.0)
       et-orbi (~> 1.4)
       raabro (~> 1.4)
@@ -119,6 +120,7 @@ GEM
       activesupport (>= 6.1)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
+    image_processing (2.3.1)
     importmap-rails (2.2.3)
       actionpack (>= 6.0.0)
       activesupport (>= 6.0.0)
@@ -160,6 +162,8 @@ GEM
       net-smtp
     marcel (1.2.1)
     matrix (0.4.3)
+    mini_magick (5.4.1)
+      logger
     mini_mime (1.1.5)
     minitest (6.1.0)
       drb (~> 2.0)
@@ -392,9 +396,12 @@ DEPENDENCIES
   capybara
   csv
   debug
+  exifr (~> 1.5)
+  image_processing (~> 2.3)
   importmap-rails
   jbuilder
   kamal
+  mini_magick (~> 5.4)
   propshaft
   puma (>= 5.0)
   rails (~> 8.1)

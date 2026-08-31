@@ -112,7 +112,8 @@ class Search
     # once, saying which
     def albums
       found = {}
-      matching( Album.published, :title, :description, :location ).each { |album| found[ album ] ||= excerpt( album.description.presence || album.location ) }
+      # matching( Album.published, :title, :description, :location ).each { |album| found[ album ] ||= excerpt( album.description.presence || album.location ) }
+      matching( Album.published, :title, :description, :location ).each { |album| found[ album ] ||= excerpt( album.description.presence || album.place ) }
       matching( Photo.joins( :album ).merge( Album.published ).includes( :album ), :title, :place, :camera, :lens, :author ).each do |photo|
         found[ photo.album ] ||= [ photo.title, photo.place, photo.camera, photo.lens, photo.author ].compact_blank.join( " · " )
       end
