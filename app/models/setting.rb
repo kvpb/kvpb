@@ -26,6 +26,13 @@ class Setting < ApplicationRecord
     journal_news: %w[ none still running ],
     journal_text_file: %w[ markdown raw ],
     files_log: %w[ kept pruned ],
+    code_list: %w[ lines cards ],
+    code_dates: %w[ ago date ],
+    code_forks: %w[ hidden shown ],
+    code_long_lines: %w[ wrap scroll ],
+    code_colorblind: %w[ precalculated live ],
+    code_rain: %w[ faint strong none ],
+    code_rain_glyphs: %w[ katakana code ],
     dyslexic_typeface: %w[ arial opendyslexic ],
     switch_colors: %w[ inverted same ],
     dyslexic_icon: %w[ letters mirror ],
@@ -44,6 +51,16 @@ class Setting < ApplicationRecord
   ANNOUNCEMENT_PARTS = ( PARTS - %w[ gallery ] ).freeze
 
   normalizes :announcements_in, with: ->( parts ) { ANNOUNCEMENT_PARTS & Array( parts ).map( &:to_s ) }, apply_to_nil: true
+
+  # The pieces of the code part's pages, all shown to begin with: Karl means to trim them, one by one (2026-12-23: "je pense que je vais épurer")
+  CODE_PIECES = %w[ description activity languages license clone archives history branches tags contributors search last_commit ages messages blame raw github ].freeze
+
+  normalizes :code_pieces_hidden, with: ->( pieces ) { CODE_PIECES & Array( pieces ).map( &:to_s ) }, apply_to_nil: true
+
+  # the form ticks the pieces that are shown
+  def code_pieces_shown=( pieces )
+    self.code_pieces_hidden = CODE_PIECES - Array( pieces )
+  end
 
   def choice( name )
     choices.fetch( name.to_s, CHOICES.fetch( name ).first )

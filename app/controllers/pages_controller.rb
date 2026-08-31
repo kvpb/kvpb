@@ -1,5 +1,6 @@
 class PagesController < ApplicationController
-  before_action :redirect_if_section_empty, only: %i[listen watch code map]
+  # before_action :redirect_if_section_empty, only: %i[listen watch code map]
+  before_action :redirect_if_section_empty, only: %i[listen watch map]
 
   def listen
   end
@@ -7,8 +8,9 @@ class PagesController < ApplicationController
   def watch
   end
 
-  def code
-  end
+  # the code part has its own (RepositoriesController)
+  # def code
+  # end
 
   def map
   end

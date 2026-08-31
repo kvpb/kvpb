@@ -1,0 +1,37 @@
+<%= render "rain" %>
+<section id="code_page">
+	<ol id="repositories" class="<%= choice( :code_list ) %>">
+		<% @repositories.each do |repository| %>
+			<% sha = repository.branch_default.sha %>
+			<li>
+				<h2><%= link_to repository.name, repository_path( repository ) %></h2>
+				<%= fork_line( repository ) if repository.fork_of.present? %>
+				<% if piece?( :activity ) %><%= activity_graph( repository.weeks( sha ) ) %><% end %>
+				<% if piece?( :description ) && repository.description.present? %><p class="repository_description"><%= repository.description %></p><% end %>
+				<p class="repository_facts">
+					<% if piece?( :languages ) && ( share = repository.languages( sha ).first ) %><span class="language language_<%= share.language %>"><%= Language.find( share.language ).name %></span><% end %>
+					<%= code_time( repository.updated_at ) %>
+				</p>
+			</li>
+		<% end %>
+	</ol>
+	<% if 1 < @pages %>
+		<% content_for :footer_menu do %>
+			<%= footer_button( manually_translate( "newer repositories" ), code_path( page: ( @page - 1 if 2 < @page ) ) ) if 1 < @page %>
+			<%= footer_button( manually_translate( "older repositories" ), code_path( page: @page + 1 ) ) if @page < @pages %>
+		<% end %>
+	<% end %>
+</section>
+
+<%#
+	index.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

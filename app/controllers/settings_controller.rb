@@ -12,7 +12,7 @@ class SettingsController < ApplicationController
 
   private
     def setting_params
-      params.require( :setting ).permit( :twitter_visible, :github_visible, :youtube_visible, :featured_works_visible, wordmark_stays_in: [], nav_closes_itself_in: [], parts_shown: [], announcements_in: [], choices: Setting::CHOICES.keys )
+      params.require( :setting ).permit( :twitter_visible, :github_visible, :youtube_visible, :featured_works_visible, wordmark_stays_in: [], nav_closes_itself_in: [], parts_shown: [], code_pieces_shown: [], announcements_in: [], choices: Setting::CHOICES.keys )
     end
 end
 

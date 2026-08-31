@@ -1,0 +1,52 @@
+<% front = @path.blank? %>
+<section id="code_page">
+	<%= render "header", front: front %>
+	<% if front && piece?( :languages ) && ( shares = @repository.languages( @sha ) ).any? %>
+		<div id="languages_bar" aria-hidden="true"><% shares.each do |share| %><span class="language language_<%= share.language %>" style="--share: <%= share.part.round( 5 ) %>"></span><% end %></div>
+		<ul id="languages">
+			<% shares.each do |share| %><li class="language language_<%= share.language %>"><span><%= Language.find( share.language ).name %></span> <%= number_to_percentage( share.part * 100, precision: 1, separator: Current.language.in?( %w[ fr de ] ) ? "," : "." ) %></li><% end %>
+		</ul>
+	<% end %>
+	<div id="place">
+		<%= render "place" %>
+		<% if front %>
+			<% if piece?( :license ) && ( license = @repository.license( @sha ) ) %><%= link_to license.last || license.first, code_page_path( :blob, @revision, license.first ), id: "license" %><% end %>
+			<% if piece?( :clone ) %><label id="clone" data-controller="copy"><span lang="en">git clone</span> <input type="text" readonly value="<%= "#{ RepositoriesHelper::REPOSITORIES_ADDRESS }/#{ @repository.name }.git" %>" size="<%= "#{ RepositoriesHelper::REPOSITORIES_ADDRESS }/#{ @repository.name }.git".length %>" data-copy-target="text" data-action="focus->copy#select"><button type="button" hidden data-copy-target="button" data-action="copy#copy" lang="<%= language_of( "copy" ) || "en" %>"><%= manually_translate( "copy" ) %></button></label><% end %>
+			<% if piece?( :archives ) %><span id="archives"><%= link_to "zip", repository_archive_path( @repository, address: "#{ @revision }.zip" ) %> <%= link_to "tar.gz", repository_archive_path( @repository, address: "#{ @revision }.tar.gz" ) %></span><% end %>
+		<% elsif piece?( :history ) %>
+			<%= link_to manually_translate( "history" ), code_page_path( :commits ), lang: language_of( "history" ) || "en" %>
+		<% end %>
+	</div>
+	<%= render "commit_last", commit: @repository.commit_last( @sha, @path ) %>
+	<table id="tree">
+		<tbody>
+			<% unless front %><% folder = File.dirname( @path ) %><tr><td class="entry_name"><%= link_to "..", code_page_path( :tree, @revision, ( folder unless folder == "." ) ), title: folder == "." ? @repository.name : folder %></td></tr><% end %>
+			<% @entries.each do |entry| %>
+				<tr class="<%= entry.kind %>">
+					<td class="entry_name"><% if entry.kind == :commit %><%= link_to_if submodule_address( entry.path, entry.sha, @sha ), entry.name, submodule_address( entry.path, entry.sha, @sha ) %> <span class="sha">@ <%= entry.sha.first( 7 ) %></span><% else %><%= link_to entry.name, code_page_path( entry.kind, @revision, entry.path ) %><% end %></td>
+					<% if piece?( :ages ) %><td class="entry_age"><%= code_time( entry.commit&.committed_at ) %></td><% end %>
+					<% if piece?( :messages ) %><td class="entry_message"><%= commit_link( entry.commit ) if entry.commit %></td><% end %>
+				</tr>
+			<% end %>
+		</tbody>
+	</table>
+	<% if ( readme = @repository.readme( @entries ) ) && ( file = SourceFile.new( @repository, @sha, readme ) ).shown? %>
+		<article id="readme">
+			<h2><%= link_to readme.name, code_page_path( :blob, @revision, readme.path ) %></h2>
+			<% if file.markdown? %><div class="formatted"><%= formatted_text( file ) %></div><% else %><pre class="formatted"><%= file.text %></pre><% end %>
+		</article>
+	<% end %>
+</section>
+
+<%#
+	tree.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

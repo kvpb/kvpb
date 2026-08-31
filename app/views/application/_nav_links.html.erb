@@ -34,7 +34,8 @@
 <% if false %>
 <%= link_to "https://github.com/kvpb?tab=repositories", id: "code", target: "_blank", rel: "noopener" do %><span id="code">code</span><% end %>
 <% end %>
-<% if shown.include?( "code" ) %><%= link_to "https://github.com/kvpb?tab=repositories", id: "code", target: "_blank", rel: "noopener" do %><span id="code" <%= translated %>><%= code %></span><% end %><% end %>
+<%# and to the part itself once there is code in it %>
+<% if shown.include?( "code" ) %><% if section_empty?( :code ) %><%= link_to "https://github.com/kvpb?tab=repositories", id: "code", target: "_blank", rel: "noopener" do %><span id="code" <%= translated %>><%= code %></span><% end %><% else %><%= link_to code_path, id: "code" do %><span id="code" <%= translated %>><%= code %></span><% end %><% end %><% end %>
 <% if false %>
 <% if section_empty?( :map ) %><span id="map" class="section_empty">map</span><% else %><%= link_to map_path, id: "map" do %><span id="map">map</span><% end %><% end %>
 <% end %>

@@ -1,0 +1,43 @@
+<section id="code_page">
+	<%= render "header" %>
+	<article id="commit">
+		<h2><%= @commit.subject %></h2>
+		<% if @commit.body.present? %><pre><%= @commit.body %></pre><% end %>
+		<p class="commit_facts">
+			<b><%= @commit.author %></b> <%= code_time( @commit.written_at ) %>
+			<span class="sha"><%= @commit.sha %></span>
+			<% @commit.parents.each do |parent| %><span class="commit_parent"><span lang="<%= language_of( "parent" ) || "en" %>"><%= manually_translate( "parent" ) %></span> <%= link_to parent.first( 7 ), repository_commit_path( @repository, parent ), class: "sha" %></span><% end %>
+			<%= link_to manually_translate( "source" ), repository_tree_path( @repository, address: @commit.sha ), lang: language_of( "source" ) || "en" %>
+		</p>
+	</article>
+	<p id="changes_count"><%= count_of( @changes.size, "file" ) %> <span class="added">+<%= number_written( @changes.sum( &:additions ) ) %></span> <span class="removed">−<%= number_written( @changes.sum( &:deletions ) ) %></span></p>
+	<ol id="changes_list">
+		<% @changes.first( Repository::FILES_LISTED ).each.with_index( 1 ) do |change, number| %>
+			<li><a href="#file_<%= number %>"><% if change.path_former %><%= change.path_former %> → <% end %><%= change.path %></a> <% unless change.binary %><span class="added">+<%= number_written( change.additions ) %></span> <span class="removed">−<%= number_written( change.deletions ) %></span><% end %></li>
+		<% end %>
+	</ol>
+	<% @changes.first( Repository::FILES_LISTED ).each.with_index( 1 ) do |change, number| %>
+		<% next if change.patch.nil? %>
+		<section class="change" id="file_<%= number %>">
+			<% revision = change.deleted ? @commit.parents.first : @commit.sha %>
+			<h3><%= link_to_if address = change.submodule ? submodule_address( change.path, change.submodule, revision ) : code_page_path( :blob, revision, change.path ), change.path, address %></h3>
+			<% lines = patch_lines( change ) %>
+			<% if lines.any? %>
+				<pre class="patch <%= choice( :code_long_lines ) %>"><code><% lines.each do |kind, before, after, line| %><span class="line <%= kind %>"><i data-line="<%= before %>"></i><i data-line="<%= after %>"></i><span><%= line %></span></span><% end %></code></pre>
+			<% end %>
+		</section>
+	<% end %>
+</section>
+
+<%#
+	commit.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

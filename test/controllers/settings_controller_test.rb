@@ -88,6 +88,18 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[ journal ], Setting.current.announcements_in
   end
 
+  test "the pieces of the code part's pages are ticked, all of them to begin with, and each can be taken away" do
+    sign_in_as( users( :one ) )
+    get settings_path
+    assert_select "input[name='setting[code_pieces_shown][]'][checked]", count: Setting::CODE_PIECES.length
+
+    patch settings_path, params: { setting: { code_pieces_shown: [ "", *( Setting::CODE_PIECES - %w[ blame raw ] ) ] } }
+    assert_equal %w[ blame raw ], Setting.current.code_pieces_hidden
+
+    patch settings_path, params: { setting: { twitter_visible: "1" } }
+    assert_equal %w[ blame raw ], Setting.current.code_pieces_hidden
+  end
+
   test "a guest can't switch the featured works' square on" do
     patch settings_path, params: { setting: { featured_works_visible: "1" } }
 

@@ -1,0 +1,23 @@
+<section id="code_page">
+	<%= render "header" %>
+	<p id="found_count"><%= count_of( @found.sum { |_, lines| lines.size }, "line" ) %></p>
+	<% @found.each do |path, lines| %>
+		<section class="found">
+			<h3><%= link_to path, code_page_path( :blob, @revision, path ) %></h3>
+			<pre class="code_lines <%= choice( :code_long_lines ) %>"><code><% lines.each do |_, number, text| %><span class="line"><a href="<%= code_page_path( :blob, @revision, path ) %>#L<%= number %>" data-line="<%= number %>" aria-label="<%= number %>"></a><span><%= marked( text, @words ) %></span></span><% end %></code></pre>
+		</section>
+	<% end %>
+</section>
+
+<%#
+	search.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

@@ -71,7 +71,9 @@ module ApplicationHelper
     case section
     when :journal then !Article.published.exists?
     when :gallery then !Album.published.exists?
-    when :music, :films, :code, :map then true
+    # when :music, :films, :code, :map then true
+    when :code then Repository.none?
+    when :music, :films, :map then true
     end
   end
 
@@ -90,9 +92,11 @@ module ApplicationHelper
     elsif controller_name == "pages" && action_name == "watch"
       # { label: "films", empty: section_empty?( :films ) }
       { label: "films", abbreviation: "F", empty: section_empty?( :films ) }
-    elsif controller_name == "pages" && action_name == "code"
-      # { label: "code", empty: section_empty?( :code ) }
-      { label: "code", abbreviation: "C", empty: section_empty?( :code ) }
+    # elsif controller_name == "pages" && action_name == "code"
+    #   # { label: "code", empty: section_empty?( :code ) }
+    #   { label: "code", abbreviation: "C", empty: section_empty?( :code ) }
+    elsif controller_name == "repositories"
+      { label: "code", abbreviation: "C", label_ja: "コード", abbreviation_ja: "コド", empty: section_empty?( :code ) }
     elsif controller_name == "pages" && action_name == "map"
       # { label: "map", empty: section_empty?( :map ) }
       { label: "map", abbreviation: "M", empty: section_empty?( :map ) }
@@ -134,7 +138,7 @@ module ApplicationHelper
   # that kana set at one same pace are not seen to be: each is drawn back by these, and the space between two is then the one that is seen (Karl, 2026-12-23: "all kana after the last kana of my name must be spaced evenly of
   # course"). A kana that is not here yet keeps its square
   KANA_WHITE = {
-    "の" => [ 75, 75 ], "ギ" => [ 83, 8 ], "ジ" => [ 94, 18 ], "ナ" => [ 82, 81 ], "ャ" => [ 133, 144 ], "ラ" => [ 117, 107 ], "リ" => [ 203, 206 ], "ル" => [ 39, 33 ], "ー" => [ 71, 72 ]
+    "の" => [ 75, 75 ], "ギ" => [ 83, 8 ], "コ" => [ 140, 147 ], "ジ" => [ 94, 18 ], "ド" => [ 248, 116 ], "ナ" => [ 82, 81 ], "ャ" => [ 133, 144 ], "ラ" => [ 117, 107 ], "リ" => [ 203, 206 ], "ル" => [ 39, 33 ], "ー" => [ 71, 72 ], 
   }.freeze
 
   def kana_by_their_ink( words )
@@ -173,7 +177,9 @@ module ApplicationHelper
     case controller_name
     when "articles" then "journal"
     when "albums", "prints", "photos", "passages" then "gallery"
-    when "pages" then { "listen" => "records", "watch" => "videos", "code" => "code", "map" => "map" }[ action_name ]
+    # when "pages" then { "listen" => "records", "watch" => "videos", "code" => "code", "map" => "map" }[ action_name ]
+    when "repositories" then "code"
+    when "pages" then { "listen" => "records", "watch" => "videos", "map" => "map" }[ action_name ]
     end
   end
 

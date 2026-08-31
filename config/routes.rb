@@ -157,7 +157,23 @@ Rails.application.routes.draw do
   get "/watch",                     to: "pages#watch",                as: "old_watch"
   get "/videos",                    to: "pages#watch",                as: "watch"
   get "/video",                     to: "pages#watch"
-  get "/code",                      to: "pages#code",                 as: "code"
+  # get "/code",                      to: "pages#code",                 as: "code"
+  # the code part, each page at the address GitHub gives it, after /code: a file's name keeps its extension, and a branch's may have slashes
+  scope "/code", controller: "repositories", format: false, constraints: { repository: /[\w.-]+/ } do
+    get "",                                    action: "index",        as: "code"
+    get ":repository",                         action: "show",         as: "repository"
+    get ":repository/branches",                action: "branches",     as: "repository_branches"
+    get ":repository/tags",                    action: "tags",         as: "repository_tags"
+    get ":repository/contributors",            action: "contributors", as: "repository_contributors"
+    get ":repository/search",                  action: "search",       as: "repository_search"
+    get ":repository/commit/:number",          action: "commit",       as: "repository_commit"
+    get ":repository/commits(/*address)",      action: "commits",      as: "repository_commits"
+    get ":repository/tree/*address",           action: "tree",         as: "repository_tree"
+    get ":repository/blob/*address",           action: "blob",         as: "repository_blob"
+    get ":repository/raw/*address",            action: "raw",          as: "repository_raw"
+    get ":repository/blame/*address",          action: "blame",        as: "repository_blame"
+    get ":repository/archive/*address",        action: "archive",      as: "repository_archive"
+  end
   get "/map",                       to: "pages#map",                  as: "map"
   get "/search",                    to: "pages#search",               as: "search"
 
