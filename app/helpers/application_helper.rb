@@ -24,6 +24,11 @@ module ApplicationHelper
     simple_format( RubyPants.new( text.to_s ).to_html )
   end
 
+  def format_dwell( seconds )
+    total = seconds.to_i
+    "%dm %02ds" % [ total / 60, total % 60 ]
+  end
+
   def section_empty?( section )
     case section
     when :journal then !Article.published.exists?
@@ -53,7 +58,10 @@ module ApplicationHelper
     elsif controller_name == "pages" && action_name == "map"
       # { label: "map", empty: section_empty?( :map ) }
       { label: "map", abbreviation: "M", empty: section_empty?( :map ) }
-    elsif %w[messages milestones skills photo_dwells photo_dwell_events].include?( controller_name )
+    elsif controller_name == "messages"
+      # { label: "inbox", empty: false }
+      { label: "inbox", abbreviation: "IB", empty: false }
+    elsif %w[milestones skills photo_dwells photo_dwell_events settings].include?( controller_name )
       # { label: "back end", empty: false }
       { label: "back end", abbreviation: "BE", empty: false }
     end

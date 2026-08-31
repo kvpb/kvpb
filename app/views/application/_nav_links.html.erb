@@ -26,8 +26,30 @@
 	<span id="gettoknowandcontact_2">& contact</span>
 </div><% end %>
 <% end %>
-<%= link_to search_path, id: "search", data: { action: "click->search-overlay#open:prevent" } do %><span id="search">find</span><% end %>
+<%# the entry as it was, a link to the page of the part of the site that holds code, dead while that part is empty, kept (Karl, 2026-12-21): %>
+<% if false %>
+<% if section_empty?( :code ) %><span id="code" class="section_empty">code</span><% else %><%= link_to code_path, id: "code" do %><span id="code">code</span><% end %><% end %>
+<% end %>
+<%# the entry leads to Karl's repositories on GitHub (Karl, 2026-12-21: "Make the 'code' entry of the NAV redirect to my GitHub too, https://github.com/kvpb?tab=repositories in particular."), in a tab of its own, as the GitHub entry below does %>
+<% if false %>
+<%= link_to "https://github.com/kvpb?tab=repositories", id: "code", target: "_blank", rel: "noopener" do %><span id="code">code</span><% end %>
+<% end %>
+<% if shown.include?( "code" ) %><%= link_to "https://github.com/kvpb?tab=repositories", id: "code", target: "_blank", rel: "noopener" do %><span id="code" <%= translated %>><%= code %></span><% end %><% end %>
+<% if false %>
+<% if section_empty?( :map ) %><span id="map" class="section_empty">map</span><% else %><%= link_to map_path, id: "map" do %><span id="map">map</span><% end %><% end %>
+<% end %>
+<% if shown.include?( "map" ) %><% if section_empty?( :map ) %><span id="map" class="section_empty" <%= translated %>><%= map %></span><% else %><%= link_to map_path, id: "map" do %><span id="map" <%= translated %>><%= map %></span><% end %><% end %><% end %>
+<% if false %>
+<%= link_to search_path, id: "search", data: { action: "click->search-overlay#open:prevent" } do %><span id="search"><!--find-->search</span><% end %>
+<% end %>
+<%= link_to search_path, id: "search", data: { action: "click->search-overlay#open:prevent" } do %><span id="search" <%= translated %>><!--find--><%= search %></span><% end %>
 <hr>
+<% if Setting.current.youtube_visible? %>
+<%= link_to "https://www.youtube.com/@kvpb", id: "checkout_YouTube", target: "_blank", rel: "noopener" do %><div><!--<div id="checkout_YouTube">-->
+	<span id="checkout_YouTube_1">Karl</span><br>
+	<span id="checkout_YouTube_2">YouTube</span>
+</div><% end %>
+<% end %>
 <% if Setting.current.twitter_visible? %>
 <%= link_to "https://x.com/ktgwkvpb", id: "checkout_TwitterX", target: "_blank", rel: "noopener" do %><div><!--<div id="checkout_TwitterX">-->
 	<span id="checkout_TwitterX_1">@ktgwkvpb</span><br>
@@ -40,10 +62,6 @@
 	<span id="checkout_GitHub_2">GitHub</span>
 </div><% end %>
 <% end %>
-<%= link_to "https://www.youtube.com/@", id: "checkout_YouTube", target: "_blank", rel: "noopener" do %><div><!--<div id="checkout_YouTube">-->
-	<span id="checkout_YouTube_1">Karl</span><br>
-	<span id="checkout_YouTube_2">Youtube</span>
-</div><% end %>
 
 <%#
 	_nav_links.html.erb

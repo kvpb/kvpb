@@ -65,12 +65,22 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "the menu shows code and map as dead entries, without a link, while they are empty" do
+  #   test "the menu shows code and map as dead entries, without a link, while they are empty" do
+  #     get root_path
+  #
+  #     assert_select "span#code.section_empty"
+  #     assert_select "span#map.section_empty"
+  #     assert_select "a#code", false
+  #     assert_select "a#map", false
+  #   end
+
+  test "the menu shows map as a dead entry, without a link, while it is empty, and code as a link to Karl's repositories on GitHub, which opens a tab of its own as the GitHub entry does" do
     get root_path
 
-    assert_select "span#code.section_empty"
+    assert_select "a#code[href='https://github.com/kvpb?tab=repositories'][target='_blank'][rel='noopener']", count: 1
+    assert_select "a#code span#code", text: "code", count: 1
+    assert_select "span#code.section_empty", false
     assert_select "span#map.section_empty"
-    assert_select "a#code", false
     assert_select "a#map", false
   end
 end

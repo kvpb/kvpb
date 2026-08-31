@@ -13,13 +13,12 @@ Rails.application.routes.draw do
 
   resource :registration, only: %i[new create]
 
+  # the picture a year is shown by on the map of the years at the foot of the gallery: chosen by Karl from the year's own page, or put
+  # back to the one visitors have looked at longest. Only ever written by the back end too; the map itself is what a visitor reads
+  patch  "/backend/gallery/years/:year/cover",        to: "year_covers#update", as: "year_cover"
+  delete "/backend/gallery/years/:year/cover",        to: "year_covers#destroy"
 
-
-
-
-
-
-
+  post   "/photos/:id/dwell",                      to: "photo_dwells#create", as: "photo_dwell"
 
   # get "/listen",                    to: "pages#listen",               as: "listen"
   get "/listen",                    to: "pages#listen",               as: "old_listen"
@@ -35,7 +34,21 @@ Rails.application.routes.draw do
 
 
 
+  # the old primary — messages_path and friends keep their own name below, only the literal URL changes
+  # get    "/messages",                 to: "messages#index",       as: "messages"
+  # patch  "/messages/:id/mark_read",   to: "messages#mark_read",   as: "mark_read_message"
+  # patch  "/messages/:id/mark_unread", to: "messages#mark_unread", as: "mark_unread_message"
+  # post   "/messages/:id/forward",     to: "messages#forward",     as: "forward_message"
+  get    "/messages",                       to: "messages#index",       as: "old_messages"
+  get    "/backend/inbox",                  to: "messages#index",       as: "messages"
+  patch  "/backend/inbox/:id/mark_read",    to: "messages#mark_read",   as: "mark_read_message"
+  patch  "/backend/inbox/:id/mark_unread",  to: "messages#mark_unread", as: "mark_unread_message"
+  patch  "/backend/inbox/:id/keep",         to: "messages#keep",        as: "keep_message"
+  patch  "/backend/inbox/:id/unkeep",       to: "messages#unkeep",      as: "unkeep_message"
+  post   "/backend/inbox/:id/forward",      to: "messages#forward",     as: "forward_message"
 
+  get    "/settings",                 to: "settings#edit",        as: "settings"
+  patch  "/settings",                 to: "settings#update"
 
   # The sign-in path is not a fixed word ("session"/"login") but today's rotating token, checked
   # against the database on every request by LoginTokenConstraint — so it is neither a guessable
