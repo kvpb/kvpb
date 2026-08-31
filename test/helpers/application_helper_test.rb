@@ -20,6 +20,133 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_includes html, 'data-squircle-clip-radius-value="10"'
   end
 
+  test "lazy_picture holds a picture back, and keeps the room it will take, once that is known" do
+    photo = Photo.new
+    photo.define_singleton_method( :web_size ) { [ 3200, 2133 ] }
+
+    assert_equal( { width: 3200, height: 2133, loading: "lazy" }, lazy_picture( photo ) )
+  end
+
+  test "lazy_picture asks for nothing when nothing is known of the picture, which is then simply fetched at once" do
+    assert_equal( {}, lazy_picture( Photo.new ) )
+  end
+
+  test "a Cover Flow's stage is told how wide each of its pictures is for its height, in the order of the podium, 0 where nobody stands and a square where nothing is known" do
+    photos = [ [ 3200, 2560 ], [ 2133, 3200 ], nil ].map { |size| Photo.new.tap { |photo| photo.define_singleton_method( :web_size ) { size } } }
+
+    assert_equal "--middle: 1.25; --left: 0.6666; --right: 1; --far_left: 0; --far_right: 0", cover_flow_proportions( photos )
+  end
+
+  test "a page of the gallery is called by its year, or sometime, or — to the back end and a screen reader alone — the featured works" do
+    assert_equal "the featured works", gallery_page_title( :featured )
+    assert_equal "sometime", gallery_page_title( YearMap::SOMETIME )
+    assert_equal 2024, gallery_page_title( 2024 )
+  end
+
+  test "page zero is the gallery's own address, and every other page asks for itself by name" do
+    assert_equal see_path, gallery_page_path( :featured )
+    assert_equal "/gallery?year=2024", gallery_page_path( 2024 )
+    assert_equal "/gallery?year=OUTATIME", gallery_page_path( YearMap::SOMETIME )
+  end
+
+  test "a square of the map leads to its year's page, to its album's own page, or to its single photograph on its year's page" do
+    trip = Album.create!( title: "Trip", map_listed: true )
+    2.times { |i| trip.photos.create!( position: i + 1 ) }
+    shot = Album.create!( title: "Shot", map_listed: true )
+    shot.photos.create!( position: 1 )
+
+    assert_equal "/gallery?year=2024", year_map_path( YearMap::Entry.new( year: 2024 ) )
+    assert_equal "/gallery?year=OUTATIME", year_map_path( YearMap::Entry.new( year: YearMap::SOMETIME ) )
+    assert_equal album_path( trip ), year_map_path( YearMap::Entry.new( year: 2024, album: trip ) )
+    assert_equal "/gallery?year=2024#album-shot", year_map_path( YearMap::Entry.new( year: 2024, album: shot ) )
+  end
+
+  test "year_map_line sizes a line by the width of its text as it is read, not as it is written" do
+    line = year_map_line( "year_map_title", "<b>Rock</b> &amp; roll".html_safe )
+
+    assert_includes line, 'class="year_map_title"'
+    assert_includes line, "--label_ems: #{ ArialBold.ems( "Rock & roll" ) }"
+  end
+
+  test "year_map_line measures a non-breaking space as a space, and marks the line's language" do
+    spaced = year_map_line( "year_map_date", "au 28" )
+    broken = year_map_line( "year_map_date", "au\u00A028", lang: "fr" )
+
+    assert_equal spaced[ /--label_ems: [\d.]+/ ], broken[ /--label_ems: [\d.]+/ ]
+    assert_includes broken, 'lang="fr"'
+    assert_not_includes spaced, "lang="
+  end
+
+  test "year_map_line escapes what is not safe, and says nothing of the width of nothing" do
+    assert_includes year_map_line( "year_map_date", "<i>" ), "&lt;i&gt;"
+    assert_no_match( /style/, year_map_line( "year_map_date", "" ) )
+    assert_includes year_map_line( "year_map_year", 2024 ), 'style="--label_ems: 2.224"'
+  end
+
+  test "year_map_line measures what is read, in capitals, and never sets a line in small caps, which two browsers size differently" do
+    line = year_map_line( "year_map_year", "sometime" )
+
+    assert_includes line, "--label_ems: #{ ArialBold.ems( "sometime" ) }"
+    assert_includes line, 'class="year_map_year"'
+    assert_not_includes line, "small"
+  end
+
+  test "year_map_line marks a line of figures only, whose plate is cut at the height of a 5 and a 7, and no other line" do
+    assert_includes year_map_line( "year_map_year", 2024 ), 'class="year_map_year year_map_figures"'
+    assert_includes year_map_line( "year_map_date", "2024" ), 'class="year_map_date year_map_figures"'
+    assert_no_match( /year_map_figures/, year_map_line( "year_map_year", "sometime" ) )
+    assert_no_match( /year_map_figures/, year_map_line( "year_map_date", "from July 1, 2024 to July 9, 2024" ) )
+    assert_no_match( /year_map_figures/, year_map_line( "year_map_title", "Route 66" ) )
+  end
+
+  test "gallery_step_label names the page before, the page after and, on page zero, the last one by the kind of page they are" do
+    assert_equal "previous year", gallery_step_label( :previous )
+    assert_equal "next year", gallery_step_label( :next, :year )
+    assert_equal "previous event", gallery_step_label( :previous, :event )
+    assert_equal "next still", gallery_step_label( :next, :still )
+    assert_equal "last year", gallery_step_label( :last )
+    assert_equal "last event", gallery_step_label( :last, :event )
+    assert_equal "last still", gallery_step_label( :last, :still )
+  end
+
+  test "a button of the gallery is written in the guest's language and marked so, the French next and previous without their noun and this year whole" do
+    written = {
+      "en" => [ "next year", "previous year", "last year", "this year" ],
+      "fr" => [ "suivante", "précédente", "dernière année", "cette année" ],
+      "de" => [ "nächstes Jahr", "vorheriges Jahr", "letztes Jahr", "dieses Jahr" ],
+      "ja" => [ "翌年", "前年", "最新の年", "今年" ]
+    }
+    written.each do |language, words|
+      Current.language = language
+      labels = [ gallery_step_label( :next ), gallery_step_label( :previous ), gallery_step_label( :last ), gallery_step_label( :last, :year, to: Date.current.year ) ]
+
+      labels.zip( words ).each do |label, word|
+        link = Nokogiri::HTML5.fragment( footer_button( label, "/gallery" ) ).at_css( ".footer_button > a" )
+        assert_equal word, link.text
+        language == "en" ? assert_nil( link[ "lang" ] ) : assert_equal( language, link[ "lang" ] )
+      end
+    end
+  ensure
+    Current.language = nil
+  end
+
+  test "gallery_step_label says this year of the current year, entire, and last year of any other, and only on page zero's own button" do
+    assert_equal "this year", gallery_step_label( :last, :year, to: Date.current.year )
+    assert_equal "last year", gallery_step_label( :last, :year, to: Date.current.year - 1 )
+    assert_equal "last year", gallery_step_label( :last, :year, to: 2019 )
+    assert_equal "last year", gallery_step_label( :last, :year, to: YearMap::SOMETIME )
+    assert_equal "last event", gallery_step_label( :last, :event, to: Date.current.year )
+    assert_equal "previous year", gallery_step_label( :previous, :year, to: Date.current.year )
+    assert_equal "next year", gallery_step_label( :next, :year, to: Date.current.year )
+  end
+
+  test "footer_button is a link inside a squircle-filled wrapper, set like the send button of the contact form" do
+    assert_dom_equal(
+      '<span class="footer_button" data-controller="squircle-fill"><a data-controller="blink-on-press" href="/gallery?year=2023">previous year</a></span>',
+      footer_button( "previous year", "/gallery?year=2023" )
+    )
+  end
+
   test "current_part names the part of the site a page is in, and nothing for a page that is in none of them" do
     {
       [ "articles", "index" ] => "journal",

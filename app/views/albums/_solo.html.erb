@@ -1,0 +1,28 @@
+<%# a photograph shown by itself: an album of one is no more than its picture, and a featured work is shown by itself on page zero whatever album it is in — its title, which is the album's, only where the picture is all there is of the album %>
+<% alone = album.photos.size == 1 %>
+<div id="<%= alone ? "album-#{ album.identifier }" : "photo-#{ photo.id }" %>" class="album_solo <%= "draft" unless album.published? %>">
+	<%= image_tag photo.web_image, class: "album_photo", draggable: false, data: ( admin? ? {} : { controller: "dwell-tracker", dwell_tracker_photo_id_value: photo.id } ), **lazy_picture( photo ) %>
+	<%#= image_tag photo.image, class: "album_photo", draggable: false, data: ( admin? ? {} : { controller: "dwell-tracker", dwell_tracker_photo_id_value: photo.id } ) %>
+	<%#= photo_tag photo.image, class: "album_photo", draggable: false, data: ( admin? ? {} : { controller: "dwell-tracker", dwell_tracker_photo_id_value: photo.id } ) %>
+	<p class="album_meta">
+		<% title = photo.title.presence || ( album.title.presence if alone ) %>
+		<% if title %><span class="album_title"><%= smart_quotes( title ) %></span><% end %>
+		<%= render "photos/info", photo: photo %>
+	</p>
+	<%= link_to "Edit album", edit_album_path( album ), class: "photo_edit_link" if admin? %>
+	<%= link_to "Edit photo", edit_photo_path( album, photo ), class: "photo_edit_link" if admin? && !alone %>
+	<%= year_cover_control( @page, photo, @year_cover ) if admin? %>
+</div>
+
+<%#
+	_solo.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

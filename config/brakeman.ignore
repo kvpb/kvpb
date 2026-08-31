@@ -1,0 +1,24 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "d55f3bdb414b78715a4ed156249b0b9f89079517b67781c7aac9dff6da33755e",
+      "check_name": "FileAccess",
+      "message": "Model attribute used in file name",
+      "file": "config/initializers/active_storage_raw.rb",
+      "line": 13,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "File.open(RawDeveloper.develop(file.path))",
+      "render_path": null,
+      "location": null,
+      "user_input": "RawDeveloper.develop(file.path)",
+      "confidence": "Medium",
+      "cwe_id": [
+        22
+      ],
+      "note": "A false alarm: the name is the one RawDeveloper has itself just given, in the machine's own temporary folder, to the file it developed, and nothing a visitor sends has a part in it."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

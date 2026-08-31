@@ -1,0 +1,76 @@
+<section id="edit_photo">
+	<h1>Edit photo</h1>
+
+	<% if @photo.image.attached? %>
+		<%= photo_tag @photo.web_image, class: "print_image", draggable: false %>
+		<%#= photo_tag @photo.image, class: "print_image", draggable: false %>
+	<% end %>
+
+	<%= form_with model: @photo, url: photo_path( @album, @photo ), scope: :photo do |form| %>
+		<% if @photo.errors.any? %>
+			<ul class="errors">
+				<% @photo.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+			</ul>
+		<% end %>
+
+		<%= form.label :title, "Title" %>
+		<div class="text_field_glass" data-controller="squircle-dash-border">
+			<%= form.text_field :title %>
+		</div>
+		<p class="field_hint">Optional. Its own title, set under it wherever it is shown by itself — on page zero, on the page of its album — whatever album it is in. A photograph that is all there is of its album has the album's title if it has none of its own.</p>
+
+		<%= form.label :taken_at, "Taken at" %>
+		<%= form.datetime_field :taken_at, value: @photo.taken_at&.strftime( "%Y-%m-%dT%H:%M" ) %>
+		<p class="field_hint"><%= @photo.taken_at_overridden? ? "Manually set." : "Read automatically from the photo's own EXIF." %> Blank goes back to automatic.</p>
+
+		<%= form.label :author, "Author" %>
+		<div class="text_field_glass" data-controller="squircle-dash-border">
+			<%= form.text_field :author %>
+		</div>
+		<p class="field_hint"><%= @photo.author_overridden? ? "Manually set." : "Read automatically from the photo's own EXIF." %> Blank goes back to automatic.</p>
+
+		<%= form.label :place, "Place" %>
+		<div class="text_field_glass" data-controller="squircle-dash-border">
+			<%= form.text_field :place %>
+		</div>
+		<p class="field_hint"><%= @photo.place_overridden? ? "Manually set." : "Read automatically from the photo's own EXIF (GPS, reverse-geocoded)." %> Blank goes back to automatic.</p>
+
+		<%= form.label :camera, "Camera" %>
+		<div class="text_field_glass" data-controller="squircle-dash-border">
+			<%= form.text_field :camera %>
+		</div>
+		<p class="field_hint"><%= @photo.camera_overridden? ? "Manually set." : "Read automatically from the photo's own EXIF." %> Blank goes back to automatic.</p>
+
+		<%= form.label :lens, "Lens" %>
+		<div class="text_field_glass" data-controller="squircle-dash-border">
+			<%= form.text_field :lens %>
+		</div>
+		<p class="field_hint"><%= @photo.lens_overridden? ? "Manually set." : "Read automatically from the photo's own EXIF." %> Blank goes back to automatic.</p>
+
+		<%= form.label :featured do %>
+			<%= form.check_box :featured %> Featured work
+		<% end %>
+		<p class="field_hint">The gallery opens on its featured works, under the map of the years, with no title: each one shown there by itself, as well as in its album and on the page of its year. While nothing is featured there is no such page, and the gallery opens on the newest year. Whether the map also has a square of its own for them is set in the settings.</p>
+
+		<%= form.label :podium_place, "Place on the podium" %>
+		<%= form.select :podium_place, [ [ "Automatic — by what visitors have looked at longest", "" ], [ "1st — in the middle", 1 ], [ "2nd — to the left of it", 2 ], [ "3rd — to the right of it", 3 ], [ "4th — behind, on the left", 4 ], [ "5th — behind, on the right", 5 ] ] %>
+		<p class="field_hint">The Cover Flow of an album shows five of its photographs, as on a podium: the first in the middle, the second to its left, the third to its right, the fourth and the fifth behind them. What is not set here goes to the photographs visitors have looked at longest. A place set here is taken from the photograph that had it.</p>
+
+		<%= form.submit "Save changes" %>
+	<% end %>
+
+	<%= button_to "Delete photo", photo_path( @album, @photo ), method: :delete, data: { turbo_confirm: ( @album.nothing_without?( @photo ) ? "Delete this photo? It is all there is of its album, which goes with it." : "Delete this photo?" ) } %>
+</section>
+
+<%#
+	edit.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

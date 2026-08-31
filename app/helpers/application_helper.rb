@@ -369,6 +369,115 @@ module ApplicationHelper
     part = current_part || ( "about" if controller_name == "pages" && action_name == "gettoknowandcontact" )
     NAVIGATION_TYPES.fetch( part, NAVIGATION_TYPE_OF_NO_PART )
   end
+
+  # How much room a photograph's picture will take, and that it can wait until it is scrolled to — for a page of forty of
+  # them, which a year of the gallery can be, nothing is fetched until it is near enough to be seen. A photograph nothing
+  # is known of is simply fetched at once, since there is no telling how much room to keep for it
+  def lazy_picture( photo )
+    width, height = photo.web_size
+    width ? { width: width, height: height, loading: "lazy" } : {}
+  end
+
+  # The pictures of a Cover Flow, in the order of the podium, under the names style.css knows them by
+  COVER_FLOW_PLACES = %w[ middle left right far_left far_right ].freeze
+
+  # How wide each picture of a Cover Flow is for its height, for its stage to hand to style.css, which works out from that
+  # alone how big each is and where it stands, before any of them has arrived. 0 is a place nobody stands at, and a
+  # photograph nothing is known of is taken for a square
+  def cover_flow_proportions( photos )
+    COVER_FLOW_PLACES.each_with_index.map do |place, index|
+      photo = photos[ index ]
+      width, height = photo&.web_size
+      proportion = width ? ( width.to_f / height ).round( 4 ) : ( photo ? 1 : 0 )
+      "--#{ place }: #{ proportion }"
+    end.join( "; " )
+  end
+
+  # What a page of the gallery is called: a year, or what has no year, at its top and on its square of the map. Page zero, the featured works, is
+  # called nothing to a guest — no title at its top, no lettering on its square — and the name here is the back end's, and a screen reader's
+  def gallery_page_title( page )
+    case page
+    when YearMap::FEATURED then "the featured works"
+    when YearMap::SOMETIME then "sometime"
+    else page
+    end
+  end
+
+  # Where a page of the gallery is. Page zero is the gallery's own address; every other page asks for itself by name
+  def gallery_page_path( page )
+    page == YearMap::FEATURED ? see_path : see_path( year: page )
+  end
+
+  # Where a square on the map of the years leads: a year to that year's own page, a trip or an event listed by hand to its
+  # album — or, an album of one photograph being no more than the photograph, to that photograph on its year's page
+  def year_map_path( entry )
+    return gallery_page_path( entry.year ) if entry.year_tile?
+    return album_path( entry.album ) if entry.album.photos.size > 1
+    see_path( year: entry.year, anchor: "album-#{ entry.album.identifier }" )
+  end
+
+  # One line of the lettering on a square of the map of the years, with the width of its text in ems — what the stylesheet sizes it by,
+  # so that it runs from one side of its square to the other. The width is that of the text as it is read, not as it is written: tags
+  # and entities out. Never a line in small caps, whatever it says: a browser makes them out of capitals at a share of their size that is its own — a
+  # lowercase letter is 0.7 of its capital in Chromium and 0.8 in Firefox, so the width of such a line in ems cannot be known — and a word that is all
+  # lowercase, in capitals fitted to the width of its square, looks as small caps would. A line of figures only — a year — is marked as one: a 5
+  # and a 7 stop 0.01 em short of a capital and of the other figures, and the plate behind such a line is cut where they do, so that none of it shows over them
+  # def year_map_line( css_class, text )
+  def year_map_line( css_class, text, lang: nil )
+    # strip_tags writes a non-breaking space as &nbsp;, which CGI does not read back: counted as six characters, it left a German or French span of days narrower than its square (2026-12-22)
+    # plain = CGI.unescapeHTML( strip_tags( text.to_s ) )
+    plain = CGI.unescapeHTML( strip_tags( text.to_s ).gsub( "&nbsp;", " " ) )
+    ems = ArialBold.ems( plain )
+    css_class = [ css_class, "year_map_figures" ] if plain.match?( /\A\d+\z/ )
+    # tag.span( text, class: css_class, style: ( "--label_ems: #{ ems }" if ems.positive? ) )
+    tag.span( text, class: css_class, style: ( "--label_ems: #{ ems }" if ems.positive? ), lang: lang )
+  end
+
+  # What a button of the footer says: the page before the one being shown, the page after it or — on page zero, which has no title and no
+  # place in the order of the years, and leads on to the newest — the last one, of the kind of page it is: a year's, an event's or a still's.
+  # Where the last year is the current one, entire, it is this year — to: the page the button leads to
+  def gallery_step_label( step, kind = :year, to: nil )
+    step = :this if step == :last && kind == :year && to == Date.current.year
+    "#{ step } #{ kind }"
+  end
+
+  # A button of the footer menu: a link set like the send button of the contact form — a filled squircle behind it, which squircle_fill_controller.js draws, and its label in the colour of the page's background,
+  # given in English and written in the guest's language (Karl, 2026-12-25: "also translate the buttons.")
+  def footer_button( label, path )
+    # tag.span( link_to( label, path, data: { controller: "blink-on-press" } ), class: "footer_button", data: { controller: "squircle-fill" } )
+    tag.span( link_to( manually_translate( label ), path, lang: language_of( label ), data: { controller: "blink-on-press" } ), class: "footer_button", data: { controller: "squircle-fill" } )
+  end
+
+  # Whether a page's picture on the map can be chosen at all: every page has its square there but page zero, which has one only if Karl has
+  # switched it on in the settings — a picture chosen for a square nobody sees would change nothing
+  def year_cover_offered?( page )
+    return false if page.nil?
+    page != YearMap::FEATURED || Setting.current.featured_works_visible?
+  end
+
+  # What the admin is offered under a photograph on a page of the gallery: to make it the picture that page's square on the map
+  # is shown by — or, if it already is, to be told so
+  def year_cover_control( page, photo, cover )
+    return unless year_cover_offered?( page )
+    name = gallery_page_title( page )
+    if cover&.photo_id == photo.id
+      tag.p( "The picture of #{ name } on the map", class: "photo_edit_link" )
+    else
+      button_to( "Use as the picture of #{ name } on the map", year_cover_path( year: page ), method: :patch, params: { photo_id: photo.id } )
+    end
+  end
+
+  # What the admin is told at the top of a page of the gallery about the picture its square on the map is shown by, and how to
+  # take the choice back if one was made
+  def year_cover_note( page, cover )
+    return unless year_cover_offered?( page )
+    name = gallery_page_title( page )
+    if cover
+      safe_join( [ tag.p( "The map shows the picture of #{ name } you chose.", class: "field_hint" ), button_to( "Back to the one visitors have looked at longest", year_cover_path( year: page ), method: :delete ) ] )
+    else
+      tag.p( "The map shows the picture of #{ name } visitors have looked at longest. Choose another under any of the pictures below.", class: "field_hint" )
+    end
+  end
 end
 
 #	application_helper.rb

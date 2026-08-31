@@ -39,6 +39,80 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "albums", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "identifier", null: false
+    t.string "location"
+    t.boolean "map_listed", default: false, null: false
+    t.integer "map_photo_id"
+    t.string "map_title"
+    t.datetime "published_at"
+    t.date "taken_from"
+    t.date "taken_until"
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.index ["identifier"], name: "index_albums_on_identifier", unique: true
+    t.index ["map_photo_id"], name: "index_albums_on_map_photo_id"
+    t.index ["published_at"], name: "index_albums_on_published_at"
+    t.index ["taken_until"], name: "index_albums_on_taken_until"
+  end
+
+  create_table "passages", force: :cascade do |t|
+    t.integer "album_id", null: false
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.string "heading"
+    t.integer "position", null: false
+    t.datetime "updated_at", null: false
+    t.index ["album_id", "position"], name: "index_passages_on_album_id_and_position"
+    t.index ["album_id"], name: "index_passages_on_album_id"
+  end
+
+  create_table "photo_dwell_events", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "photo_id", null: false
+    t.decimal "seconds", precision: 10, scale: 2, null: false
+    t.datetime "updated_at", null: false
+    t.index ["photo_id"], name: "index_photo_dwell_events_on_photo_id"
+  end
+
+  create_table "photos", force: :cascade do |t|
+    t.integer "album_id", null: false
+    t.string "author"
+    t.boolean "author_overridden", default: false, null: false
+    t.string "camera"
+    t.boolean "camera_overridden", default: false, null: false
+    t.datetime "created_at", null: false
+    t.decimal "dwell_seconds", precision: 10, scale: 2, default: "0.0", null: false
+    t.boolean "featured", default: false, null: false
+    t.decimal "latitude", precision: 9, scale: 6
+    t.string "lens"
+    t.boolean "lens_overridden", default: false, null: false
+    t.decimal "longitude", precision: 9, scale: 6
+    t.string "place"
+    t.boolean "place_overridden", default: false, null: false
+    t.integer "podium_place"
+    t.integer "position", null: false
+    t.datetime "taken_at"
+    t.boolean "taken_at_overridden", default: false, null: false
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.index ["album_id", "podium_place"], name: "index_photos_on_album_id_and_podium_place", unique: true, where: "podium_place IS NOT NULL"
+    t.index ["album_id", "position"], name: "index_photos_on_album_id_and_position", unique: true
+    t.index ["album_id"], name: "index_photos_on_album_id"
+  end
+
+  create_table "prints", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "identifier", null: false
+    t.datetime "published_at"
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.index ["identifier"], name: "index_prints_on_identifier", unique: true
+    t.index ["published_at"], name: "index_prints_on_published_at"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "ip_address"
@@ -52,6 +126,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
     t.json "announcements_in", default: [], null: false
     t.json "choices", default: {}, null: false
     t.datetime "created_at", null: false
+    t.boolean "featured_works_visible", default: false, null: false
     t.boolean "github_visible", default: true, null: false
     t.string "login_token"
     t.json "nav_closes_itself_in", default: ["journal", "gallery", "records", "videos", "code", "map"], null: false
@@ -87,6 +162,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "albums", "photos", column: "map_photo_id", on_delete: :nullify
+  add_foreign_key "passages", "albums"
+  add_foreign_key "photo_dwell_events", "photos"
+  add_foreign_key "photos", "albums"
   add_foreign_key "sessions", "users"
   add_foreign_key "year_covers", "photos", on_delete: :cascade
 end
