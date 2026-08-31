@@ -1,6 +1,14 @@
 module SettingsHelper
   # Every one of Setting::CHOICES in words, for the page of the back end they are picked on
   CHOICE_LABELS = {
+    journal_format: [ "Paper of the journal", { "eight" => "eight columns, as in the twentieth century", "seven" => "seven columns, as from 1861", "six" => "six columns, as in 1851", "modern" => "six columns in rectangles, as since 1976", "today" => "five columns in rectangles, as inside the paper today", "random" => "one of them, drawn at each load" } ],
+    journal_width: [ "Window wider than the paper", { "fixed" => "the margins grow", "widen" => "the columns grow", "more" => "there are more columns" } ],
+    journal_text: [ "Articles in the paper", { "beginning" => "their beginning", "whole" => "whole" } ],
+    journal_order: [ "Order of the paper", { "latest" => "the latest first", "hand" => "by the place given to each" } ],
+    journal_older: [ "Older articles", { "pages" => "ten by ten", "years" => "by year" } ],
+    journal_bar: [ "Labels of the journal’s bar", { "straight" => "straight", "sloped" => "hanging, at -45 degrees" } ],
+    journal_news: [ "News under the journal’s bar", { "none" => "none", "still" => "the latest titles", "running" => "the latest titles, running" } ],
+    journal_text_file: [ "A .txt file is read as", { "markdown" => "Markdown", "raw" => "raw text" } ],
     files_log: [ "Log of the files", { "kept" => "kept whole", "pruned" => "without the files deleted since" } ],
     dyslexic_typeface: [ "Typeface for dyslexic readers", { "arial" => "Arial, spaced out", "opendyslexic" => "OpenDyslexic, spaced out" } ],
     switch_colors: [ "Colors of the second switch", { "inverted" => "inverted", "same" => "the light switch’s" } ],

@@ -17,6 +17,14 @@ class Setting < ApplicationRecord
 
   # Whatever could be done in several ways is done in all of them (Karl, 2026-12-25: "if options must be chosen, […] code them all, and I'll pick the best later"). The first of each list is what visitors get as long as no other is picked, from the back end
   CHOICES = {
+    journal_format: %w[ eight seven six modern today random ],
+    journal_width: %w[ fixed widen more ],
+    journal_text: %w[ beginning whole ],
+    journal_order: %w[ latest hand ],
+    journal_older: %w[ pages years ],
+    journal_bar: %w[ straight sloped ],
+    journal_news: %w[ none still running ],
+    journal_text_file: %w[ markdown raw ],
     files_log: %w[ kept pruned ],
     dyslexic_typeface: %w[ arial opendyslexic ],
     switch_colors: %w[ inverted same ],

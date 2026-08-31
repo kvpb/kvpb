@@ -1,0 +1,41 @@
+<%# The story as it was, by its rank, kept: %>
+<% if false %>
+<article class="story story_<%= rank %> <%= article.published? ? "published" : "draft" %>">
+	<% unless article.published? %><p class="status_badge">Draft</p><% end %>
+	<% if article.cover_image.attached? %>
+		<%= link_to article_path( article ), data: { controller: "blink-on-press" } do %><%= photo_tag article.cover_image, class: "cover_image" %><% end %>
+	<% end %>
+	<% if article.kicker.present? %><p class="kicker"><%= smart_quotes( article.kicker ) %></p><% end %>
+	<h2 class="headline"><%= link_to smart_quotes( article.headline ), article_path( article ), data: { controller: "blink-on-press" } %></h2>
+	<% if article.subheadline.present? %><p class="subheadline"><%= smart_quotes( article.subheadline ) %></p><% end %>
+	<% if article.lede.present? %><p class="lede"><%= smart_quotes( article.lede ) %></p><% end %>
+</article>
+<% end %>
+<%# A story of the paper: its picture, its title and its subtitle are one link, and the text goes under it, whole, or as far as the paper goes before it says where it is continued %>
+<article class="story kind_<%= edition.kind %><%= " ragged" if edition.kind.in?( JournalHelper::JOURNAL_KINDS_RAGGED ) %><%= " banner" if banner %>" style="<%= style %>" lang="<%= edition.language %>">
+	<%= link_to article_path( article ), class: "story_head", data: { controller: "blink-on-press" } do %>
+		<% if ( picture = edition.thumbnail ) %><img src="<%= picture[ "src" ] %>" alt="<%= picture[ "alt" ] %>" <%= tag.attributes( width: picture[ "width" ], height: picture[ "height" ] ) %> loading="lazy"><% end %>
+		<% if edition.kind != "article" %><span class="kicker" <%= tag.attributes( lang: language_of( edition.kind ) || "en" ) %>><%= manually_translate( edition.kind ) %></span><% end %>
+		<h2 class="headline"><%= article_title( edition.headline ) %></h2>
+		<% if edition.subheadline.present? %><p class="subheadline"><%= edition.subheadline %></p><% end %>
+	<% end %>
+	<div class="story_text"><div class="story_columns">
+		<% if edition.author.present? %><p class="byline" <%= tag.attributes( lang: language_of( "By %{author}" ) || "en" ) %>><%= manually_translate( "By %{author}" ) % { author: edition.author } %></p><% end %>
+		<%= words ? story_beginning( edition, words ) : story_whole( edition ) %>
+	</div></div>
+	<%# in a rectangle, only the browser knows how much of the text there was room for %>
+	<% if words && ( words < edition.words || style ) %><p class="continued" <% if style %>data-controller="continued"<% end %> <%= tag.attributes( lang: language_of( "continued" ) || "en" ) %>><%= link_to manually_translate( "continued" ), article_path( article ), tabindex: -1 %></p><% end %>
+</article>
+
+<%#
+	_story.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>
