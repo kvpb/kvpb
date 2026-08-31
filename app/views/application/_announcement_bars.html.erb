@@ -1,0 +1,35 @@
+<%# ANNOUNCEMENT BARS (Karl, 2026-12-21: "I used to make these, enlarge them a lot, rotate them through -15 degrees, make the running direction alternate from one to another, spread them all over the background as a pattern"): bars of running text, set very large, turned through -15 degrees all together, one running
+    to the left and the next to the right, and so on down the window, over the whole of the background, behind everything — the emblem included — and faint, so that what is in front of them stays to be read. A bar says the announcements it was given over and over, the next with the first of them moved to the end, so that
+    they do not stand in columns; it is told twice in a row, so that its run, which goes half of it, is never seen to start over. Not for a reader who has no eyes for it, nor a reader who has asked the system for no motion, and not in print. A page asks for them by announcement_bars, in the helper, which sends them to the layout's slot %>
+<%# what is seen of them, now, is a drawing (Karl, 2026-12-26: "I'd like such a stretching to sort of pass through the text sideways with an horizontal bump like a wave. And I want the background announcement text pattern line to be distorted slightly, slightly randomly curved"): the same text, on lines that are curved, and swelled at random, which no stylesheet does.
+    announcement_bars_controller.js makes it on this canvas, which tells it what the bars say, one after another, and how far along each of them begins; its type, its size, its pace, its slant and its color are the stylesheet's %>
+<canvas id="announcement_lines" aria-hidden="true" data-controller="announcement-bars" data-announcement-bars-texts-value="<%= texts.to_json %>" data-announcement-bars-starts-value="<%= announcement_starts( texts ).to_json %>" data-action="webglcontextlost->announcement-bars#lose webglcontextrestored->announcement-bars#connect"></canvas>
+<%# the straight version, commented out, as its code is in the helper and in the stylesheet (Karl, 2026-12-26: "Keep the code for the straight version. Just comment it out.") %>
+<% if false %>
+<div id="announcement_bars" aria-hidden="true">
+	<% ApplicationHelper::ANNOUNCEMENT_BARS.times do |bar| %>
+		<% words = texts.rotate( bar ) %>
+		<div class="announcement_bar" data-direction="<%= bar.even? ? "left" : "right" %>">
+			<%# <div class="announcement_track"> — as it was, without the length of the run, which the pace is worked out from (Karl, 2026-12-21: "The text scrolls slowly.") %>
+			<%# as it was, every bar beginning with the beginning of a name, as those behind the front page still do %>
+			<% if false %><div class="announcement_track" style="--announcement_run: <%= announcement_run_em( words ).round( 1 ) %>"><% end %>
+			<div class="announcement_track" style="<%= announcement_measures( words, bar ) %>">
+				<% 2.times do %><span class="announcement_run"><% ApplicationHelper::ANNOUNCEMENT_REPEATS.times do |turn| %><span class="announcement_text"><%= words[ turn % words.size ] %></span><% end %></span><% end %>
+			</div>
+		</div>
+	<% end %>
+</div>
+<% end %>
+
+<%#
+	_announcement_bars.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

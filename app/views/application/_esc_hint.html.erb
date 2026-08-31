@@ -1,0 +1,18 @@
+<%# the key that pushes the navigation in and pulls it out of the window, Escape, and the keys round it, as Karl drew them by hand, in two frames: the keys as they stand, then a hand putting a fingertip down on Escape, the key inverted: the sign, for a visitor with a pointer that hovers, who has a keyboard, that the menu answers to it. Two images of which only the strength is used, as masks over the page's text colour — the keys round Escape fade, in three bands each — shown one at a time, by the stylesheet, on a window tall enough for them; slid out of the window with the drawer, being one of the nav's own children. Hidden for now, at his order (Karl, 2026-12-13): not rendered, its call being a comment in _navigate.html.erb, and its rules in the stylesheet and its assertion in the test commented out with it; this partial and its two images are kept as they are %>
+<div id="esc_hint" aria-hidden="true" style="--esc_up: url( <%= asset_path( "esc_hint_up.png" ) %> ); --esc_down: url( <%= asset_path( "esc_hint_down.png" ) %> )">
+	<span class="esc_up"></span>
+	<span class="esc_down"></span>
+</div>
+
+<%#
+	_esc_hint.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

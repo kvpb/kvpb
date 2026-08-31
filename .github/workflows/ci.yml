@@ -3,7 +3,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [ main ]
+    # branches: [ main ]
+    branches: [ master ]
 
 jobs:
   scan_ruby:
@@ -11,7 +12,8 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        # uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -20,14 +22,17 @@ jobs:
           bundler-cache: true
 
       - name: Scan for common Rails security vulnerabilities using static analysis
-        run: bin/brakeman --no-pager
+        # run: bin/brakeman --no-pager
+        # not through bin/brakeman, which asks for the latest version there is and so fails, whatever the code is, from the day a newer one is out: that is Dependabot's to tell
+        run: bundle exec brakeman --no-pager
 
   scan_js:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        # uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -42,7 +47,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        # uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -64,16 +70,23 @@ jobs:
     #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config google-chrome-stable
+        # run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config google-chrome-stable
+        # the last five are the photographs': ImageMagick, with what opens an iPhone's HEIC, which Debian installs along with it and Ubuntu only suggests, LibRaw and ExifTool, as in the Dockerfile, and the typeface that stands in, below, for the notice of copyright's
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config google-chrome-stable imagemagick libheif-plugin-libde265 libraw-bin libimage-exiftool-perl fonts-liberation sqlite3
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        # uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: .ruby-version
           bundler-cache: true
+
+      # /public/fonts is kept out of the repository: a typeface of the very same measurements stands in for the one the notice of copyright is written in
+      - name: Stand in for the notice of copyright's typeface
+        run: mkdir -p public/fonts && cp /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf public/fonts/arial-regular.ttf
 
       - name: Run tests
         env:
@@ -82,7 +95,8 @@ jobs:
         run: bin/rails db:test:prepare test test:system
 
       - name: Keep screenshots from failed system tests
-        uses: actions/upload-artifact@v4
+        # uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: screenshots

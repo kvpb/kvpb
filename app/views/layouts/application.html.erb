@@ -1,7 +1,10 @@
 <!DOCTYPE html>
+<% if false %>
 <html>
+<% end %>
+<html lang="en">
   <head>
-    <title><%= content_for(:title) || "Karl" %></title>
+    <title><%= content_for( :title ) || "KVPB.FR" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -13,17 +16,77 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%# day or night, by the light switch or the visitor's clock, before anything is drawn %>
+    <%= javascript_include_tag "daylight" %>
+    <%# and the same for the second switch, in the parts that have one %>
+    <%= javascript_include_tag "second_switch", data: { name: second_switch, memory: choice( :switch_memory ) } if second_switch %>
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-		<%= render 'navigate' %>
-    <%= yield %>
+		<div id="backdrop" aria-hidden="true"></div>
+		<%# the announcement bars a page asks for (announcement_bars, in the helper), behind everything, the backdrop too — never in the gallery %>
+		<% announcement_bars( *part_announcements ) %>
+		<%= yield :announcements %>
+		<%# a part with no navigation (Karl, 2026-12-21: "Just remove the general navigation from the gallery.") has none of it: the word mark is the header's alone, here, at the top of the page, and the light switch and the notice of copyright the footer's, at the bottom of main, below %>
+		<%# the header and the footer as they were, outside the page's floating layer, which left them nothing of what that layer does, kept: %>
+		<% if false %>
+		<% if navigation_type == "none" %>
+			<header id="page_header"><%= render 'wordmark' %></header>
+		<% end %>
+		<% end %>
+		<%# the floating layer, which is the web app's and not the navigation's, holds the header and the footer of a part with no navigation: the word mark, and the light switch and the notice of copyright — and no links %>
+		<% if %w[ none bar ].include?( navigation_type ) %>
+			<div id="nav_wrapper" data-controller="<%= "search-overlay " if navigation_type == "bar" %>cursor-hint" data-cursor-hint-shapes-value="<%= choice( :cursor_shapes ) %>"<% if navigation_type == "bar" %> data-action="bar:search@document->search-overlay#open"<% end %>>
+				<header id="page_header"><%= render 'wordmark' %></header>
+				<footer id="page_footer">
+					<%= render "theme_switch" %>
+					<%= render "second_switch", name: second_switch if second_switch %>
+					<%= render "copyright_notice" %>
+				</footer>
+				<%= render "search_overlay" if navigation_type == "bar" %>
+			</div>
+		<% else %>
+			<%= render 'navigate' %>
+		<% end %>
+		<main>
+			<div id="main_content">
+				<%= render 'section_header' %>
+				<%= render 'bar' if navigation_type == "bar" %>
+				<%= render 'flash' %>
+				<%= yield %>
+			</div>
+			<% if content_for?( :footer_menu ) %>
+				<nav id="footer_menu" aria-label="Previous and next"><%= yield :footer_menu %></nav>
+			<% end %>
+			<footer id="signature" aria-hidden="true"></footer>
+			<%# the footer of a part with no navigation, in main, in the row of the signature, which the light switch and the notice stood in, until they were given back the floating layer (2026-12-21 night), kept: %>
+			<% if false %>
+			<% if navigation_type == "none" %>
+				<footer id="page_footer">
+					<%= render "theme_switch" %>
+					<%= render "copyright_notice" %>
+				</footer>
+			<% end %>
+			<% end %>
+		</main>
+		<%# the easter egg: on one page load in a hundred, pivot_photo_controller.js swings this photograph in from the right edge of the window, ten seconds after nobody has touched the page %>
+		<%= render 'pivot_photo' %>
+		<%= render 'shiny' %>
   </body>
 </html>
+
+<%#
+	application.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

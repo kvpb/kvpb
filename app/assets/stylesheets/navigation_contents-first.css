@@ -1,0 +1,292 @@
+/* THE NAVIGATION OF THE TYPE navigation_contents-first (Karl, 2026-12-21), which stands by itself in this file: every rule of the drawer's own, in style.css, is where it was, and a page whose body does not have the class below is touched by nothing here.
+
+The navigation floats over the page and keeps no room of its own: the page has the whole window, as wide with the navigation visible as with it hidden, so that a page that has no room to give, a phone's, has the same base as every other. The two views of it are one number apart, --drawer, as the drawer's are — 0 the navigation visible, 1 hidden, which nav_drawer_controller.js says by the same rules as ever: the header gone, the top and the bottom of the page, the pointer on the wordmark or on the light switch, Escape, the search.
+  Visible: the wordmark at its full size, and the labels — every entry of the navigation but the wordmark, the light switch and the notice of copyright — rotated through the angle below, -30 degrees, each on a ground that depends on what is behind it: where there is a picture, the ground is that picture blurred, and the label's text is the negative of it; where there is nothing but the page, a solid ground, the page's colour, opaque, and the text as it is. nav_drawer_controller.js looks, and says it, with data-ground, on each label (blurred or solid).
+  Hidden, the content first: the labels have gone out of the window along the line of the angle they came in along, and the wordmark is scaled down — as it is for every type of navigation, in style.css, --navigation_wordmark_scale — and the header with it, which goes on from the wordmark's KARL at the same size, and so shrinks in height as it does. The blur is the drawer's own, in style.css, two triangles of the text fields' gaussian blur, the wordmark on one and the light switch on the other.
+The header is neither moved nor made to fade: it is the page's, and goes out of the window with it, which is what the navigation waits for to go in. */
+:root{
+	/* the angle the labels are rotated through, and the line they come in and go out along: the same — -30 degrees, and it was -45 degrees until 2026-12-21, which is kept: --navigation_contents-first_angle: -45deg; */
+	--navigation_contents-first_angle: -30deg;
+	/* how far along that line a label goes to be out of the window: more than the longest way a label has to its left edge */
+	--navigation_contents-first_travel: 22em;
+	/* the room kept between the wordmark and the first label, which the rotation raises towards it by as much as the label is long and the angle is steep */
+	--navigation_contents-first_clearance: 2.6em;
+	/* the scale of the wordmark while the navigation is hidden was --navigation_contents-first_scale: 0.5 here, until Karl said that closing the navigation always scales it down, whatever the type: it is --navigation_wordmark_scale now, in style.css */
+}
+body.navigation_contents-first{
+	/* what each label is set on while there is nothing but the page behind it: the page's own colour — dark white or light black in the gallery, which is the page's there —, solid. The other way, the text's colour, would be var( --color-fg ) */
+	--navigation_contents-first_label_ground: var( --color-bg );
+	/* the scale of the wordmark, and of the header with it, at this moment: 1 with the navigation visible, --navigation_wordmark_scale hidden, by --drawer between — the number the margins of the header, below, are made of */
+	--navigation_contents-first_factor: calc( 1 - var( --drawer ) * ( 1 - var( --navigation_wordmark_scale ) ) );
+}
+/* it floats: where the sticky column stood, 1em from the window's top and left, and no longer beside the page, which it does not push */
+body.navigation_contents-first #nav_wrapper{
+	position: fixed;
+	top: 1em;
+	left: 1em;
+}
+/* the page, then, is always as wide as the drawer, closed, leaves it: the body's own padding, less what --page_edge keeps of it — 1em for every page, but the gallery's, which runs out to the window's own edge */
+body.navigation_contents-first[ data-controller~="nav-drawer" ] main{
+	margin-left: calc( -1 * ( 1em - var( --page_edge, 0px ) ) );
+}
+/* and the gallery's words stand off that edge at every moment, not only with the drawer closed (see the drawer's own rule, in style.css, which this one is the other way of) */
+body.navigation_contents-first[ data-controller~="nav-drawer" ] :is( .album_meta, .album_header, .album_description, .album_passage ){
+	padding-left: calc( 1.225 * 9pt );
+}
+/* the footer's buttons are centred on the window, as they are with the drawer closed */
+body.navigation_contents-first #footer_menu{
+	margin-left: calc( 50vw - var( --page_edge, 0px ) );
+}
+/* the labels: each one rotated through the angle, about the middle of its left side, which is where it begins, and slid out along the line of that angle — towards the window's bottom left — by as much as the drawer is closed: the distance, times the cosine of the angle for the way across and the sine for the way down, both the other way. translate is said in the page's own directions, not in the label's, which is what makes the line the angle's. Said once for each entry of the navigation but the three that float where they are, as the drawer's own rule does, the rules between them included, and said for the copy of them too, in #nav_negative_labels, which has to stand where they do */
+body.navigation_contents-first :is( #nav_wrapper, #nav_negative_labels ) nav > :not( :has( > #wordmark ) ):not( #theme_toggle, #second_toggle, #second_toggle_hint ):not( #copyright_notice_block ){
+	transform-origin: 0 50%;
+	rotate: var( --navigation_contents-first_angle );
+	translate: calc( var( --drawer ) * var( --navigation_contents-first_travel ) * cos( var( --navigation_contents-first_angle ) ) * -1 ) calc( var( --drawer ) * var( --navigation_contents-first_travel ) * sin( var( --navigation_contents-first_angle ) ) * -1 );
+}
+/* the same rule as it was, at -45 degrees, along a line of its own — down and to the left by the same distance — , for the nav alone, kept:
+body.navigation_contents-first #nav_wrapper nav > :not( :has( > #wordmark ) ):not( #theme_toggle ):not( #copyright_notice_block ){
+	transform-origin: 0 50%;
+	rotate: var( --navigation_contents-first_angle );
+	translate: calc( var( --drawer ) * -1 * var( --navigation_contents-first_travel ) ) calc( var( --drawer ) * var( --navigation_contents-first_travel ) );
+}
+*/
+/* the room between the wordmark and the first label, which the rotation raises up into it */
+body.navigation_contents-first :is( #nav_wrapper, #nav_negative_labels ) nav > hr:first-of-type{
+	margin-bottom: var( --navigation_contents-first_clearance );
+}
+/* a label: a link, or an entry that has no page yet — hugging its text, and a little way past it on the left, so that the text begins where it did — and spaced down the column so that, once rotated, each stands clear of the next. Said for the copy too, which has to take the room the original takes */
+body.navigation_contents-first :is( #nav_wrapper, #nav_negative_labels ) nav > :is( a:not( :has( > #wordmark ) ), .section_empty ){
+	align-self: flex-start;
+	padding: .06em .4em;
+	margin-left: -.4em;
+	margin-bottom: .55em;
+	line-height: 1.1;
+}
+/* what a label is set on, with nothing but the page behind it: its solid ground, opaque, eased as the appearance changes — and as it turns to a blur, or from one, when there is a picture behind it, below */
+body.navigation_contents-first #nav_wrapper nav > :is( a:not( :has( > #wordmark ) ), .section_empty ){
+	background: var( --navigation_contents-first_label_ground );
+	transition: background-color .25s ease, -webkit-backdrop-filter .25s ease, backdrop-filter .25s ease;
+}
+/* with a picture behind it, the label has no ground of its own but the picture, blurred, 12px, the text fields' own gaussian blur; and its text is the negative of what is behind it — the copy's, below, which is blended by difference, the nav wrapper being a stacking context that no blend can reach out of —, so the original's own is not drawn: nothing of it but the room it takes and the pointer it answers. While the search is open, whose veil covers the page, the original's text is the one that is shown */
+body.navigation_contents-first #nav_wrapper nav > :is( a:not( :has( > #wordmark ) ), .section_empty )[ data-ground="blurred" ]{
+	background: transparent;
+	-webkit-backdrop-filter: blur( 12px );
+	backdrop-filter: blur( 12px );
+}
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper nav > [ data-ground="blurred" ], body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper nav > [ data-ground="blurred" ] *{
+	color: transparent !important;
+}
+/* and no border of it either — the halo of a label's letters, which only makes them puffy against a blurred picture — but the colourful entries', GitHub's and the others': what they have for a border is theirs, the outline GitHub's has by night, the halo of the rest, and is displayed in any case (Karl, 2026-12-21: "In the case of colorful navigation entries, the original text border must be displayed in any case"). Said once more, without them, as it was said before for all of them:
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper nav > [ data-ground="blurred" ], body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper nav > [ data-ground="blurred" ] *{
+	-webkit-text-stroke-color: transparent !important;
+}
+*/
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper nav > [ data-ground="blurred" ]:not( #checkout_GitHub, #checkout_TwitterX, #checkout_YouTube ), body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper nav > [ data-ground="blurred" ]:not( #checkout_GitHub, #checkout_TwitterX, #checkout_YouTube ) *{
+	-webkit-text-stroke-color: transparent !important;
+}
+/* the one pointed at, which the navigation grows to half as large again, stands in front of the others, whose grounds would cover its far side */
+body.navigation_contents-first #nav_wrapper nav > a:hover{
+	z-index: 1;
+}
+/* THE NEGATIVE OF THE LABELS (nav_drawer_controller.js makes it, as it makes the wordmark's, #nav_negative): a copy of the navigation, its labels alone, in a layer of the page's own above the nav wrapper, white and blended by difference with what is under it, the blur their grounds are included. It is there with the navigation, as the wordmark's is there without it, by the same number the other way. Only the labels that are on a picture are shown in it: the others are seen as they are */
+#nav_negative_labels{
+	position: fixed;
+	inset: 0;
+	z-index: 40;
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+	opacity: calc( 1 - var( --drawer ) );
+	mix-blend-mode: difference;
+}
+#nav_negative_labels, #nav_negative_labels *{
+	color: #fff !important;
+	-webkit-text-stroke: 0 !important;
+	background: transparent !important;
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+}
+/* where the nav wrapper's is, which it takes the room of: the copy's nav is the nav's, to the pixel */
+#nav_negative_labels nav{
+	position: fixed;
+	top: 1em;
+	left: 1em;
+}
+#nav_negative_labels nav > *{
+	visibility: hidden;
+}
+#nav_negative_labels nav > [ data-ground="blurred" ]{
+	visibility: visible;
+}
+/* the one pointed at is grown in the copy too, and takes the room it takes in the original: the script says so, data-hover */
+#nav_negative_labels nav > [ data-hover ]{
+	transform: scale( 1.5 );
+	margin-top: -4pt;
+}
+/* while the search is open its veil is over the page, the navigation included, and a layer of the page's own would be over the veil: it is not shown */
+body.navigation_contents-first:has( #nav_wrapper.search_open ) #nav_negative_labels{
+	visibility: hidden;
+}
+/* THE WORDMARK OVER THE PAGE'S CONTENT (Karl, 2026-12-21: "color the word mark inverted above content in this view, in other words away from the top or bottom edges of the webpage"): the navigation floats, so away from the top and the bottom of the page, where nav_drawer_controller.js says nav_over_content, what is under the wordmark is the page's content, and the wordmark is its negative — as it is, hidden, in #nav_negative — at its full size, with the navigation visible as with it hidden. By one more number, eased as the drawer's is, a quarter of a second: --navigation_contents-first_over, 0 at the top and the bottom, 1 between; the wordmark's own is what is left of 1 when the larger of the two is taken, and its copy's the larger. While the search is open, whose veil covers the page, the wordmark is as it is */
+@property --navigation_contents-first_over{
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+body.navigation_contents-first.nav_over_content{
+	--navigation_contents-first_over: 1;
+}
+/* the transition as it was, the wordmark's colour taking a quarter of a second to turn, kept:
+body.navigation_contents-first[ data-controller~="nav-drawer" ]{
+	transition: background-color .25s ease, color .25s ease, border-color .25s ease, fill .25s ease, stroke .25s ease, filter .25s ease, --drawer .5s ease, --navigation_contents-first_over .25s ease;
+}
+*/
+/* a tenth of a second now, ASAP (Karl, 2026-12-21: "The background of the word mark and light switch must be blurred ASAP away from the top or bottom edges"): the word mark turns the negative, and the blur comes, as the page leaves its top */
+/* the transition as it was, before the bottom triangle had a number of its own, kept:
+body.navigation_contents-first[ data-controller~="nav-drawer" ]{
+	transition: background-color .25s ease, color .25s ease, border-color .25s ease, fill .25s ease, stroke .25s ease, filter .25s ease, --drawer .5s ease, --navigation_contents-first_over .1s ease;
+}
+*/
+body.navigation_contents-first[ data-controller~="nav-drawer" ]{
+	transition: background-color .25s ease, color .25s ease, border-color .25s ease, fill .25s ease, stroke .25s ease, filter .25s ease, --drawer .5s ease, --navigation_contents-first_over .1s ease, --navigation_contents-first_footer_over .1s ease;
+}
+body.navigation_contents-first.nav_instant[ data-controller~="nav-drawer" ]{
+	transition: none;
+}
+@media ( prefers-reduced-motion: reduce ){
+	body.navigation_contents-first[ data-controller~="nav-drawer" ]{
+		transition: background-color .25s ease, color .25s ease, border-color .25s ease, fill .25s ease, stroke .25s ease, filter .25s ease;
+	}
+}
+/* THE WORD MARK IS COLOURED BY WHERE THE PAGE IS, NOT BY THE DRAWER (Karl, 2026-12-21: "At the bottom edge of the website is the word mark scaled back up correctly, but it should stay colored inverted, and it should keep blurring its background, as when it's scaled down anywhere between the edges of the web app. By the way should it be colored normally at the top edge of a webpage all the time even in small size; it should get re-colored inverted only away from the top edge."): normal at the top of the page, at whatever size, inverted the moment the page is scrolled off the top — at its bottom too, where it is full size again —, and the blur behind it comes with the inversion, at once, as the drawer's closing used to bring it. The three rules as they were, which had the drawer's number in them as well as the page's, kept:
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper #wordmark{
+	opacity: calc( 1 - max( var( --drawer ), var( --navigation_contents-first_over ) ) );
+}
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper #wordmark, body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper #wordmark *{
+	-webkit-text-stroke-color: color-mix( in srgb, var( --color-bg ) calc( ( 1 - min( 1, max( var( --drawer ), var( --navigation_contents-first_over ) ) * 4 ) ) * 100% ), transparent );
+}
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_negative{
+	opacity: max( var( --drawer ), var( --navigation_contents-first_over ) );
+}
+*/
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper #wordmark{
+	opacity: calc( 1 - var( --navigation_contents-first_over ) );
+}
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper #wordmark, body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper #wordmark *{
+	-webkit-text-stroke-color: color-mix( in srgb, var( --color-bg ) calc( ( 1 - min( 1, var( --navigation_contents-first_over ) * 4 ) ) * 100% ), transparent );
+}
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_negative{
+	opacity: var( --navigation_contents-first_over );
+}
+/* the blur behind the word mark, the top triangle of the layer: there as the word mark is the negative, whatever size it is, and not only with the drawer closed; made round the word mark as it is — nav_drawer_controller.js measures it at both its sizes, and what each gave is taken between by the drawer's number, so that it is the one the drawer closed has with the drawer closed, as it has always been, and round the full-size word mark with it open. The light switch's, below, is as it was */
+body.navigation_contents-first #nav_wrapper::before{
+	opacity: var( --navigation_contents-first_over );
+	height: calc( var( --nav_wedge_top, 150px ) * var( --drawer ) + var( --nav_wedge_top_full, var( --nav_wedge_top, 150px ) ) * ( 1 - var( --drawer ) ) );
+	--across_from: calc( var( --nav_fade_top_across, 25% ) * var( --drawer ) + var( --nav_fade_top_across_full, var( --nav_fade_top_across, 25% ) ) * ( 1 - var( --drawer ) ) );
+	--along_from: calc( var( --nav_fade_top_down, 75% ) * var( --drawer ) + var( --nav_fade_top_down_full, var( --nav_fade_top_down, 75% ) ) * ( 1 - var( --drawer ) ) );
+	--along_over: calc( var( --nav_fade_top_down_room, 10% ) * var( --drawer ) + var( --nav_fade_top_down_room_full, var( --nav_fade_top_down_room, 10% ) ) * ( 1 - var( --drawer ) ) );
+}
+/* THE LIGHT SWITCH AND ITS NOTICE, at the bottom of the window, are over the page's content wherever the page goes on below it, which the bottom edge says for them (nav_footer_over_content) as the top one does for the word mark. THE NOTICE'S LETTERING IS THE NEGATIVE OF WHAT IS BEHIND IT EVERYWHERE BUT AT THE BOTTOM EDGE OF THE PAGE, where it is its own grey (Karl, 2026-12-22: "Of course also color the text inverted, in this state only the text, not the switch." "It's supposed to be colored inverted all the time unless at the bottom edge of the web page, end of story. It's done relatively to the edges of the window, nothing else."): the light switch is never inverted. The background of the two is blurred by the same rule, everywhere but at the bottom edge ("Obviously must the background of the light switch and copyright notice be blurred away from the bottom edge"), the top edge included, where a window taller than the header and the map has a picture and its words under them (Karl, 2026-12-25, of the page at its top edge: "look at the light switch and copyright notice in this state. They should be blurring the background underneath themselves."); from 2026-12-22 until then it was not blurred there ("This state means at the top edge at full size."). The blur's triangle is made round the two while the notice is shown, and round the switch alone with the drawer closed, the notice erased then, as it has always been; nav_drawer_controller.js measures both */
+@property --navigation_contents-first_footer_over{
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+body.navigation_contents-first.nav_footer_over_content{
+	--navigation_contents-first_footer_over: 1;
+}
+body.navigation_contents-first #nav_wrapper::after{
+	/* the rule as it was, no blur at the top edge at full size, kept:
+	opacity: max( var( --drawer ), var( --navigation_contents-first_footer_over ) * var( --navigation_contents-first_over ) );
+	*/
+	opacity: max( var( --drawer ), var( --navigation_contents-first_footer_over ) );
+	height: calc( var( --nav_wedge_bottom, 70px ) * var( --drawer ) + var( --nav_wedge_bottom_full, var( --nav_wedge_bottom, 70px ) ) * ( 1 - var( --drawer ) ) );
+	--across_from: calc( var( --nav_fade_bottom_across, 25% ) * var( --drawer ) + var( --nav_fade_bottom_across_full, var( --nav_fade_bottom_across, 25% ) ) * ( 1 - var( --drawer ) ) );
+	--along_over: calc( var( --nav_fade_bottom_up_room, 10% ) * var( --drawer ) + var( --nav_fade_bottom_up_room_full, var( --nav_fade_bottom_up_room, 10% ) ) * ( 1 - var( --drawer ) ) );
+}
+/* the notice's negative: a copy of the notice alone, in a layer of the page's own, blended by difference (nav_drawer_controller.js, makeNoticeNegative), there everywhere but at the bottom edge, the original gone out there and come back in its grey at the bottom. With the drawer closed the notice is erased, copy and all. Nothing but the bottom edge chooses between the two */
+#nav_negative_notice{
+	font-family: 'Arial', sans-serif;
+	font-weight: 900;
+	position: fixed;
+	inset: 0;
+	z-index: 40;
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+	mix-blend-mode: difference;
+	opacity: 0;
+}
+#nav_negative_notice, #nav_negative_notice *{
+	color: #fff !important;
+	-webkit-text-stroke: 0 !important;
+}
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_negative_notice{
+	opacity: calc( ( 1 - var( --drawer ) ) * var( --navigation_contents-first_footer_over ) );
+}
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper #copyright_notice_block{
+	opacity: calc( ( 1 - var( --drawer ) ) * ( 1 - var( --navigation_contents-first_footer_over ) ) );
+}
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper #copyright_notice_block, body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #nav_wrapper #copyright_notice_block *{
+	-webkit-text-stroke-color: color-mix( in srgb, var( --color-bg ) calc( ( 1 - min( 1, max( var( --drawer ), var( --navigation_contents-first_footer_over ) ) * 4 ) ) * 100% ), transparent );
+}
+/* The light switch goes negative as the notice's text does, everywhere but at the bottom edge of the page, and stays so while the layer is closed (Karl, 2026-12-23: "In this view color the light switch inverted too."). It is the look it already had closed, in style.css, decided here by the edge as well as by the layer: the grey track and the white knob give way to the knob's own negative of what is behind it */
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #theme_toggle{
+	--switch_negative: max( var( --drawer ), var( --navigation_contents-first_footer_over ) );
+}
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #theme_toggle::before, body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #theme_toggle_knob::before{
+	opacity: calc( 1 - var( --switch_negative ) );
+}
+body.navigation_contents-first:not( :has( #nav_wrapper.search_open ) ) #theme_toggle_knob{
+	-webkit-backdrop-filter: blur( calc( var( --switch_negative ) * 12px ) ) invert( calc( var( --switch_negative ) ) );
+	backdrop-filter: blur( calc( var( --switch_negative ) * 12px ) ) invert( calc( var( --switch_negative ) ) );
+}
+/* the wordmark, all of it, one scale, was said here: its letters, the halo round each, their spacing and the room between the lines, since it is a transform and not a size — about its top left corner, which is where the blur, in nav_drawer_controller.js, is measured from. It is said in style.css now, for every type of navigation: the rule as it was, kept
+body.navigation_contents-first #wordmark{
+	transform-origin: 0 0;
+	scale: calc( 1 - var( --drawer ) * ( 1 - var( --navigation_contents-first_scale ) ) );
+}
+*/
+/* the header goes on from the wordmark's KARL at the same size, so it is scaled as the wordmark is — by zoom, which scales what it takes of the page as well as how it looks, the halo of its letters with them: it shrinks in height, and the page under it comes up, which the script follows — and begins where the KARL ends, which was the width of the column the nav had less 25.88px, from where the page began, and now is the same from the page's own edge: 1em, the body's padding, the less for the gallery, which begins at the window's edge */
+/* the header as it was, which scaled by zoom from the page's own corner while the wordmark scaled by transform from its own, 1em and .1cm from the window's, so that at half size KARL stood 2px below 's GALLERY and the two were a few px nearer one another than at full size — Karl's red lines, 2026-12-21: "This issue hasn't been fixed":
+body.navigation_contents-first #section_header{
+	zoom: calc( 1 - var( --drawer ) * ( 1 - var( --navigation_wordmark_scale ) ) );
+	margin-left: calc( var( --nav_width, 189px ) - 25.88px );
+	position: relative;
+	z-index: 41;
+}
+body.navigation_contents-first[ data-controller~="gallery-theme" ] #section_header{
+	margin-left: calc( var( --nav_width, 189px ) + 16px - 25.88px );
+}
+*/
+/* the header on the wordmark's own line at every scale: the wordmark is scaled about its top left corner, which is the nav's .1cm of padding in from the body's 1em of padding, and the header, zoomed, about the page's corner, so each of its distances is made to be the wordmark's: from the corner of the wordmark's scale, F times what it is at full size. That is 22px of margin above it at full size, and .1cm more — less — the others being scaled with it: 22px + .1cm x ( 1 - F ) / F, in the units the zoom scales; and the same of the margin that brings it to the end of KARL, from the page's edge, 1em for every page but the gallery's, which begins at the window's edge: the nav's width, less the 25.88px it goes back over KARL, less the .1cm, plus .1cm / F, and the 1em, that the page's edge is not, as well, for the gallery */
+body.navigation_contents-first[ data-controller~="nav-drawer" ] #section_header{
+	zoom: var( --navigation_contents-first_factor );
+	margin-top: calc( 22px + .1cm * ( 1 - var( --navigation_contents-first_factor ) ) / var( --navigation_contents-first_factor ) );
+	margin-left: calc( var( --nav_width, 189px ) - 25.88px - .1cm + .1cm / var( --navigation_contents-first_factor ) );
+	position: relative;
+	z-index: 41;
+}
+body.navigation_contents-first[ data-controller~="nav-drawer" ][ data-controller~="gallery-theme" ] #section_header{
+	margin-left: calc( var( --nav_width, 189px ) - 25.88px - .1cm + ( 16px + .1cm ) / var( --navigation_contents-first_factor ) );
+}
+/* in front of the blur, which would otherwise be over it: the header is the page's masthead, and is not blurred. Under the search's veil, which covers the whole page, the header with it */
+body.navigation_contents-first:has( #nav_wrapper.search_open ) #section_header{
+	z-index: auto;
+}
+/* and where the drawer fades the header out as it closes — the parts of the site set to be closed by hand only —, this one does not: the header stays, and goes out of the window with the page */
+body.navigation_contents-first[ data-nav-drawer-closes-itself-value="false" ] #section_header{
+	opacity: 1;
+}
+
+/*//	navigation_contents-first.css
+////	kvpb.fr
+////
+////	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+////	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+////	local-part@domain
+////
+////	Copyright 2026 by Karl Vincent Pierre Bertin
+////
+////	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+*/

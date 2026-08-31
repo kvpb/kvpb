@@ -1,0 +1,99 @@
+<%# the status code, and, above it, the one word this line ever is — tracked out, never stretched, to span
+exactly as wide as the number's own first digit does: #error_label_frame is sized in ch at the number's own
+font, 1ch being the width a digit glyph is defined by in any font whose figures are tabular, as this one's
+are, so it comes out the same whether the first digit actually shown is a wide one or a narrow one %>
+<%# the markup as every one of these had it, which a real error still has, kept: %>
+<% if false %>
+<div id="error_code_frame">
+	<div id="error_label_frame">
+		<div id="error_label">error</div>
+	</div>
+	<span id="error_code"><%= @status %></span>
+</div>
+<% end %>
+<%# a fake one, typed directly (kvpb.fr/403), is marked so, and its code carries its own three digits, as custom properties, which the stylesheet's rewriting starts from and replaces one by one, in slots, a character each (error_rewrite_layer, in the helper): 'error' and the code become 'I am' and 'Error', capitalized by the stylesheet alone, after 8 seconds, a character a second (Karl, 2026-12-21). A real error is not marked, and is not rewritten %>
+<%# the frame as it was when the word above the number was "error", kept: %>
+<% if false %><div id="error_code_frame"<%= ' class="error_fake"'.html_safe if @fake %>><% end %>
+<%# the word is "code" (Karl, 2026-12-25: "Just print 'code' instead of 'error'."), in the guest's language, and the frame carries its measures and those of the number's first digit, whose width it spans (StatusLabel) %>
+<% label = StatusLabel.new( manually_translate( "code" ), @status ) %>
+<% if false %><div id="error_code_frame"<%= ' class="error_fake"'.html_safe if @fake %> style="<%= label.measures %>"><% end %>
+<%# only a page that rewrites itself is marked, a fake one of an error (@rewritten, in errors_controller.rb), and it carries the measures of its sentence too, which is in the guest's language: 'I am Error.', or Nintendo's Japanese one (Karl, 2026-12-25: "translate the easter egg itself into Japanese") %>
+<% rewrite = ErrorRewrite.new( manually_translate( ErrorRewrite::TEXT ) ) if @rewritten %>
+<div id="error_code_frame"<%= ' class="error_fake"'.html_safe if rewrite %> style="<%= [ label.measures, rewrite&.measures ].compact.join( "; " ) %>">
+	<div id="error_label_frame">
+		<%# the label as it was, which a real error still has, kept: %>
+		<% if false %>
+		<div id="error_label">error</div>
+		<% end %>
+		<%# the label as its slots had no second of their own, kept: %>
+		<% if false %>
+		<div id="error_label"><%= @fake ? safe_join( [ tag.span( "error", class: "error_real" ), error_rewrite_layer ] ) : "error" %></div>
+		<% end %>
+		<% if false %><% rewrite = ErrorRewrite.new if @fake %><% end %>
+		<%# the label as its slots had no order for their pieces, kept: %>
+		<% if false %>
+		<div id="error_label"><%= @fake ? safe_join( [ tag.span( "error", class: "error_real" ), error_rewrite_layer( rewrite.label ) ] ) : "error" %></div>
+		<% end %>
+		<%# the label as its letters were justified, kept: %>
+		<% if false %>
+		<div id="error_label"><%= @fake ? safe_join( [ tag.span( "error", class: "error_real" ), error_rewrite_layer( rewrite.label, rewrite.orders.first( 5 ) ) ] ) : "error" %></div>
+		<% end %>
+		<%# the label as it was "error", justified on a real page, kept: %>
+		<% if false %>
+		<div id="error_label"><%= @fake ? safe_join( [ tag.span( "error", class: "error_real" ), error_rewrite_layer( rewrite.label, rewrite.orders.first( 5 ), spaced: true ) ] ) : "error" %></div>
+		<% end %>
+		<%# the word, which is read, and its letters, which are seen, set the same way on a real page as on a fake one %>
+		<%= tag.div( safe_join( [ tag.span( label.word, class: "error_real" ), status_label_letters( label, rewrite ) ] ), id: "error_label", lang: language_of( "code" ) ) %>
+	</div>
+	<%# the digits by data attributes, which Firefox does not resolve inside keyframes, kept: %>
+	<% if false %>
+	<%= tag.span @status, id: "error_code", data: ( { d0: @status.to_s[ 0 ], d1: @status.to_s[ 1 ], d2: @status.to_s[ 2 ] } if @fake ) %>
+	<% end %>
+	<%# the code as it was before it linked anywhere, kept: %>
+	<% if false %>
+	<%= tag.span @status, id: "error_code", style: ( "--d0: '#{ @status.to_s[ 0 ] }'; --d1: '#{ @status.to_s[ 1 ] }'; --d2: '#{ @status.to_s[ 2 ] }'" if @fake ) %>
+	<% end %>
+	<%# a real error's code, the number itself and not the word above it, links to the page of MDN that explains the status, in the language of the page: en-US now, fr-FR and de-DE (MDN's fr and de) once the site translates itself (Karl, 2026-12-21: "On real error webpages the HTTP response status code (only the number) links to its webpage on the MDN's documentation for the United States."); a fake one does not, and is rewritten %>
+	<%# the code as it was before its fake one was rewritten in slots, kept: %>
+	<% if false %>
+	<%= tag.span( ( @fake ? @status : link_to( @status, mdn_status_url( @status ), hreflang: mdn_hreflang, target: "_blank", rel: "noopener" ) ), id: "error_code", style: ( "--d0: '#{ @status.to_s[ 0 ] }'; --d1: '#{ @status.to_s[ 1 ] }'; --d2: '#{ @status.to_s[ 2 ] }'" if @fake ) ) %>
+	<% end %>
+	<%# the code as its slots had no second of their own, and the code of a fake page had five of them, kept: %>
+	<% if false %>
+	<%= tag.span( ( @fake ? safe_join( [ tag.span( @status, class: "error_real" ), error_rewrite_layer ] ) : link_to( @status, mdn_status_url( @status ), hreflang: mdn_hreflang, target: "_blank", rel: "noopener" ) ), id: "error_code", style: ( "--d0: '#{ @status.to_s[ 0 ] }'; --d1: '#{ @status.to_s[ 1 ] }'; --d2: '#{ @status.to_s[ 2 ] }'" if @fake ) ) %>
+	<% end %>
+	<%# its six slots: the five letters of 'Error', which are rewritten at random, and the period, which is written a second after the last of them; the sizes the line has at each step are the server's to draw, as the order is %>
+	<%# the code as its slots had no order for their pieces, kept: %>
+	<% if false %>
+	<%= tag.span( ( @fake ? safe_join( [ tag.span( @status, class: "error_real" ), error_rewrite_layer( rewrite.code + [ rewrite.period ] ) ] ) : link_to( @status, mdn_status_url( @status ), hreflang: mdn_hreflang, target: "_blank", rel: "noopener" ) ), id: "error_code", style: ( ( [ "--d0: '#{ @status.to_s[ 0 ] }'", "--d1: '#{ @status.to_s[ 1 ] }'", "--d2: '#{ @status.to_s[ 2 ] }'" ] + rewrite.sizes.each_with_index.map { |size, step| "--k#{ step }: #{ size }" } ).join( "; " ) if @fake ) ) %>
+	<% end %>
+	<%# the code as its slots were told apart by the stylesheet, and every fake one was rewritten, kept: %>
+	<% if false %>
+	<%= tag.span( ( @fake ? safe_join( [ tag.span( @status, class: "error_real" ), error_rewrite_layer( rewrite.code + [ rewrite.period ], rewrite.orders.last( 6 ) ) ] ) : link_to( @status, mdn_status_url( @status ), hreflang: mdn_hreflang, target: "_blank", rel: "noopener" ) ), id: "error_code", style: ( ( [ "--d0: '#{ @status.to_s[ 0 ] }'", "--d1: '#{ @status.to_s[ 1 ] }'", "--d2: '#{ @status.to_s[ 2 ] }'" ] + rewrite.sizes.each_with_index.map { |size, step| "--k#{ step }: #{ size }" } ).join( "; " ) if @fake ) ) %>
+	<% end %>
+	<%# a fake one that is not rewritten, 200's, is its number and nothing else. The language is told, where the sentence has it, for the font to draw it by: its Japanese period is not where the English one is %>
+	<% if rewrite %>
+	<%# the code as its characters were rebuilt in pieces, kept: %>
+	<% if false %>
+	<%= tag.span( safe_join( [ tag.span( @status, class: "error_real" ), error_rewrite_layer( rewrite.code + rewrite.periods ) ] ), id: "error_code", class: ( "error_marks" if rewrite.marks ), lang: language_of( ErrorRewrite::TEXT ),
+		style: [ *@status.digits.reverse.each_with_index.map { |digit, place| "--d#{ place }: '#{ digit }'" }, *rewrite.sizes.each_with_index.map { |size, step| "--k#{ step }: #{ size }" }, *rewrite.marks ].join( "; " ) ) %>
+	<% end %>
+	<%= tag.span( safe_join( [ tag.span( @status, class: "error_real" ), error_rewrite_layer( rewrite.code + rewrite.periods, @status.to_s ) ] ), id: "error_code", class: ( "error_marks" if rewrite.marks ), lang: language_of( ErrorRewrite::TEXT ),
+		style: [ *@status.digits.reverse.each_with_index.map { |digit, place| "--d#{ place }: '#{ digit }'" }, *rewrite.sizes.each_with_index.map { |size, step| "--k#{ step }: #{ size }" }, *rewrite.marks ].join( "; " ) ) %>
+	<% else %>
+	<%= tag.span( ( @fake ? @status : link_to( @status, mdn_status_url( @status ), hreflang: mdn_hreflang, target: "_blank", rel: "noopener" ) ), id: "error_code" ) %>
+	<% end %>
+</div>
+
+<%#
+	show.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>
