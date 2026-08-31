@@ -28,6 +28,20 @@ class SearchTest < ActionDispatch::IntegrationTest
     assert_select "a.search_result_card .search_result_kind", text: "article"
   end
 
+  test "an article is found by the words of any of its texts, once, in the visitor's language, and not by its markup" do
+    { "zion.en.md" => "# The canyon\n\n**Sandstone** and patience.", "zion.fr.md" => "# Le canyon\n\nDu grès et de la patience." }.each { |name, text| Edition.receive( name, text ).publish }
+
+    get search_path( q: "patience" ), headers: XHR.merge( "Accept-Language" => "fr" )
+    assert_select ".search_result_card", count: 1
+    assert_select ".search_result_title", text: "Le canyon"
+
+    get search_path( q: "sandstone" ), headers: XHR
+    assert_select ".search_result_card", count: 1
+
+    get search_path( q: "strong" ), headers: XHR
+    assert_select ".search_result_card", count: 0
+  end
+
   test "drafts are never found" do
     get search_path( q: "draft" ), headers: XHR
     assert_select ".search_result_card", count: 0

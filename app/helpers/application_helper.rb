@@ -29,6 +29,44 @@ module ApplicationHelper
     "%dm %02ds" % [ total / 60, total % 60 ]
   end
 
+  # The strip a newspaper runs under its flag. Every figure in it is derived rather than typed:
+  # the volume counts the years the journal has been running, the number counts what it has actually
+  # published — so the line keeps itself true without anyone maintaining it. No city, unlike the
+  # Times' own "NEW YORK": that's a real fact about a real place, and inventing one here would be
+  # inventing something about Karl
+  def journal_dateline
+    # first = Article.published.minimum( :published_at )
+    # volume = first ? ( Date.current.year - first.year ) + 1 : 1
+    first = Article.published.minimum( :published_on )
+    volume = first ? ( journal_today.year - first.year ) + 1 : 1
+    [
+      # "Vol. #{ roman( volume ) }",
+      # "No. #{ Article.published.count }",
+      # l( Date.current, format: :long ),
+      # "Late Edition"
+      manually_translate( "volume %{volume}" ) % { volume: Current.language == "ja" ? volume : roman( volume ) },
+      manually_translate( "number %{number}" ) % { number: Article.published.count },
+      # manually_translate_date( Date.current ),
+      manually_translate_date( journal_today ),
+      manually_translate( "late edition" )
+    ].join( " · " )
+  end
+
+  ROMAN_NUMERALS = { 1000 => "M", 900 => "CM", 500 => "D", 400 => "CD", 100 => "C", 90 => "XC",
+                     50 => "L", 40 => "XL", 10 => "X", 9 => "IX", 5 => "V", 4 => "IV", 1 => "I" }.freeze
+
+  def roman( number )
+    remainder = number.to_i
+    return "" if remainder < 1
+
+    ROMAN_NUMERALS.each_with_object( +"" ) do |( value, numeral ), result|
+      while remainder >= value
+        result << numeral
+        remainder -= value
+      end
+    end
+  end
+
   def section_empty?( section )
     case section
     when :journal then !Article.published.exists?
@@ -61,7 +99,8 @@ module ApplicationHelper
     elsif controller_name == "messages"
       # { label: "inbox", empty: false }
       { label: "inbox", abbreviation: "IB", empty: false }
-    elsif %w[milestones skills photo_dwells photo_dwell_events settings].include?( controller_name )
+    # elsif %w[milestones skills photo_dwells photo_dwell_events settings].include?( controller_name )
+    elsif %w[milestones skills photo_dwells photo_dwell_events settings editions].include?( controller_name )
       # { label: "back end", empty: false }
       { label: "back end", abbreviation: "BE", empty: false }
     end

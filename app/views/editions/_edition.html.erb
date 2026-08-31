@@ -1,0 +1,47 @@
+<div class="edition <%= edition.published? ? "published" : "draft" %>">
+	<p class="file_name"><%= edition.file_name %></p>
+	<dl>
+		<dt>title</dt><dd><%= article_title( edition.headline ) %> <span class="found"><%= found_in( edition, :headline ) %></span></dd>
+		<% if edition.subheadline.present? %><dt>subtitle</dt><dd><%= edition.subheadline %></dd><% end %>
+		<dt>date</dt><dd><%= edition.local( edition.dated_at ).strftime( "%Y-%m-%d %H:%M:%S.%L %Z" ) %> <span class="found"><%= found_in( edition, :date ) %></span></dd>
+		<dt>language</dt><dd><%= edition.language %> <span class="found"><%= found_in( edition, :language ) %></span></dd>
+		<dt>kind</dt><dd><%= edition.kind %> <span class="found"><%= found_in( edition, :kind ) %></span></dd>
+		<dt>state</dt><dd><%= edition.replaced_at ? "replaced" : edition.published? ? "published" : edition.scheduled? ? "to come out on #{ l( edition.local( edition.published_at ), format: :long ) }" : "waiting" %></dd>
+		<% if edition.patch.present? %><dt>style</dt><dd><details><summary><%= pluralize( edition.patch.scan( "{" ).length, "rule" ) %> of its own</summary><pre><code><%= edition.patch %></code></pre></details></dd><% end %>
+	</dl>
+	<p class="beginning" lang="<%= edition.language %>"><%= truncate( edition.text.text.squish, length: 240, separator: " " ) %></p>
+	<div class="edition_actions">
+		<%= link_to "Look at it", article_path( article, edition: edition.id ) %>
+		<%= link_to "The file", edition_path( edition ) %>
+		<% if waiting?( edition ) %><%= button_to "Publish", publish_edition_path( edition ), method: :patch %><% end %>
+		<%= button_to "Delete the file", edition_path( edition ), method: :delete, data: { turbo_confirm: "Delete #{ edition.file_name } from the server, and what was read from it?" } %>
+	</div>
+	<% if waiting?( edition ) %>
+		<%= form_with url: edition_path( edition ), method: :patch, class: "belongs_to" do |form| %>
+			<%= form.label :article, "It is", for: "article_#{ edition.id }" %>
+			<%= form.select :article, options_for_select( [ [ "an article of its own", "" ] ] + @articles.map { |other| [ "an update of “#{ other.headline.presence || other.identifier }”, or the same in another language", other.identifier ] }, article.identifier ), {}, id: "article_#{ edition.id }" %>
+			<%= form.submit "Move" %>
+		<% end %>
+		<% former = article.editions.select { |other| other != edition && other.language == edition.language && other.replaced_at.nil? } %>
+		<% if former.any? %>
+			<%= form_with url: edition_path( edition ), method: :patch, class: "belongs_to" do |form| %>
+				<%= form.label :in_place_of, "In place of", for: "in_place_of_#{ edition.id }" %>
+				<%= form.select :in_place_of, options_for_select( former.map { |other| [ other.file_name, other.id ] } ), {}, id: "in_place_of_#{ edition.id }" %>
+				<%= form.submit "Replace" %>
+			<% end %>
+		<% end %>
+	<% end %>
+</div>
+
+<%#
+	_edition.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

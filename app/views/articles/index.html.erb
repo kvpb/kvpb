@@ -1,0 +1,71 @@
+
+<%# The page as it was, a splash, two features and briefs, kept: %>
+<% if false %>
+<section id="journal">
+	<p class="dateline"><%= journal_dateline %></p>
+
+	<% if @articles.empty? %>
+		<p>Nothing published yet.</p>
+	<% end %>
+
+	<div class="front_page">
+		<%# rank comes from where an article lands in the ordered list, not from the number typed into
+		    it, so the page keeps a proper hierarchy however many articles there are and Karl never has
+		    to match a rank number against a headline size %>
+		<% @articles.each_with_index do |article, index| %>
+			<%= render "story", article: article, rank: ( index.zero? ? "splash" : index < 3 ? "feature" : "brief" ) %>
+		<% end %>
+	</div>
+
+	<% if @total_pages > 1 %>
+		<nav class="pagination">
+			<% if @page < @total_pages %><%= link_to "Older", read_path( page: @page + 1 ), data: { controller: "blink-on-press" } %><% end %>
+			<% if @page > 1 %><%= link_to "Newer", read_path( page: @page - 1 ), data: { controller: "blink-on-press" } %><% end %>
+		</nav>
+	<% end %>
+</section>
+<% end %>
+<%# The journal's front, as The New York Times's paper is: columns, in one of the formats it has had, each story headed by its picture, its title and its subtitle, which all lead to its own page %>
+<% format = JournalHelper::JOURNAL_FORMATS.fetch( journal_format ) %>
+<% whole = choice( :journal_text ) == "whole" %>
+<section id="journal" class="format_<%= journal_format %> set_<%= format[ :set ] %> width_<%= choice( :journal_width ) %> text_<%= choice( :journal_text ) %>" style="--columns: <%= format[ :columns ] %>">
+	<p class="dateline"><%= journal_dateline %></p>
+
+	<% if @stories.empty? %>
+		<p id="nothing_published" <%= tag.attributes( lang: language_of( "Nothing has been published yet." ) ) %>><%= manually_translate( "Nothing has been published yet." ) %></p>
+	<% end %>
+
+	<% styles = story_styles( @stories ) %>
+	<div class="paper">
+		<% @stories.each_with_index do |( article, edition ), i| %>
+			<%= render "story", article: article, edition: edition, style: styles[ i ], words: ( JournalHelper::JOURNAL_WORDS.fetch( format[ :set ] )[ i.zero? ? 0 : 1 ] unless whole ), banner: i.zero? && article.front_page_rank == 1 && choice( :journal_order ) == "hand" %>
+		<% end %>
+	</div>
+
+	<% if choice( :journal_older ) == "years" %>
+		<% if 1 < journal_years.length || @year %>
+			<nav class="pagination">
+				<%= link_to_unless @year.nil?, manually_translate( "latest" ), read_path, lang: language_of( "latest" ), data: { controller: "blink-on-press" } %>
+				<% journal_years.each do |year| %><%= link_to_unless @year == year, year, read_path( year: year ), data: { controller: "blink-on-press" } %><% end %>
+			</nav>
+		<% end %>
+	<% elsif 1 < @total_pages %>
+		<nav class="pagination">
+			<% if @page < @total_pages %><%= link_to manually_translate( "older" ), read_path( page: @page + 1 ), lang: language_of( "older" ), data: { controller: "blink-on-press" } %><% end %>
+			<% if 1 < @page %><%= link_to manually_translate( "newer" ), read_path( page: @page - 1 ), lang: language_of( "newer" ), data: { controller: "blink-on-press" } %><% end %>
+		</nav>
+	<% end %>
+</section>
+
+<%#
+	index.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

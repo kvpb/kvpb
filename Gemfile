@@ -52,6 +52,9 @@ gem "exifr", "~> 1.5"
 # with it
 gem "csv"
 
+# Reads the Word files of the journal, which are ZIP archives (app/models/word_document.rb)
+gem "rubyzip", "~> 3.9", require: "zip"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

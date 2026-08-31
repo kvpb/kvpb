@@ -407,6 +407,7 @@ DEPENDENCIES
   rails (~> 8.1)
   rubocop-rails-omakase
   rubypants (~> 0.7.1)
+  rubyzip (~> 3.9)
   selenium-webdriver
   solid_cable
   solid_cache

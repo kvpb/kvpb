@@ -3,6 +3,7 @@ require_relative "../config/environment"
 require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
 require_relative "test_helpers/image_test_helper"
+require_relative "test_helpers/word_test_helper"
 
 module ActiveSupport
   class TestCase
@@ -14,6 +15,19 @@ module ActiveSupport
 
     # Add more helper methods to be used by all tests here...
     include ImageTestHelper
+
+    # The journal's folder is the tests' own, and nothing of it is left afterwards. It is from before the first test, not from the beginning of each: one that fails before it has begun is cleaned up after too, and what is deleted then must not be the site's
+    def self.keep_files_apart
+      JournalFolder.root = Rails.root.join( "tmp/storage/journal_#{ Process.pid }" )
+      JournalFolder.log = Rails.root.join( "tmp/storage/journal_#{ Process.pid }.log" )
+    end
+
+    keep_files_apart
+    parallelize_setup { ActiveSupport::TestCase.keep_files_apart }
+
+    teardown do
+      FileUtils.rm_rf( [ JournalFolder.root, JournalFolder.log ] )
+    end
   end
 end
 

@@ -13,6 +13,58 @@ Rails.application.routes.draw do
 
   resource :registration, only: %i[new create]
 
+  # the old primary — read_path and friends keep their own name below, only the literal URL they
+  # generate changes, so nothing that calls read_path/article_path/article_comments_path etc.
+  # anywhere else in the app needs to change
+  # get    "/journal",                          to: "articles#index"
+  # get    "/read",                             to: "articles#index",  as: "read"
+  # post   "/read",                             to: "articles#create"
+  # get    "/read/new",                         to: "articles#new",    as: "new_article"
+  # get    "/read/:identifier",                 to: "articles#show",   as: "article"
+  # get    "/read/:identifier/edit",            to: "articles#edit",   as: "edit_article"
+  # patch  "/read/:identifier",                 to: "articles#update"
+  # delete "/read/:identifier",                 to: "articles#destroy"
+  #
+  # post   "/read/:article_identifier/comments",             to: "comments#create",  as: "article_comments"
+  # patch  "/read/:article_identifier/comments/:id/approve", to: "comments#approve", as: "approve_article_comment"
+  # delete "/read/:article_identifier/comments/:id/reject",  to: "comments#reject",  as: "reject_article_comment"
+  get    "/read",                             to: "articles#index",  as: "old_read"
+  get    "/journal",                          to: "articles#index",  as: "read"
+  get    "/journal/:identifier",              to: "articles#show",   as: "article"
+  # the pictures of the journal: those beside its texts, and those inside a Word file
+  get    "/journal/pictures/:name",           to: "editions#picture", as: "journal_picture",  constraints: { name: %r{[^/]+} }, format: false
+  get    "/journal/pictures/:document/:name", to: "editions#picture", as: "document_picture", constraints: { document: %r{[^/]+}, name: %r{[^/]+} }, format: false
+
+  post   "/journal/:article_identifier/comments", to: "comments#create", as: "article_comments"
+
+  # writing an article, publishing one, moderating a comment — none of it a visitor's to reach —
+  # only the back end creates or changes this content, so it moved under /backend the same way
+  # messages did below. read_path, article_path and article_comments_path (a visitor's own comment)
+  # keep their own URL; every helper name below keeps its name too, only backend_article_path is
+  # new, for the update/destroy a form aims at article_path today
+  # post   "/journal",                          to: "articles#create"
+  # get    "/journal/new",                      to: "articles#new",    as: "new_article"
+  # get    "/journal/:identifier/edit",         to: "articles#edit",   as: "edit_article"
+  # patch  "/journal/:identifier",              to: "articles#update"
+  # delete "/journal/:identifier",              to: "articles#destroy"
+  # patch  "/journal/:article_identifier/comments/:id/approve", to: "comments#approve", as: "approve_article_comment"
+  # delete "/journal/:article_identifier/comments/:id/reject",  to: "comments#reject",  as: "reject_article_comment"
+  # The journal is written in files, on Karl's own machine, and has no editor of its own (Karl, 2026-12-23: "il n'y aura pas d'éditeur de texte dans le back-end"): what the back end does is receive them, read them and publish them. The former forms are kept, without an address
+  # post   "/backend/journal",                          to: "articles#create"
+  # get    "/backend/journal/new",                      to: "articles#new",     as: "new_article"
+  # get    "/backend/journal/:identifier/edit",         to: "articles#edit",    as: "edit_article"
+  get    "/backend/journal",                          to: "editions#index",   as: "backend_journal"
+  post   "/backend/journal",                          to: "editions#create"
+  get    "/backend/journal/files/:id",                to: "editions#show",    as: "edition"
+  patch  "/backend/journal/files/:id",                to: "editions#update"
+  patch  "/backend/journal/files/:id/publish",        to: "editions#publish", as: "publish_edition"
+  delete "/backend/journal/files/:id",                to: "editions#destroy"
+  patch  "/backend/journal/:identifier",              to: "articles#update"
+  delete "/backend/journal/:identifier",              to: "articles#destroy", as: "backend_article"
+
+  patch  "/backend/journal/:article_identifier/comments/:id/approve", to: "comments#approve", as: "approve_article_comment"
+  delete "/backend/journal/:article_identifier/comments/:id/reject",  to: "comments#reject",  as: "reject_article_comment"
+
   # the old primary — see_path and friends keep their own name below, only the literal URL changes
   # get    "/gallery",                          to: "albums#index"
   # get    "/see",                              to: "albums#index",    as: "see"

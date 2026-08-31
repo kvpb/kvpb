@@ -1,0 +1,759 @@
+/* The journal: its front is set as The New York Times sets its paper, an article's page as it sets one online. Only the measures are its own; the typeface and the colours are the site's */
+
+/*   t h e   p a p e r   */
+
+#journal{
+	display: block;
+	container: journal / inline-size;
+	font-family: 'Arial', 'Hiragino Kaku Gothic Pro', sans-serif;
+	font-size: 10pt;
+	line-height: 1.25;
+	/* a column of the paper is some twelve picas wide for letters of 8.7 points: as many letters a line here */
+	--column: 165pt;
+	--column_widest: 200pt;
+	--gutter: 12pt;
+	--rule: .5pt solid var( --color-border );
+}
+#journal .dateline{
+	font-size: 8pt;
+	line-height: 1.25;
+	margin: 0 auto 1em auto;
+	border-top: .5pt solid var( --color-fg );
+	border-bottom: .5pt solid var( --color-fg );
+	text-align: center;
+}
+#journal .paper{
+	margin: 0 auto;
+	column-gap: var( --gutter );
+}
+/* past the paper's widest, the margins grow */
+#journal.width_fixed :is( .paper, .dateline, .pagination, .news ){
+	max-width: calc( var( --columns ) * var( --column_widest ) + ( var( --columns ) - 1 ) * var( --gutter ) );
+	margin-left: auto;
+	margin-right: auto;
+}
+/* past it, the columns grow, and what is in them stays as it was, in the middle */
+#journal.width_widen .story > *{
+	max-width: calc( var( --span, 1 ) * var( --column_widest ) + ( var( --span, 1 ) - 1 ) * var( --gutter ) );
+	width: 100%;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+/*   a   s t o r y   */
+
+#journal .story{
+	display: block;
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+#journal .story_head{
+	display: block;
+	break-inside: avoid;
+	break-after: avoid;
+	color: inherit;
+	text-decoration: none;
+}
+#journal .story_head:hover .headline{
+	text-decoration: underline;
+	text-decoration-thickness: from-font;
+}
+#journal .story_head.pressed{
+	animation: blink .1s linear infinite;
+}
+#journal .story_head img{
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: 30em;
+	object-fit: cover;
+	margin: 0 0 .6em 0;
+}
+#journal .kicker{
+	display: block;
+	font-size: 7.5pt;
+	letter-spacing: 1pt;
+	margin: 0 0 .3em 0;
+}
+#journal .headline{
+	font-size: 14pt;
+	font-weight: 900;
+	font-style: normal;
+	line-height: 1.1;
+	margin: 0 0 .35em 0;
+	text-wrap: balance;
+	color: var( --color-title );
+}
+#journal .subheadline{
+	font-size: 10pt;
+	font-weight: 400;
+	line-height: 1.2;
+	text-transform: none;
+	margin: 0 0 .6em 0;
+	text-wrap: balance;
+}
+#journal .untitled, #article .untitled{
+	/* half way between the text and the page */
+	color: color-mix( in srgb, var( --color-fg ) 50%, var( --color-bg ) );
+}
+#journal .story_text :is( p, li, blockquote ){
+	font-size: inherit;
+	line-height: inherit;
+	font-style: inherit;
+	margin: 0;
+	padding: 0;
+	border: none;
+	text-align: justify;
+	text-indent: 1em;
+	hyphens: auto;
+}
+#journal .story_text .byline{
+	font-size: 8pt;
+	font-weight: 700;
+	text-indent: 0;
+	text-align: left;
+	margin: 0 0 .4em 0;
+}
+#journal .story_text :is( ul, ol ){
+	font-size: inherit;
+	line-height: inherit;
+	margin: 0 0 0 1.2em;
+	padding: 0;
+}
+#journal .story_text li{
+	text-indent: 0;
+}
+#journal .story_text :is( h2, h3, h4, h5, h6 ){
+	font-size: 10pt;
+	line-height: 1.2;
+	text-align: center;
+	margin: .8em 0 .4em 0;
+	break-after: avoid;
+}
+#journal .story_text :is( img, table, pre ){
+	max-width: 100%;
+	height: auto;
+}
+#journal .story_text :is( pre, .raw ){
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+#journal .story_text figure{
+	margin: .6em 0;
+	break-inside: avoid;
+}
+#journal .story_text figcaption{
+	font-size: 8pt;
+	margin: .3em 0 0 0;
+}
+#journal .story.ragged .story_text :is( p, li ){
+	text-align: left;
+	hyphens: manual;
+}
+#journal .continued{
+	font-size: 8pt;
+	font-style: italic;
+	line-height: 1.25;
+	text-align: right;
+	margin: .4em 0 0 0;
+}
+#journal .continued a{
+	color: var( --color-muted );
+}
+#nothing_published{
+	text-align: center;
+	color: var( --color-muted );
+}
+
+/*   u n t i l   1 9 7 6   */
+
+/* one column of text after the other, a headline as wide as its own, and a short rule between two stories */
+.set_flow .paper{
+	columns: var( --columns ) var( --column );
+	column-rule: var( --rule );
+}
+.set_flow.width_more .paper{
+	columns: auto var( --column );
+}
+.set_flow .story + .story::before{
+	content: "";
+	display: block;
+	width: 5em;
+	margin: 1.1em auto;
+	border-top: .5pt solid var( --color-fg );
+}
+.set_flow :is( .kicker, .headline, .subheadline ), #journal.set_flow .story_text .byline{
+	text-align: center;
+}
+/* 1851: a line or two of small capitals */
+.format_six .headline{
+	font-size: 10.5pt;
+	font-variant-caps: small-caps;
+	letter-spacing: .2pt;
+}
+.format_six .subheadline{
+	font-size: 9pt;
+	font-style: italic;
+}
+/* the Civil War's: capitals, and under them a deck, a short rule before each */
+.format_seven .headline{
+	font-size: 12pt;
+	text-transform: uppercase;
+}
+.format_seven .subheadline{
+	font-size: 9.5pt;
+	font-weight: 700;
+}
+.format_seven .subheadline::before, .format_eight .subheadline::before{
+	content: "";
+	display: block;
+	width: 2.4em;
+	margin: 0 auto .5em auto;
+	border-top: .5pt solid var( --color-fg );
+}
+/* the twentieth century's: taller capitals, and a bank under them */
+.format_eight .headline{
+	font-size: 15pt;
+	line-height: 1.05;
+	text-transform: uppercase;
+	letter-spacing: -.2pt;
+}
+.format_eight .subheadline{
+	font-size: 10.5pt;
+	font-weight: 700;
+}
+/* a story ranked first by hand is the day's: its headline goes across the whole page */
+.format_eight .story.banner .story_head{
+	column-span: all;
+	border-bottom: .5pt solid var( --color-fg );
+	margin-bottom: .8em;
+}
+.format_eight .story.banner .headline{
+	font-size: clamp( 15pt, 5cqi, 48pt );
+}
+
+/*   s i n c e   1 9 7 6   */
+
+/* every story is a rectangle, and every row of them is full (story_widths, journal_helper.rb) */
+.set_modules .paper{
+	--n: 1;
+	display: grid;
+	grid-template-columns: repeat( var( --n ), minmax( 0, 1fr ) );
+	row-gap: 2em;
+	/* the rules of the first column and of the first row fall outside, and aren't seen */
+	overflow: clip;
+}
+#journal.set_modules .story{
+	--span: 1;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	align-items: stretch;
+	grid-column: span var( --span );
+}
+.set_modules .story::before{
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: calc( var( --gutter ) / -2 );
+	border-left: var( --rule );
+}
+.set_modules .story::after{
+	content: "";
+	position: absolute;
+	top: -1em;
+	left: calc( var( --gutter ) * -1 );
+	right: 0;
+	border-top: .5pt solid var( --color-fg );
+}
+.set_modules .headline{
+	font-size: calc( 10pt + 5pt * var( --span ) );
+	letter-spacing: -.2pt;
+}
+.set_modules .subheadline{
+	font-size: calc( 9.5pt + 1pt * var( --span ) );
+}
+.set_modules .story_columns{
+	columns: var( --span );
+	column-gap: var( --gutter );
+}
+/* the text fills what the row leaves it, column after column, down to its last whole line; one too short to fill it is shared out evenly among its columns */
+.set_modules.text_beginning .story_text{
+	position: relative;
+	flex: 1 0 12lh;
+	overflow: hidden;
+}
+.set_modules.text_beginning .story_columns{
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	max-height: round( down, 100%, 1lh );
+	column-fill: balance;
+	overflow: hidden;
+}
+.set_modules .continued.over{
+	visibility: hidden;
+}
+.format_today .headline{
+	font-weight: 700;
+	font-size: calc( 11pt + 6pt * var( --span ) );
+	line-height: 1.05;
+}
+@container journal ( 34.2em <= width ){
+	.set_modules .paper{ --n: 2; }
+	#journal.set_modules .story{ --span: var( --c2 ); }
+}
+@container journal ( 51.9em <= width ){
+	.set_modules .paper{ --n: 3; }
+	#journal.set_modules .story{ --span: var( --c3 ); }
+	/* the lead of the day is at the right of the page, the next story at its left */
+	#journal.set_modules .story:first-child:not( :only-child ){
+		grid-row: 1;
+		grid-column: calc( -1 - var( --span ) ) / -1;
+	}
+}
+@container journal ( 69.6em <= width ){
+	.set_modules .paper{ --n: 4; }
+	#journal.set_modules .story{ --span: var( --c4 ); }
+}
+@container journal ( 87.3em <= width ){
+	.set_modules .paper{ --n: 5; }
+	#journal.set_modules .story{ --span: var( --c5 ); }
+}
+@container journal ( 105em <= width ){
+	.set_modules:is( .format_modern, .width_more ) .paper{ --n: 6; }
+	#journal.set_modules:is( .format_modern, .width_more ) .story{ --span: var( --c6 ); }
+}
+@container journal ( 122.7em <= width ){
+	.set_modules.width_more .paper{ --n: 7; }
+	#journal.set_modules.width_more .story{ --span: var( --c7 ); }
+}
+@container journal ( 140.4em <= width ){
+	.set_modules.width_more .paper{ --n: 8; }
+	#journal.set_modules.width_more .story{ --span: var( --c8 ); }
+}
+@container journal ( 158.1em <= width ){
+	.set_modules.width_more .paper{ --n: 9; }
+	#journal.set_modules.width_more .story{ --span: var( --c9 ); }
+}
+@container journal ( 175.8em <= width ){
+	.set_modules.width_more .paper{ --n: 10; }
+	#journal.set_modules.width_more .story{ --span: var( --c10 ); }
+}
+@container journal ( 193.5em <= width ){
+	.set_modules.width_more .paper{ --n: 11; }
+	#journal.set_modules.width_more .story{ --span: var( --c11 ); }
+}
+@container journal ( 211.2em <= width ){
+	.set_modules.width_more .paper{ --n: 12; }
+	#journal.set_modules.width_more .story{ --span: var( --c12 ); }
+}
+
+/*   a n   a r t i c l e   */
+
+#article{
+	/* measured on a page of The New York Times, in a window of 1024 pixels: */
+	--text: 15pt;
+	--text_line: 22.5pt;
+	--text_room: 11.25pt;
+	--measure: 450pt;
+	--byline: 11.25pt;
+	--byline_line: 15pt;
+	--dates: 9.75pt;
+	--dates_line: 13.5pt;
+	--caption_above: 7.5pt;
+	--caption_side: 15pt;
+	--picture_room: 30pt;
+	/* not measured, to be checked against it: */
+	--side: 15pt;
+	--headline: 30pt;
+	--headline_line: 36pt;
+	--subheadline: 17.25pt;
+	--subheadline_line: 22.5pt;
+	--caption: 9.75pt;
+	--caption_line: 13.5pt;
+	--title: 17.25pt;
+	--title_line: 22.5pt;
+	--picture: 540pt;
+	display: block;
+	box-sizing: border-box;
+	padding: 0 var( --side );
+	margin: 0 auto;
+	font-family: 'Arial', 'Hiragino Kaku Gothic Pro', sans-serif;
+	font-size: var( --text );
+	line-height: var( --text_line );
+	overflow-wrap: break-word;
+}
+@media ( max-width: 739px ){
+	#article{
+		/* not measured either: */
+		--text: 13.5pt;
+		--text_line: 18.75pt;
+		--headline: 23.25pt;
+		--headline_line: 27pt;
+		--subheadline: 15pt;
+		--subheadline_line: 18.75pt;
+		--title: 15pt;
+		--title_line: 18.75pt;
+	}
+}
+#article_head, #article_signature, #article_text > *, #article_correction{
+	display: block;
+	box-sizing: border-box;
+	max-width: var( --measure );
+	margin-left: auto;
+	margin-right: auto;
+}
+#article_head{
+	padding: 22.5pt 0 0 0;
+}
+#article .kicker{
+	font-size: var( --dates );
+	line-height: var( --dates_line );
+	letter-spacing: 1pt;
+	margin: 0 0 7.5pt 0;
+}
+#article .headline{
+	font-size: var( --headline );
+	font-weight: 700;
+	font-style: normal;
+	line-height: var( --headline_line );
+	margin: 0 0 7.5pt 0;
+	text-wrap: balance;
+	color: var( --color-title );
+}
+#article .subheadline{
+	font-size: var( --subheadline );
+	font-weight: 400;
+	line-height: var( --subheadline_line );
+	text-transform: none;
+	margin: 0 0 15pt 0;
+}
+#article_signature{
+	margin-bottom: 22.5pt;
+}
+#article .byline{
+	font-size: var( --byline );
+	font-weight: 700;
+	line-height: var( --byline_line );
+	margin: 0 0 3pt 0;
+}
+#article .dates{
+	font-size: var( --dates );
+	line-height: var( --dates_line );
+	margin: 0;
+	color: var( --color-muted );
+}
+#article .dates time{
+	display: inline-block;
+	margin-right: 1em;
+}
+#article_text p, #article_text :is( ul, ol, blockquote, pre, table, .raw ){
+	margin: 0 0 var( --text_room ) 0;
+}
+/* a paragraph of a Word file has its own indents, from the edges of the text's column, in the middle of the page */
+#article_text *{
+	--left: 0pt;
+	--right: 0pt;
+}
+#article_text > :not( figure, table, .float_left, .float_right ){
+	max-width: none;
+	margin-left: calc( max( 0pt, ( 100% - var( --measure ) ) / 2 ) + var( --left ) );
+	margin-right: calc( max( 0pt, ( 100% - var( --measure ) ) / 2 ) + var( --right ) );
+}
+#article_text > * :is( p, h2, h3, h4, h5, h6 ){
+	margin-left: var( --left );
+	margin-right: var( --right );
+}
+#article_text > table{
+	margin-left: max( 0pt, ( 100% - var( --measure ) ) / 2 );
+}
+#article_text :is( h2, h3, h4, h5, h6 ){
+	font-size: var( --title );
+	font-weight: 700;
+	line-height: var( --title_line );
+	margin-top: calc( 2 * var( --text_room ) );
+	margin-bottom: var( --text_room );
+}
+#article_text :is( h3, h4, h5, h6 ){
+	font-size: var( --text );
+	line-height: var( --text_line );
+}
+#article_text a, #article_correction a{
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: from-font;
+	text-underline-offset: .15em;
+}
+#article_text :is( ul, ol ){
+	padding-left: 1.5em;
+}
+#article_text li{
+	margin: 0 0 .4em 0;
+}
+#article_text li > :is( ul, ol ){
+	margin: .4em 0 0 0;
+}
+#article_text blockquote{
+	border-left: 1.5pt solid var( --color-border );
+	padding-left: 1em;
+}
+#article_text blockquote > :last-child, #article_text li > p:last-child{
+	margin-bottom: 0;
+}
+#article_text :is( pre, code ){
+	font-family: /*'Helvetica Monospaced Pro', */'Arial Mono MT Pro', 'Courier New', Courier, monospace;
+	font-size: .9em;
+}
+#article_text pre{
+	overflow-x: auto;
+	line-height: 1.4;
+	padding: .8em 1em;
+	background-color: color-mix( in srgb, var( --color-fg ) 6%, var( --color-bg ) );
+}
+#article_text .raw{
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+#article_text .tab{
+	white-space: pre;
+	tab-size: 36pt;
+}
+#article_text table{
+	display: block;
+	width: fit-content;
+	max-width: var( --measure );
+	overflow-x: auto;
+	border-collapse: collapse;
+	font-size: .85em;
+	line-height: 1.4;
+}
+#article_text :is( td, th ){
+	padding: .4em .8em .4em 0;
+	border-bottom: .5pt solid var( --color-border );
+	text-align: left;
+	vertical-align: top;
+}
+#article_text :is( td, th )[ align="right" ]{
+	text-align: right;
+}
+#article_text :is( td, th )[ align="center" ]{
+	text-align: center;
+}
+#article_text :is( td, th ) > p:last-child{
+	margin-bottom: 0;
+}
+#article_text hr{
+	border-top: .5pt solid var( --color-border );
+	margin-top: 22.5pt;
+	margin-bottom: 22.5pt;
+}
+#article figure, #article_text > figure{
+	display: block;
+	max-width: var( --picture );
+	margin: 0 auto var( --picture_room ) auto;
+}
+#article_text > * figure{
+	max-width: 100%;
+}
+#article img{
+	max-width: 100%;
+	height: auto;
+}
+#article figure img{
+	display: block;
+	width: 100%;
+}
+#article figure:has( img[ width ] ) img{
+	width: auto;
+	margin: 0 auto;
+}
+#article figcaption{
+	font-size: var( --caption );
+	line-height: var( --caption_line );
+	padding: var( --caption_above ) var( --caption_side ) 0 var( --caption_side );
+	color: var( --color-muted );
+}
+#article_text .float_left{
+	float: left;
+	margin: .3em 1em .3em 0;
+}
+#article_text .float_right{
+	float: right;
+	margin: .3em 0 .3em 1em;
+}
+#article_text .footnotes, #article_correction{
+	font-size: var( --byline );
+	line-height: 1.5;
+	border-top: .5pt solid var( --color-border );
+	padding-top: 11.25pt;
+}
+#article_text .footnotes p{
+	margin: 0;
+}
+#article_text sup{
+	line-height: 0;
+}
+body:has( #article ) #comments{
+	max-width: 480pt;
+	padding: 0 15pt;
+	margin: 30pt auto 0 auto;
+	font-size: 11.25pt;
+}
+#edition_waiting{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5em 1em;
+	max-width: 450pt;
+	margin: 1em auto;
+	padding: .5em 1em;
+	background-color: var( --color-pending-bg );
+}
+#edition_waiting p{
+	flex: 1 1 100%;
+	font-size: 10pt;
+	margin: 0;
+}
+
+/*   t h e   b a c k   e n d   */
+
+#editions{
+	display: block;
+	max-width: 60em;
+	margin: 0 auto;
+	container: editions / inline-size;
+	overflow-wrap: anywhere;
+}
+#reception{
+	border: 1pt dashed var( --color-border );
+	padding: 1em;
+	margin: 1em 0 2em 0;
+}
+#reception input[ type="file" ]{
+	max-width: 100%;
+	box-sizing: border-box;
+}
+#editions .files{
+	display: block;
+	border-top: .5pt solid var( --color-fg );
+	padding: .5em 0 1em 0;
+}
+#editions .front_page_rank, #editions .belongs_to, #editions .edition_actions{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5em 1em;
+	margin: .5em 0;
+	font-size: 10pt;
+}
+#editions .front_page_rank input[ type="number" ]{
+	width: 4em;
+}
+#editions select{
+	max-width: 100%;
+}
+#editions .edition{
+	border-left: 2pt solid var( --color-success );
+	padding: 0 0 0 1em;
+	margin: 1em 0;
+}
+#editions .edition.draft{
+	border-left-color: var( --color-danger );
+}
+#editions .file_name{
+	font-weight: 700;
+	margin: 0;
+}
+#editions dl{
+	display: grid;
+	grid-template-columns: max-content minmax( 0, 1fr );
+	gap: .1em 1em;
+	font-size: 10pt;
+	margin: .5em 0;
+}
+#editions dt, #editions .found{
+	color: var( --color-muted );
+}
+#editions dd{
+	margin: 0;
+}
+/* on a phone, what is told goes under its name */
+@container editions ( width < 14em ){
+	#editions dl{
+		display: block;
+	}
+	#editions dd{
+		margin: 0 0 .4em 0;
+	}
+}
+#editions .beginning{
+	font-size: 10pt;
+	line-height: 1.4;
+	margin: .5em 0;
+}
+#editions .log{
+	display: block;
+	overflow-x: auto;
+	font-family: /*'Helvetica Monospaced Pro', */'Arial Mono MT Pro', 'Courier New', Courier, monospace;
+	font-size: 8.5pt;
+}
+#editions .log td{
+	padding: .1em 1em .1em 0;
+	white-space: nowrap;
+}
+
+/*   f o r   d y s l e x i c   r e a d e r s   */
+
+/* the second switch. No typeface has been found to help by the drawing of its letters; more room between them does, about a third of a letter's width, and three and a half times that between words (British Dyslexia Association) */
+@font-face{
+	font-family: 'OpenDyslexic';
+	src: local( 'OpenDyslexic' ), local( 'OpenDyslexic-Regular' );
+}
+:root[ data-dyslexic ] :is( #journal, #article, #comments ){
+	--dyslexic_typeface: 'Arial', 'Hiragino Kaku Gothic Pro', sans-serif;
+}
+:root[ data-dyslexic ]:has( #second_toggle[ data-typeface="opendyslexic" ] ) :is( #journal, #article, #comments ){
+	--dyslexic_typeface: 'OpenDyslexic', 'Arial', 'Hiragino Kaku Gothic Pro', sans-serif;
+}
+:root[ data-dyslexic ] :is( #journal, #article, #comments ) :is( p, li, td, th, blockquote, figcaption, h1, h2, h3, h4, h5, h6, .kicker, .raw, label ){
+	font-family: var( --dyslexic_typeface ) !important;
+	font-style: normal !important;
+	font-variant: none !important;
+	font-variant-ligatures: none !important;
+	letter-spacing: .06em !important;
+	word-spacing: .1em !important;
+	text-align: left !important;
+	hyphens: manual !important;
+}
+:root[ data-dyslexic ] #journal .dateline{
+	text-align: center !important;
+}
+:root[ data-dyslexic ] #journal .subheadline::before{
+	margin-left: 0;
+}
+:root[ data-dyslexic ] :is( #journal .story_text, #article_text, #article_correction, #comments ) :is( p, li, td, th, blockquote, .raw ){
+	/* 35% of the width of a letter of Arial, .5em on average; between two words, the space between letters twice, the space's own .28em and this are 3.5 times that and more */
+	letter-spacing: .175em !important;
+	word-spacing: .1em !important;
+	line-height: 1.8 !important;
+}
+:root[ data-dyslexic ] #journal .paper{
+	--column: 240pt;
+	line-height: 1.8;
+}
+
+/*//	journal.css
+////	kvpb.fr
+////
+////	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+////	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+////	local-part@domain
+////
+////	Copyright 2026 by Karl Vincent Pierre Bertin
+////
+////	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+*/

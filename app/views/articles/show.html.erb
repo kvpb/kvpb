@@ -1,0 +1,93 @@
+<% content_for :title, ( @edition.headline.presence || @article.headline.presence ) %>
+
+<%# The page as it was, kept: %>
+<% if false %>
+<article id="article" class="<%= @article.published? ? "published" : "draft" %>">
+	<% if @article.cover_image.attached? %>
+		<%= photo_tag @article.cover_image, class: "cover_image" %>
+	<% end %>
+
+	<header>
+		<% if @article.kicker.present? %><p class="kicker"><%= smart_quotes( @article.kicker ) %></p><% end %>
+		<h1 class="headline"><%= smart_quotes( @article.headline ) %></h1>
+		<% if @article.subheadline.present? %><p class="subheadline"><%= smart_quotes( @article.subheadline ) %></p><% end %>
+	</header>
+
+	<% if @article.lede.present? %><p class="lede"><%= smart_quotes( @article.lede ) %></p><% end %>
+
+	<div class="body"><%= smart_format( @article.body ) %></div>
+</article>
+<% end %>
+<%# The article as The New York Times sets one online: its kind, its title, its summary, its first picture, who wrote it and when, then the text in one column. What the file set by itself, a Word file only, comes after the site's own style and wins over it %>
+<% page = @edition.text.dup %>
+<% first = page.element_children.first %>
+<% lead = first.remove if first&.name == "figure" %>
+<% if @edition.patch.present? %><% content_for :head do %><%= article_patch( @edition ) %><% end %><% end %>
+<% if admin? && !@edition.published? %>
+	<div id="edition_waiting">
+		<p><%= @edition.file_name %> <%= @edition.scheduled? ? "comes out on #{ l( @edition.local( @edition.published_at ), format: :long ) }." : "isn’t published: nobody else sees it." %></p>
+		<%= button_to "Publish", publish_edition_path( @edition ), method: :patch unless @edition.scheduled? || @edition.replaced_at %>
+		<%= link_to "Back to the files", backend_journal_path %>
+	</div>
+<% end %>
+<article id="article" class="kind_<%= @edition.kind %>" lang="<%= @edition.language %>">
+	<header id="article_head">
+		<% if @edition.kind != "article" %><p class="kicker" <%= tag.attributes( lang: language_of( @edition.kind ) || "en" ) %>><%= manually_translate( @edition.kind ) %></p><% end %>
+		<h1 class="headline"><%= article_title( @edition.headline ) %></h1>
+		<% if @edition.subheadline.present? %><p class="subheadline"><%= @edition.subheadline %></p><% end %>
+	</header>
+	<% if lead %><%= article_html( lead ) %><% end %>
+	<div id="article_signature">
+		<% if @edition.author.present? %><p class="byline" <%= tag.attributes( lang: language_of( "By %{author}" ) || "en" ) %>><%= manually_translate( "By %{author}" ) % { author: @edition.author } %></p><% end %>
+		<% published_on, updated_on = @article.published_on || @edition.dated_on, @article.updated_for( @edition ) %>
+		<p class="dates" <%= tag.attributes( lang: translation_language || "en" ) %>>
+			<time datetime="<%= published_on.iso8601 %>"><%= updated_on ? manually_translate( "Published on %{date}" ) % { date: manually_translate_date( published_on ) } : manually_translate_date( published_on ) %></time>
+			<% if updated_on %><time datetime="<%= updated_on.iso8601 %>"><%= manually_translate( "Updated on %{date}" ) % { date: manually_translate_date( updated_on ) } %></time><% end %>
+		</p>
+	</div>
+	<div id="article_text"><%= article_html( page ) %></div>
+	<% if @edition.correction.present? %><p id="article_correction"><b <%= tag.attributes( lang: language_of( "Correction" ) || "en" ) %>><%= manually_translate( "Correction" ) %></b> <%= @edition.correction %></p><% end %>
+</article>
+
+<section id="comments">
+	<h2 <%= tag.attributes( lang: language_of( "comments" ) ) %>><%= manually_translate( "comments" ) %></h2>
+
+	<% if @comments.empty? %>
+		<p <%= tag.attributes( lang: language_of( "There are no comments yet." ) ) %>><%= manually_translate( "There are no comments yet." ) %></p>
+	<% else %>
+		<%= render @comments %>
+	<% end %>
+
+	<% if admin? && @pending_comments.any? %>
+		<div id="pending_comments">
+			<h3>Pending</h3>
+			<% @pending_comments.each do |comment| %>
+				<div class="comment pending">
+					<p class="comment_author"><%= comment.author_display_name %> — <%= comment.author_email %></p>
+					<p class="comment_body"><%= smart_quotes( comment.body ) %></p>
+					<%= button_to "Approve", approve_article_comment_path( @article, comment ), method: :patch %>
+					<%= button_to "Reject", reject_article_comment_path( @article, comment ), method: :delete, data: { turbo_confirm: "Reject and delete this comment? The author will be emailed a copy." } %>
+				</div>
+			<% end %>
+		</div>
+	<% end %>
+
+	<% if @article.comments_locked? %>
+		<p class="comments_locked" <%= tag.attributes( lang: language_of( "Comments are closed." ) ) %>><%= manually_translate( "Comments are closed." ) %></p>
+	<% else %>
+		<%= render "comments/form", article: @article, comment: @comment %>
+	<% end %>
+</section>
+
+<%#
+	show.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

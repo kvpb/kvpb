@@ -76,7 +76,9 @@ class Search
 
       if word_matches?( :read ) && Article.published.exists?
         latest = Article.published.first
-        found << Result.new( kind: "section", title: "journal", detail: "#{ count( Article.published.count, "article" ) } · latest: #{ excerpt( latest.headline ) }", path: routes.read_path, image: image_path( latest.cover_image ) )
+        # found << Result.new( kind: "section", title: "journal", detail: "#{ count( Article.published.count, "article" ) } · latest: #{ excerpt( latest.headline ) }", path: routes.read_path, image: image_path( latest.cover_image ) )
+        edition = latest.edition_for( Current.language )
+        found << Result.new( kind: "section", title: "journal", detail: [ count( Article.published.count, "article" ), ( "latest: #{ excerpt( edition.headline ) }" if edition&.headline.present? ) ].compact.join( " · " ), path: routes.read_path, image: edition&.thumbnail&.[]( "src" ) )
       end
 
       if word_matches?( :see ) && Album.published.exists?
@@ -102,9 +104,20 @@ class Search
       [ Result.new( kind: "section", title: "get to know & contact", detail: detail, path: routes.root_path ) ]
     end
 
+    # def articles
+    #   matching( Article.published, :headline, :subheadline, :kicker, :lede, :body ).map do |article|
+    #     Result.new( kind: "article", title: article.headline, detail: excerpt( article.subheadline.presence || article.lede ), path: routes.article_path( article ) )
+    #   end
+    # end
+    # an article is found by the words of any of its files, whatever its language, and shown once, by the title of the one found; the body is HTML, whose own words aren't the article's
     def articles
-      matching( Article.published, :headline, :subheadline, :kicker, :lede, :body ).map do |article|
-        Result.new( kind: "article", title: article.headline, detail: excerpt( article.subheadline.presence || article.lede ), path: routes.article_path( article ) )
+      columns = %i[ headline subheadline author body ]
+      condition = columns.map { |column| "editions.#{ column } LIKE :pattern ESCAPE '\\'" }.join( " OR " )
+      editions = Edition.published.joins( :article ).merge( Article.published ).includes( :article ).where( condition, pattern: pattern )
+      editions = editions.lazy.select { |edition| [ edition.headline, edition.subheadline, edition.author, edition.text.text ].any? { |words| words.to_s.downcase.include?( query.downcase ) } }
+      # the one in the visitor's own language, when several are found
+      editions.sort_by { |edition| edition.language == Current.language ? 0 : 1 }.uniq( &:article_id ).first( LIMIT_PER_KIND ).map do |edition|
+        Result.new( kind: "article", title: edition.headline.presence || edition.article.identifier, detail: excerpt( edition.subheadline.presence || edition.text.text ), path: routes.article_path( edition.article ), image: edition.thumbnail&.[]( "src" ) )
       end
     end
 

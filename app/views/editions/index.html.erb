@@ -1,0 +1,41 @@
+<%# The journal's back end: the files go in here, and nothing is written here %>
+<section id="editions">
+	<%= form_with url: backend_journal_path, multipart: true, id: "reception", data: { controller: "reception", action: "change->reception#receive" } do |form| %>
+		<%= form.label :files, "Files of the journal, .docx, .md or .txt, and the pictures they name" %>
+		<%= form.file_field :files, multiple: true, include_hidden: false, accept: ( Manuscript::EXTENSIONS + Manuscript::EXTENSIONS_PICTURE ).join( "," ), data: { reception_target: "files" } %>
+		<%= form.hidden_field :details, data: { reception_target: "details" } %>
+		<%= form.hidden_field :time_zone, data: { reception_target: "timeZone" } %>
+		<%= form.submit "Send" %>
+	<% end %>
+
+	<% @articles.each do |article| %>
+		<article class="files">
+			<h2><%= link_to article_title( article.headline ), article_path( article ) %></h2>
+			<p class="field_hint"><%= article_path( article ) %> · <%= article.published? ? "in the journal, #{ l( article.published_on, format: :long ) }" : article.published_on ? "to come out on #{ l( article.published_on, format: :long ) }" : "not in the journal" %></p>
+			<%= form_with url: backend_article_path( article ), method: :patch, scope: :article, class: "front_page_rank" do |form| %>
+				<%= form.label :front_page_rank, "Place on the front page, when it is ordered by hand", for: "rank_#{ article.id }" %>
+				<%= form.number_field :front_page_rank, value: article.front_page_rank, min: 1, id: "rank_#{ article.id }" %>
+				<%= form.label :comments_locked, for: "locked_#{ article.id }" do %><%= form.check_box :comments_locked, checked: article.comments_locked?, id: "locked_#{ article.id }" %> No more comments<% end %>
+				<%= form.submit "Save" %>
+			<% end %>
+			<% article.editions.sort_by( &:received_at ).reverse_each do |edition| %>
+				<%= render "edition", edition: edition, article: article %>
+			<% end %>
+		</article>
+	<% end %>
+
+	<%= render "log" %>
+</section>
+
+<%#
+	index.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>
