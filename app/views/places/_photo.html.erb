@@ -1,0 +1,21 @@
+<%# a photograph of the place that is open, in the stead of the map, with a cross in its bottom left corner, which closes it (Karl, 2026-12-26: "Clicking a photo displays it in full size in the area of the map. The two buttons of control of the map are replaced by a single one of a cancellation cross. Clicking it closes the picture. The map is displayed again."). How long a visitor looks at it is counted as it is in the gallery: "Having viewed, looked at a photo, watched a video or read an article from there is counted in the statistics." %>
+<%# locals: ( place: nil, photo: nil, file: nil ) -%>
+<%= turbo_frame_tag "map_photo", data: { turbo_action: "advance" } do %>
+	<% if photo %>
+		<%= image_tag photo.web_image, alt: map_photo_name( photo, place ), draggable: false, data: ( admin? ? {} : { controller: "dwell-tracker", dwell_tracker_photo_id_value: photo.id } ), **lazy_picture( photo ).except( :loading ) %>
+		<%= link_to "", place_path( place, file: file ), id: "map_photo_close", "aria-label": manually_translate( "close" ) %>
+	<% end %>
+<% end %>
+
+<%#
+	_photo.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

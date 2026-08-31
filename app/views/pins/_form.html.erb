@@ -1,0 +1,63 @@
+<%# a pin: a new one, one that was put in by hand, or one of the gallery's, whose name and days are those of its photographs, until it is described. A click on the map tells where it goes %>
+<%# locals: ( place:, stuck: nil ) -%>
+<% gallery = place.origin == "gallery" %>
+<section class="place" data-mark="<%= place.persisted? ? "mark_#{ place.identifier_was }" : "mark_new" %>">
+	<h1><%= place.persisted? ? smart_quotes( place.name ) : "New pin" %></h1>
+	<% if stuck %><p class="field_hint" role="status"><%= stuck %></p><% end %>
+	<% if gallery %><p class="place_facts"><% if place.starts_on %><time datetime="<%= place.starts_on %>"><%= map_dates( place ) %></time><% end %><span><%= [ [ place.photos.size, "photograph" ], [ place.albums.size, "album" ] ].reject { |count, _| count.zero? }.map { |count, word| pluralize( count, word ) }.join( ", " ) %></span></p><% end %>
+	<%= form_with model: place, url: place.persisted? ? pin_path( place.id ) : pins_path, scope: :place do |form| %>
+		<% if place.errors.any? %>
+			<ul class="errors">
+				<% place.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+			</ul>
+		<% end %>
+
+		<% unless gallery %>
+			<%= form.label :name, "Name" %>
+			<div class="text_field_glass" data-controller="squircle-dash-border">
+				<%= form.text_field :name, autocomplete: "off" %>
+			</div>
+
+			<%= form.label :days, "Days" %>
+			<div class="text_field_glass" data-controller="squircle-dash-border">
+				<%= form.text_field :days, placeholder: "07.14.2019-07.20.2019", autocomplete: "off" %>
+			</div>
+			<p class="field_hint">Optional. A day, a month, a year, or two of them.</p>
+		<% end %>
+
+		<%= form.label :description, "Description" %>
+		<div class="text_field_glass" data-controller="squircle-dash-border">
+			<%= form.text_area :description, rows: 4 %>
+		</div>
+		<p class="field_hint"><%= gallery ? "Optional. A place you describe is yours: it stays on the map whatever becomes of its photographs, and its name and its days are changed here." : "Optional." %></p>
+
+		<%= form.label :kind, "Kind" %>
+		<%= form.select :kind, PlaceFile::KINDS.keys, include_blank: "none" %>
+
+		<%= form.label :spot, "Position" %>
+		<div class="text_field_glass" data-controller="squircle-dash-border">
+			<%= form.text_field :spot, placeholder: "48.8584, 2.2945", autocomplete: "off", data: { pin_target: "spot" } %>
+		</div>
+		<p class="field_hint"><%= gallery ? "Click on the map to move the pin. Without a position, the place isn’t on the map." : "Click on the map to stick the pin there. Without a position, the place is looked for by its name." %></p>
+
+		<%= form.submit place.persisted? ? "Save changes" : "Stick it in" %>
+	<% end %>
+	<% if place.persisted? %>
+		<% if place.origin == "hand" %><%= button_to "Take it out", pin_path( place.id ), method: :delete, data: { turbo_confirm: "Take #{ place.name } out of the map?" } %><% end %>
+		<%= render "places/photos", place: place %>
+		<%= link_to "", new_pin_path, class: "place_close", "aria-label": "close" %>
+	<% end %>
+</section>
+
+<%#
+	_form.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

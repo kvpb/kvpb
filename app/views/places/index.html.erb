@@ -1,0 +1,46 @@
+<% content_for :title, smart_quotes( @place.name ) if @place %>
+<% file = @gazetteer&.id %>
+<%# gone back to, the page is asked for again: Turbo keeps its copy of it, once two places have been opened, under the address of another %>
+<% turbo_exempts_page_from_cache %>
+<%# the map, with the place that is open under it, and to the right of them the list, which goes under them in a window too narrow for that. The page itself isn't scrolled, the list is, whose place is kept as a page's would be %>
+<section id="map_page" class="beside">
+	<div id="map_and_place">
+		<%= render "map", places: @places, address: ->( place ) { place_path( place, file: file ) }, open: @place, closed: map_path( file: file ), stead: render( "photo", place: @place, photo: @photo, file: file ) %>
+
+		<%= turbo_frame_tag "map_place", data: { turbo_action: "advance" } do %>
+			<%= render "place", place: @place, file: file if @place %>
+		<% end %>
+	</div>
+
+	<%# <ol id="places" data-nav-drawer-scrolled> %>
+	<ol id="places" data-controller="kept-scroll" data-action="scroll->kept-scroll#keep">
+		<% @places.each do |place| %>
+			<li id="place_<%= place.identifier %>">
+				<%# the place that is open is closed by its own name, as by its cross %>
+				<% open = place == @place %>
+				<% if false %>
+				<h2><%= link_to smart_quotes( place.name ), open ? map_path( file: file ) : place_path( place, file: file ), "aria-expanded": open, data: { turbo_frame: "map_place", address: ( place_path( place, file: file ) if open ) } %></h2>
+				<p class="place_facts"><%= map_kind( place ) %><% if place.starts_on %><time datetime="<%= place.starts_on %>"><%= map_dates( place ) %></time><% end %></p>
+				<% end %>
+				<%# and its dates are part of the link (Karl, 2026-12-26: "The entire block of text can be clicked, not just the name of the location.") %>
+				<%= link_to open ? map_path( file: file ) : place_path( place, file: file ), "aria-expanded": open, data: { turbo_frame: "map_place", address: ( place_path( place, file: file ) if open ) } do %>
+					<h2><%= smart_quotes( place.name ) %></h2>
+					<p class="place_facts"><%= map_kind( place ) %><% if place.starts_on %><time datetime="<%= place.starts_on %>"><%= map_dates( place ) %></time><% end %></p>
+				<% end %>
+			</li>
+		<% end %>
+	</ol>
+</section>
+
+<%#
+	index.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

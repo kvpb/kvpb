@@ -1,0 +1,844 @@
+/* The map part: the ground, the places on it, and their list */
+
+/*   t h e   p a g e   */
+
+#map_page{
+	margin-top: 12pt;
+	font-size: 10.5pt;
+	line-height: 1.45;
+}
+:where( #map_page ) :is( h1, h2, h3, p, ul, ol ){
+	margin: 0;
+	padding: 0;
+}
+:where( #map_page ) ol{
+	list-style: none;
+}
+#map_page a{
+	color: var( --color-fg );
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+#map_page a:hover{
+	text-decoration: underline;
+	text-decoration-thickness: from-font;
+	text-underline-offset: .2em;
+}
+
+/*   t h e   m a p   */
+
+#map_view{
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	box-sizing: border-box;
+	width: 100%;
+	height: min( 62vh, 80vw );
+	height: min( 62dvh, 80vw );
+	min-height: 180pt;
+	/* white by night, black by day (Karl, 2026-12-25: "Color the border of the map white in the dark appearance or black in the light appearance.") */
+	border: .75pt solid var( --color-fg );
+	/* the sea is frosted glass, blurred like what is behind the light switch and the copyright notice in the gallery, and the land hides what is behind it (Karl, 2026-12-25: "Land is opaque, sea is blurry") */
+	backdrop-filter: blur( 12px );
+	-webkit-backdrop-filter: blur( 12px );
+	cursor: grab;
+	/* one finger scrolls the page, two of them move the map (map_controller.js) */
+	touch-action: pan-x pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+}
+/* its corners are those of a squircle of power 5 (Karl, 2026-12-25), a quarter of |x|^5 + |y|^5 = 1 each, as the pictures' and the cards' of the rest of the site are, and straight edges join them. Each is two curves that meet on its diagonal, no farther from the true one
+than three ten-thousandths of the radius: they go --far along an edge and --near away from it, or the other way round, and their handles are --pull and --bend long. The line follows it inside, --thick all along: it is what is between the box and the same outline drawn that much
+smaller */
+@supports ( clip-path: shape( from 0 0, hline to 1px, close ) ){
+	#map_view, #map_view::after{
+		--round: 36pt;
+		--thick: 0pt;
+		--far: calc( .8706 * var( --round ) - .7071 * var( --thick ) );
+		--near: calc( .1294 * var( --round ) - .2929 * var( --thick ) );
+		--pull: calc( .4823 * var( --round ) );
+		--bend: calc( .1409 * var( --round ) - .4577 * var( --thick ) );
+		--outline:
+			hline to calc( 100% - var( --round ) ),
+			curve by var( --far ) var( --near ) with var( --pull ) 0pt / calc( var( --far ) - var( --bend ) ) calc( var( --near ) - var( --bend ) ),
+			curve by var( --near ) var( --far ) with var( --bend ) var( --bend ) / var( --near ) calc( var( --far ) - var( --pull ) ),
+			vline to calc( 100% - var( --round ) ),
+			curve by calc( -1 * var( --near ) ) var( --far ) with 0pt var( --pull ) / calc( var( --bend ) - var( --near ) ) calc( var( --far ) - var( --bend ) ),
+			curve by calc( -1 * var( --far ) ) var( --near ) with calc( -1 * var( --bend ) ) var( --bend ) / calc( var( --pull ) - var( --far ) ) var( --near ),
+			hline to var( --round ),
+			curve by calc( -1 * var( --far ) ) calc( -1 * var( --near ) ) with calc( -1 * var( --pull ) ) 0pt / calc( var( --bend ) - var( --far ) ) calc( var( --bend ) - var( --near ) ),
+			curve by calc( -1 * var( --near ) ) calc( -1 * var( --far ) ) with calc( -1 * var( --bend ) ) calc( -1 * var( --bend ) ) / calc( -1 * var( --near ) ) calc( var( --pull ) - var( --far ) ),
+			vline to var( --round ),
+			curve by var( --near ) calc( -1 * var( --far ) ) with 0pt calc( -1 * var( --pull ) ) / calc( var( --near ) - var( --bend ) ) calc( var( --bend ) - var( --far ) ),
+			curve by var( --far ) calc( -1 * var( --near ) ) with var( --bend ) calc( -1 * var( --bend ) ) / calc( var( --far ) - var( --pull ) ) calc( -1 * var( --near ) ),
+			close;
+	}
+	#map_view{
+		border: 0;
+		clip-path: shape( from var( --round ) 0, var( --outline ) );
+	}
+	#map_view::after{
+		--thick: .75pt;
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 4;
+		background: var( --color-fg );
+		clip-path: shape( evenodd from 0 0, hline to 100%, vline to 100%, hline to 0, close, move to var( --round ) var( --thick ), var( --outline ) );
+		pointer-events: none;
+	}
+}
+#map_view.held, #map_view.held *{
+	cursor: grabbing;
+}
+#map_ground, #map_shadows, #map_marks, #map_view .layer{
+	position: absolute;
+	inset: 0;
+	isolation: isolate;
+}
+#map_view .level{
+	position: absolute;
+	top: 0;
+	left: 0;
+	transform-origin: 0 0;
+}
+#map_view .picture{
+	position: absolute;
+	/* one ends where the next begins, but goes over its edge while the map comes nearer or goes farther, or the page shows between the two */
+	width: calc( var( --side ) + var( --over, 0px ) );
+	height: calc( var( --side ) + var( --over, 0px ) );
+	opacity: 0;
+}
+#map_view .picture.come{
+	opacity: 1;
+	transition: opacity .25s ease;
+}
+/* the land is half white, half black, by day and by night, and the borders between nations are of the page's own color, as the sea is: white by day, black by night (Karl, 2026-12-25: "The land should be colored 50-%-white 50-%-black gray, the borders, inverted.", "Color the borders between nations white in light appearance, black in dark appearance."). What the pictures hold is only where */
+:is( .land, .lines, .names ) .picture{
+	background: var( --color-fg );
+	mask-size: 100% 100%;
+}
+.land .picture{
+	background: rgb( 128, 128, 128 );
+}
+.lines .picture{
+	background: var( --color-bg );
+}
+/* these are pale, inside a dark edge: by their light, only the letters are drawn. The borders, a dark line between two pale ones, are drawn whole */
+.names .picture{
+	mask-mode: luminance;
+}
+.layer.names{
+	opacity: .7;
+}
+/* the earth is dark, by day too */
+.satellite .names .picture{
+	background: rgba( 255, 255, 255, 1 );
+}
+/* at night, the streets are turned dark, and keep their colors */
+:root[ data-theme="dark" ] .streets #map_ground{
+	filter: invert( 1 ) hue-rotate( 180deg ) brightness( .9 );
+}
+:root[ data-theme="dark" ] .satellite #map_ground{
+	filter: brightness( .75 );
+}
+/* and for colorblind visitors, their colors are first told apart (map_helper.rb) */
+:root[ data-colorblind ] :is( .streets, .satellite ) .layer:not( .names ){
+	filter: url( "#map_sight" );
+}
+
+/*   t h e   p u s h p i n s   */
+
+/* A round-headed pin is stuck in the map at each place, straight: the tip of its needle is in the map, out of sight, and the needle ends, as wide as it is, where it goes in (Karl, 2026-12-25: "The tip of the pin is supposed to be stabbed into the map, not laid out on the map."). It is red all over, its plastic head bright red and its metal needle copper red (Karl, 2026-12-25): the needle's lit side is
+the copper red of the ISCC-NBS dictionary of color names, its other side that of the RAL color chart. The mark itself has no size, and is where the needle goes in */
+.mark, .shadow{
+	--size: 1;
+	--ball: 9.5pt;
+	--needle: 14.5pt; /* from the map to the middle of the ball */
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+}
+.mark{
+	/* the middle of the ball, for the name to be next to it, and half of its width */
+	--ball_y: calc( var( --size ) * -1 * var( --needle ) );
+	--ball_half: calc( var( --size ) * var( --ball ) / 2 );
+	z-index: var( --front );
+}
+.pin{
+	position: absolute;
+	bottom: 0;
+	left: calc( var( --ball ) / -2 );
+	width: var( --ball );
+	height: calc( var( --needle ) + var( --ball ) / 2 );
+	transform-origin: 50% 100%;
+	scale: var( --size );
+	transition: scale .15s ease;
+}
+/* the map is seen from above and from the south, so that it cuts the needle along the near half of an ellipse */
+.pin::before{
+	content: "";
+	position: absolute;
+	bottom: -.4pt;
+	left: calc( 50% - .7pt );
+	width: 1.4pt;
+	height: calc( var( --needle ) + .4pt );
+	background: linear-gradient( 270deg, rgba( 203, 109, 81, 1 ) 45%, rgba( 165, 49, 26, 1 ) );
+	border-radius: 0 0 .7pt .7pt / 0 0 .4pt .4pt;
+}
+.pin::after{
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: var( --ball );
+	height: var( --ball );
+	border-radius: 50%;
+	background: radial-gradient( circle at 67% 33%, rgba( 255, 140, 130, 1 ), rgba( 255, 0, 0, 1 ) 30%, rgba( 255, 0, 0, 1 ) 60%, rgba( 180, 0, 0, 1 ) );
+}
+/* its shadow, on the map, under all the pins, from where the needle goes in to the left, as the light comes from the right: the needle's, then the ball's at the end of it, and around the needle the hole it is in. They are black, and it is all of them together that are seen through, so that two that meet are no darker than one */
+#map_shadows{
+	opacity: .45;
+}
+.shadow::before{
+	content: "";
+	position: absolute;
+	top: -2.5pt;
+	left: 0;
+	width: calc( var( --needle ) + 2pt );
+	height: 5pt;
+	transform-origin: 0 50%;
+	rotate: 168deg;
+	scale: var( --size );
+	background: radial-gradient( closest-side, rgba( 0, 0, 0, 1 ), rgba( 0, 0, 0, 0 ) ) right / 9pt 5pt no-repeat, linear-gradient( 90deg, rgba( 0, 0, 0, 1 ), rgba( 0, 0, 0, .5 ) ) 0 50% / calc( 100% - 4.5pt ) .8pt no-repeat;
+}
+.shadow::after{
+	content: "";
+	position: absolute;
+	top: -1.2pt;
+	left: -2.2pt;
+	width: 4.4pt;
+	height: 2.4pt;
+	scale: var( --size );
+	background: radial-gradient( closest-side, rgba( 0, 0, 0, 1 ) 30%, rgba( 0, 0, 0, 0 ) );
+}
+/* what is held is larger than what is seen */
+.mark::after{
+	content: "";
+	position: absolute;
+	bottom: -3pt;
+	left: -10pt;
+	width: 20pt;
+	height: calc( var( --needle ) + var( --ball ) / 2 + 6pt );
+}
+/* a pin grows under the pointer, as a picture of the gallery's site map does, instead of blinking as words do */
+#map_page .mark:hover{
+	--size: 1.2;
+	z-index: 1000000002;
+	animation: none;
+	text-decoration: none;
+}
+#map_page :is( .mark, .shadow ).open{
+	--size: 1.5;
+}
+#map_page .mark.open{
+	z-index: 1000000001;
+}
+.mark_name{
+	position: absolute;
+	max-width: 130pt;
+	overflow: hidden;
+	padding: 0 1.5pt;
+	font-size: 8.5pt;
+	line-height: 1.2;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	/* a halo of the page's color, behind the letters */
+	-webkit-text-stroke: 2.5pt var( --color-bg );
+	paint-order: stroke fill;
+}
+.mark:is( [ data-name="right" ], [ data-name="none" ] ) .mark_name{
+	top: var( --ball_y );
+	left: calc( var( --ball_half ) + 1pt );
+	translate: 0 -50%;
+}
+.mark[ data-name="left" ] .mark_name{
+	top: var( --ball_y );
+	right: calc( var( --ball_half ) + 1pt );
+	translate: 0 -50%;
+}
+.mark[ data-name="below" ] .mark_name{
+	top: 2pt;
+	translate: -50% 0;
+}
+.mark[ data-name="above" ] .mark_name{
+	bottom: calc( var( --ball_half ) - var( --ball_y ) + 1pt );
+	translate: -50% 0;
+}
+.mark[ data-name="none" ]:not( :hover ) .mark_name{
+	visibility: hidden;
+}
+#map_view:not( .live ) #map_marks{
+	visibility: hidden;
+}
+
+/*   w h a t   i s   o v e r   i t   */
+
+/* the controls are in a row in the middle of the bottom of the map, as far from each other as from its edge, and stand out from whatever is behind them by an edge of the page's color, as the names do (Karl, 2026-12-25: "The controls of the map must be displayed horizontally at the center of the bottom of the map, they must be evenly spaced between themselves and the margin, and they must stand out from the background one way or another."). They are as large as a finger needs, 33pt (Karl, 2026-12-26: "Enlarge those buttons."), 20pt
+until then, and are smaller only on a map so low that they would come up to its middle, where the place that is open is */
+#map_buttons{
+	--apart: 9pt;
+	position: absolute;
+	right: 0;
+	bottom: var( --apart );
+	left: 0;
+	z-index: 3;
+	height: clamp( 20pt, 50% - 15pt, 33pt );
+	display: flex;
+	justify-content: center;
+	gap: var( --apart );
+	pointer-events: none;
+}
+#map_buttons button{
+	/* --bar: linear-gradient( var( --color-bg ) 0 0 ) center / 9pt 1.5pt no-repeat;
+	width: 20pt;
+	height: 20pt; */
+	--bar: linear-gradient( var( --color-bg ) 0 0 ) center / 45% 7.5% no-repeat;
+	flex: none;
+	width: auto;
+	height: 100%;
+	aspect-ratio: 1;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var( --bar ), var( --color-fg );
+	box-shadow: 0 0 0 1.25pt var( --color-bg );
+	cursor: pointer;
+	pointer-events: auto;
+}
+#map_buttons #map_nearer{
+	background: var( --bar ), linear-gradient( var( --color-bg ) 0 0 ) center / 7.5% 45% no-repeat, var( --color-fg );
+}
+#map_buttons button:hover{
+	opacity: .8;
+}
+#map_hint{
+	position: absolute;
+	z-index: 3;
+	background: color-mix( in srgb, var( --color-bg ) 75%, transparent );
+	-webkit-text-stroke-width: 0;
+	top: 50%;
+	left: 50%;
+	width: max-content;
+	max-width: 80%;
+	box-sizing: border-box;
+	padding: 4pt 8pt;
+	translate: -50% -50%;
+	text-align: center;
+	opacity: 0;
+	transition: opacity .3s ease;
+	pointer-events: none;
+}
+#map_hint.told{
+	opacity: 1;
+}
+/* A photograph of the place that is open is seen whole in the stead of the map, of which only the frame is left, and a cross that closes it, as large as the controls, which are gone then, in its bottom left corner (Karl, 2026-12-26: "Clicking a photo displays it in full size in the area of the map. The two buttons of control of the map are replaced by a single one of a cancellation cross. Clicking it closes the picture. The map is displayed again.", then "Position the cancellation cross in the bottom left corner."). It is as large as it can be whole, up to the frame, whose line is over its edges, and
+which rounds those of its corners that reach its own (Karl, 2026-12-26: "The photos should fill as much of the available area as possible without any margin."). It was far enough from the edges until then for none of its corners to be cut */
+#map_photo{
+	/* --away: calc( .1294 * 36pt + .75pt ); */
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: none;
+	cursor: default;
+}
+#map_photo:has( img ){
+	display: block;
+}
+#map_photo img{
+	/* top: var( --away );
+	left: var( --away );
+	width: calc( 100% - 2 * var( --away ) );
+	height: calc( 100% - 2 * var( --away ) ); */
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+#map_page #map_photo_close{
+	position: absolute;
+	/* left: calc( 50% - 10pt );
+	width: 20pt;
+	height: 20pt; */
+	bottom: 9pt;
+	left: 9pt;
+	height: clamp( 20pt, 50% - 15pt, 33pt );
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: linear-gradient( var( --color-bg ) 0 0 ) center / 45% 7.5% no-repeat, linear-gradient( var( --color-bg ) 0 0 ) center / 7.5% 45% no-repeat, var( --color-fg );
+	box-shadow: 0 0 0 1.25pt var( --color-bg );
+	rotate: 45deg;
+}
+#map_page #map_photo_close:is( :hover, :active ){
+	animation: none;
+	opacity: .8;
+}
+#map_page:has( #map_photo img ):not( :has( [ busy ] > #map_photo_close:focus ) ) :is( #map_ground, #map_shadows, #map_marks, #map_buttons, #map_hint, #map_credit ){
+	visibility: hidden;
+}
+/* the map is back as soon as the cross is clicked, before the server has answered */
+[ busy ]:has( > #map_photo_close:focus ){
+	opacity: 0;
+	pointer-events: none;
+}
+/* who made the ground is told right under the map, whose controls have its bottom for themselves */
+#map_credit, #map_page #map_credit a{
+	color: var( --color-muted );
+}
+#map_credit{
+	margin-top: 3pt;
+	font-size: 6.5pt;
+	line-height: 1.3;
+	text-align: right;
+}
+/* each goes to the next line whole, when there is no room for both on one */
+#map_credit a{
+	display: inline-block;
+}
+
+/*   t h e   p l a c e   t h a t   i s   o p e n   */
+
+#map_place{
+	display: block;
+	container-type: inline-size;
+}
+#map_page .place{
+	position: relative;
+	display: block;
+	padding: 10pt 22pt 10pt 0;
+	/* as large as the site's text is, and as the list's */
+	font-size: 12pt;
+}
+/* neither a place nor its dates stand out: both are set as any other text is (Karl, 2026-12-25, of the dates: "Format this text normally.", then of the places: "Format this text normally too."). The dates were smaller and dimmer until then */
+#map_page :is( h1, h2 ){
+	font-weight: 400;
+	overflow-wrap: anywhere;
+}
+#map_page input[ type="submit" ]{
+	max-width: 100%;
+	white-space: normal;
+}
+#map_page h1{
+	font-size: clamp( 11pt, 13cqi, 18pt );
+	line-height: 1.25;
+}
+/* twice as large as the text under it (Karl, 2026-12-25: "Re-format this text normally, then resize it twice bigger than normal."), but where the widest of its words, --word ems wide, would be cut in two for lack of --room: there it is as large as that word can be */
+#map_page .place h1{
+	--room: calc( 100cqi - 22pt );
+	font-size: min( 2em, var( --room ) / var( --word, 1 ) );
+	line-height: 1.15;
+}
+/* its coordinates come right after it on the same line, 12pt away, or whole on the next one where there is no room for them */
+.place_name{
+	word-spacing: calc( 12pt - .278em );
+}
+.place_name > *{
+	display: inline;
+	word-spacing: 0;
+}
+.place_name > .coordinates{
+	display: inline-block;
+}
+/* only its name leaves room for the cross */
+#map_page .place > :is( .place_facts, .place_albums ){
+	margin-right: -22pt;
+}
+/* too narrow for a name and the cross next to it: the name goes under it */
+@container ( max-width: 110pt ){
+	#map_page .place{
+		padding: 34pt 0 10pt;
+	}
+	#map_page .place h1{
+		--room: 100cqi;
+	}
+	#map_page .place > :is( .place_facts, .place_albums ){
+		margin-right: 0;
+	}
+}
+.place_facts{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 12pt;
+	/* color: var( --color-muted );
+	font-size: 9pt; */
+}
+.place_description{
+	max-width: 44em;
+	margin-top: 6pt;
+	overflow-wrap: anywhere;
+}
+.place_description :is( ul, ol ){
+	padding-left: 1.4em;
+}
+.place_description ul{
+	list-style: disc;
+}
+.place_description ol{
+	list-style: decimal;
+}
+.place_description > :is( p, ul, ol, blockquote ) + *{
+	margin-top: .7em;
+}
+#map_page .place_description a{
+	text-decoration: underline;
+	text-decoration-thickness: from-font;
+	text-underline-offset: .2em;
+}
+/* the albums of the gallery that are there as a whole */
+.place_albums{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 12pt;
+	margin-top: 4pt;
+	list-style: none;
+}
+/* the photographs of the gallery that were taken there, each of which opens in the stead of the map */
+.place_photos{
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( 42pt, 1fr ) );
+	gap: 3pt;
+	margin-top: 8pt;
+	list-style: none;
+}
+.place_photos a, .place_photos img{
+	display: block;
+	width: 100%;
+	aspect-ratio: 1;
+}
+.place_photos img{
+	height: auto;
+	object-fit: cover;
+	transition: opacity .15s ease;
+}
+#map_page .place_photos a:hover{
+	animation: none;
+}
+.place_photos a:hover img{
+	opacity: .8;
+}
+#map_page .place_close{
+	position: absolute;
+	/* top: 12pt; */
+	top: 14.5pt;
+	right: -2pt;
+	width: 18pt;
+	height: 18pt;
+}
+#map_page .place_close::before{
+	content: "";
+	position: absolute;
+	inset: 2.5pt;
+	background: linear-gradient( var( --color-fg ) 0 0 ) center / 100% 1.5pt no-repeat, linear-gradient( var( --color-fg ) 0 0 ) center / 1.5pt 100% no-repeat;
+	rotate: 45deg;
+}
+
+/*   t h e   l i s t   */
+
+/* no line between two of them (Karl, 2026-12-25: "Remove the separators.") */
+#places li{
+	/* display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 0 12pt; */
+	padding: 7pt 0;
+}
+#places li > a{
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	/* no wider than its text */
+	width: fit-content;
+	font-size: 12pt;
+	line-height: 1.3;
+}
+/* #places :is( h2, .place_facts ){
+	font-size: 12pt;
+	line-height: 1.3;
+} */
+#places h2{
+	font-size: 1em;
+	line-height: inherit;
+}
+/* the dates' figures are as tall as small capitals would be in the name, which is as tall as its small letters are, 1ex: a figure is .716 of its size tall (Karl, 2026-12-26: "Also resize the text of the date to the size of the height of small caps in the text of the location.") */
+#places .place_facts{
+	font-size: calc( 1ex / .716 );
+}
+
+/*   t h e   p a g e   */
+
+/* The page is as high as the window, and stands still: the list is scrolled, and so are the photographs of the place that is open, each where it is (Karl, 2026-12-25: "The webpage of the map mustn't be scrolled; the list of places must be scrolled, the list of photo thumbnails must be scrolled, just not the webpage itself."). Everything in it takes its share of the height, one box in the other, from the window down */
+html:has( #map_page.beside ){
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+body:has( #map_page.beside ){
+	overflow: clip;
+	height: 100vh;
+	height: 100dvh;
+}
+main:has( > * > #map_page.beside ){
+	grid-template-rows: minmax( 0, 1fr ) auto;
+}
+/* down to the bottom of the window, where the signature is, for which the list leaves room */
+#main_content:has( > #map_page.beside ){
+	grid-area: 1 / 1 / 3 / 2;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+#map_page.beside{
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8pt 14pt;
+	min-height: 0;
+	margin-top: 0;
+}
+#map_and_place{
+	flex: 3 1 0;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+#map_and_place #map_box{
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	/* that of a pin that is open, over the controls, and of who made the ground */
+	min-height: 92pt;
+}
+#map_and_place #map_view{
+	flex: 1 1 0;
+	min-height: 0;
+	/* one finger is the map's own here: there is no page for it to scroll */
+	touch-action: none;
+}
+.beside #places{
+	flex: 2 1 0;
+	min-width: 0;
+	min-height: 0;
+	margin-bottom: calc( 40px + 16px + 19.7734375px - 1rem );
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.beside #places li:first-child{
+	padding-top: 0;
+}
+/* the place that is open takes from the height of the map what its name, its dates and a row or more of its photographs need, which are scrolled under them, as a long text is. The map keeps the least that it can do with, and should that not leave enough, all of the place is scrolled, but for its cross */
+#map_and_place #map_place{
+	flex: 0 1 auto;
+	/* max-height: 50%; */
+	max-height: calc( 100% - 92pt );
+	overflow: hidden;
+}
+#map_and_place :is( #map_place, .place ){
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+#map_and_place .place{
+	flex-wrap: nowrap;
+	align-items: stretch;
+	padding-bottom: 0;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+}
+#map_and_place .place > *{
+	flex: none;
+}
+#map_and_place .place > :is( .place_description, .place_photos ){
+	/* flex: 0 1 auto;
+	min-height: 0; */
+	max-height: 22vh;
+	max-height: 22dvh;
+	overflow-y: auto;
+}
+/* it stays 2pt under the top, which is counted from under the padding of what is scrolled */
+#map_and_place .place_close{
+	position: sticky;
+	top: calc( 2pt - 10pt );
+	right: auto;
+	order: -1;
+	align-self: flex-end;
+	margin: 4.5pt -24pt -22.5pt 0;
+}
+@container ( max-width: 110pt ){
+	#map_and_place .place{
+		padding: 10pt 0 0;
+	}
+	#map_and_place .place_close{
+		margin: 0 -2pt 0 0;
+	}
+}
+/* The list is to the right of the map, and goes under it once the window is too narrow for both (Karl, 2026-12-25), unless it is too low for that. It is the window's width that tells, not the page's, which the navigation takes room from */
+@media ( min-width: 800px ), ( min-width: 600px ) and ( max-height: 480px ){
+	#map_page.beside{
+		flex-direction: row;
+	}
+	#map_and_place{
+		flex: 1 1 0;
+	}
+	.beside #places{
+		flex: 0 0 clamp( 140pt, 28vw, 330pt );
+	}
+	/* .beside #places li{
+		flex-direction: column;
+		align-items: stretch;
+	} */
+}
+/* under the map, the dates are at the other end of the line, but in a window too narrow for that, where all of them are under the names */
+@media ( min-width: 600px ) and ( max-width: 799.98px ) and ( min-height: 480.02px ){
+	#places li > a{
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12pt;
+		width: auto;
+	}
+	#places .place_facts{
+		flex: none;
+	}
+}
+/* where there is little room for the place that is open, all of it is scrolled, its name and its dates with its photographs, and its cross alone stays */
+@media ( max-width: 799.98px ), ( max-height: 480px ){
+	#map_and_place #map_place{
+		max-height: 60%;
+	}
+	#map_and_place:has( .place ){
+		min-height: 152pt;
+	}
+	#map_and_place:has( .place ) #map_place{
+		min-height: 60pt;
+	}
+	#map_and_place .place > :is( .place_description, .place_photos ){
+		max-height: none;
+		overflow-y: visible;
+	}
+}
+/* and where the window is so low that there is none under the map, it is next to it */
+@media ( min-width: 600px ) and ( max-height: 440px ){
+	#map_and_place:has( .place ){
+		flex-direction: row;
+		gap: 14pt;
+		min-height: 0;
+	}
+	#map_and_place:has( .place ) #map_place{
+		flex: 1 1 0;
+		min-width: 0;
+		max-height: none;
+	}
+	#map_and_place .place{
+		padding-top: 0;
+	}
+	#map_and_place .place_close{
+		top: 2pt;
+	}
+}
+
+/* A photograph that is open has more than half of the height, and in a window with little room, the list leaves it its own until it is closed */
+#map_page:has( #map_photo img ):not( :has( [ busy ] > #map_photo_close:focus ) ) #map_place{
+	max-height: 45%;
+}
+@media ( min-width: 800px ) and ( min-height: 480.02px ){
+	#map_page:has( #map_photo img ):not( :has( [ busy ] > #map_photo_close:focus ) ) .place > .place_photos{
+		flex: 0 1 auto;
+		min-height: 45pt;
+	}
+}
+@media ( max-width: 799.98px ), ( max-height: 480px ){
+	#map_page:has( #map_photo img ):not( :has( [ busy ] > #map_photo_close:focus ) ) #places{
+		display: none;
+	}
+	#map_page:has( #map_photo img ):not( :has( [ busy ] > #map_photo_close:focus ) ) #map_and_place{
+		margin-bottom: calc( 40px + 16px + 19.7734375px - 1rem );
+	}
+}
+@media ( min-width: 600px ) and ( max-height: 440px ){
+	#map_page:has( #map_photo img ):not( :has( [ busy ] > #map_photo_close:focus ) ) #map_and_place{
+		margin-bottom: 0;
+	}
+	#map_page:has( #map_photo img ):not( :has( [ busy ] > #map_photo_close:focus ) ) #map_place{
+		flex: 0 0 35%;
+		max-height: none;
+		margin-bottom: calc( 40px + 16px + 19.7734375px - 1rem );
+	}
+}
+
+/*   w i t h o u t   J a v a S c r i p t   */
+
+/* the whole world, still, the places where they are */
+@media ( scripting: none ){
+	#map_view{
+		height: auto;
+		min-height: 0;
+		aspect-ratio: 1;
+		cursor: auto;
+	}
+	#map_view .layer{
+		display: grid;
+		grid-template-columns: repeat( 4, 1fr );
+	}
+	/* as large a square as there is room for, over the place that is open if there is one */
+	#map_and_place #map_box{
+		container-type: size;
+	}
+	#map_and_place #map_view{
+		flex: none;
+		width: min( 100cqw, 100cqh - 24pt );
+	}
+	#map_and_place #map_credit{
+		text-align: left;
+	}
+	#map_view .picture{
+		position: static;
+		/* over the edge of the next here too */
+		width: calc( 100% + 1px );
+		height: calc( 100% + 1px );
+		opacity: 1;
+	}
+	#map_view:not( .live ) #map_marks{
+		visibility: visible;
+	}
+	.mark{
+		top: calc( var( --y ) * 100% );
+		left: calc( var( --x ) * 100% );
+	}
+	.mark .mark_name{
+		top: var( --ball_y );
+		left: calc( var( --ball_half ) + 1pt );
+		translate: 0 -50%;
+	}
+	.mark:not( :hover, .open ) .mark_name, #map_buttons, #map_hint{
+		display: none;
+	}
+}
+
+/*//	map.css
+////	kvpb.fr
+////
+////	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+////	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+////	local-part@domain
+////
+////	Copyright 2026 by Karl Vincent Pierre Bertin
+////
+////	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+*/

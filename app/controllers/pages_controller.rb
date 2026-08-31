@@ -1,6 +1,7 @@
 class PagesController < ApplicationController
   # before_action :redirect_if_section_empty, only: %i[listen watch code map]
-  before_action :redirect_if_section_empty, only: %i[listen watch map]
+  # before_action :redirect_if_section_empty, only: %i[listen watch map]
+  before_action :redirect_if_section_empty, only: %i[listen watch]
 
   def listen
   end
@@ -12,8 +13,9 @@ class PagesController < ApplicationController
   # def code
   # end
 
-  def map
-  end
+  # the map has its own (PlacesController)
+  # def map
+  # end
 
   def gettoknowandcontact
     # @milestones = Milestone.chronological_with_gaps

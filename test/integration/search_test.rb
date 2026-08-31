@@ -243,6 +243,22 @@ class SearchTest < ActionDispatch::IntegrationTest
     assert_select "a.search_result_card[href='/code/forked']", count: 1
   end
 
+  test "a place is found by its name, by its kind, or by what is told of it, not by the HTML of that" do
+    publish_places( [ "Zion", 37.2982, -113.0263, "<description>A <strong>red</strong> canyon</description>" ], folder: "Visits" )
+    Gazetteer.receive( "waiting.kml", kml( [ "Moab", 38.5733, -109.5498 ] ) )
+
+    [ "zio", "visit", "red canyon" ].each do |words|
+      get search_path( q: words ), headers: XHR
+      assert_select "a.search_result_card[href=?] .search_result_kind", "/map?position=zion", { text: "place", count: 1 }, words
+    end
+    [ "strong", "moab" ].each do |words|
+      get search_path( q: words ), headers: XHR
+      assert_select ".search_result_card", { count: 0 }, words
+    end
+    get search_path( q: "points of interest" ), headers: XHR
+    assert_select "a.search_result_card[href='/map'] .search_result_detail", text: "1 place · latest: Zion", count: 1
+  end
+
   test "the characters LIKE treats specially are matched literally" do
     #   Skill.create!( name: "100% sure", category: :languages )
     #   Skill.create!( name: "1000 sure", category: :languages )

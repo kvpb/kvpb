@@ -74,11 +74,12 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal Setting::PARTS - %w[ journal gallery ], Setting.current.parts_hidden
   end
 
-  test "the parts with words running behind them are ticked, none of them to begin with, and the gallery can't be" do
+  test "the parts with words running behind them are ticked, the map alone to begin with, and the gallery can't be" do
     sign_in_as( users( :one ) )
     get settings_path
     assert_select "input[name='setting[announcements_in][]'][type=checkbox]", count: Setting::PARTS.length - 1
-    assert_select "input[name='setting[announcements_in][]'][checked]", count: 0
+    assert_select "input[name='setting[announcements_in][]'][checked]", count: 1
+    assert_select "input[name='setting[announcements_in][]'][value='map'][checked]", count: 1
     assert_select "input[name='setting[announcements_in][]'][value='gallery']", count: 0
 
     patch settings_path, params: { setting: { announcements_in: [ "", "journal", "gallery" ] } }

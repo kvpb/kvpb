@@ -73,7 +73,9 @@ module ApplicationHelper
     when :gallery then !Album.published.exists?
     # when :music, :films, :code, :map then true
     when :code then Repository.none?
-    when :music, :films, :map then true
+    # when :music, :films, :map then true
+    when :map then !Place.published.exists?
+    when :music, :films then true
     end
   end
 
@@ -97,14 +99,16 @@ module ApplicationHelper
     #   { label: "code", abbreviation: "C", empty: section_empty?( :code ) }
     elsif controller_name == "repositories"
       { label: "code", abbreviation: "C", label_ja: "コード", abbreviation_ja: "コド", empty: section_empty?( :code ) }
-    elsif controller_name == "pages" && action_name == "map"
-      # { label: "map", empty: section_empty?( :map ) }
-      { label: "map", abbreviation: "M", empty: section_empty?( :map ) }
+    # elsif controller_name == "pages" && action_name == "map"
+    #   # { label: "map", empty: section_empty?( :map ) }
+    #   { label: "map", abbreviation: "M", empty: section_empty?( :map ) }
+    elsif controller_name == "places"
+      { label: "map", abbreviation: "M", label_ja: "地図", empty: section_empty?( :map ) }
     elsif controller_name == "messages"
       # { label: "inbox", empty: false }
       { label: "inbox", abbreviation: "IB", empty: false }
     # elsif %w[milestones skills photo_dwells photo_dwell_events settings].include?( controller_name )
-    elsif %w[milestones skills photo_dwells photo_dwell_events settings editions].include?( controller_name )
+    elsif %w[milestones skills photo_dwells photo_dwell_events settings editions gazetteers pins].include?( controller_name )
       # { label: "back end", empty: false }
       { label: "back end", abbreviation: "BE", empty: false }
     end
@@ -138,7 +142,7 @@ module ApplicationHelper
   # that kana set at one same pace are not seen to be: each is drawn back by these, and the space between two is then the one that is seen (Karl, 2026-12-23: "all kana after the last kana of my name must be spaced evenly of
   # course"). A kana that is not here yet keeps its square
   KANA_WHITE = {
-    "の" => [ 75, 75 ], "ギ" => [ 83, 8 ], "コ" => [ 140, 147 ], "ジ" => [ 94, 18 ], "ド" => [ 248, 116 ], "ナ" => [ 82, 81 ], "ャ" => [ 133, 144 ], "ラ" => [ 117, 107 ], "リ" => [ 203, 206 ], "ル" => [ 39, 33 ], "ー" => [ 71, 72 ], 
+    "の" => [ 75, 75 ], "ギ" => [ 83, 8 ], "コ" => [ 140, 147 ], "ジ" => [ 94, 18 ], "ド" => [ 248, 116 ], "ナ" => [ 82, 81 ], "ャ" => [ 133, 144 ], "ラ" => [ 117, 107 ], "リ" => [ 203, 206 ], "ル" => [ 39, 33 ], "ー" => [ 71, 72 ], "地" => [ 32, 32 ], "図" => [ 70, 70 ]
   }.freeze
 
   def kana_by_their_ink( words )
@@ -179,7 +183,9 @@ module ApplicationHelper
     when "albums", "prints", "photos", "passages" then "gallery"
     # when "pages" then { "listen" => "records", "watch" => "videos", "code" => "code", "map" => "map" }[ action_name ]
     when "repositories" then "code"
-    when "pages" then { "listen" => "records", "watch" => "videos", "map" => "map" }[ action_name ]
+    when "places" then "map"
+    # when "pages" then { "listen" => "records", "watch" => "videos", "map" => "map" }[ action_name ]
+    when "pages" then { "listen" => "records", "watch" => "videos" }[ action_name ]
     end
   end
 
@@ -187,6 +193,7 @@ module ApplicationHelper
   SECOND_SWITCHES = { "journal" => "dyslexic", "code" => "colorblind" }.freeze
 
   def second_switch
+    return ( "colorblind" if choice( :map_switch ) == "colorblind" && MapHelper::SIGHTS.key?( choice( :map_ground ) ) ) if current_part == "map" # the drawing has no color to mistake for another
     SECOND_SWITCHES[ current_part ]
   end
 

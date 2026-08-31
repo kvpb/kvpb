@@ -33,6 +33,10 @@ class Setting < ApplicationRecord
     code_colorblind: %w[ precalculated live ],
     code_rain: %w[ faint strong none ],
     code_rain_glyphs: %w[ katakana code ],
+    map_ground: %w[ drawing streets satellite ],
+    map_gallery: %w[ shown hidden ],
+    map_names: %w[ hidden shown ],
+    map_switch: %w[ none colorblind ],
     dyslexic_typeface: %w[ arial opendyslexic ],
     switch_colors: %w[ inverted same ],
     dyslexic_icon: %w[ letters mirror ],
@@ -47,7 +51,7 @@ class Setting < ApplicationRecord
   # The parts the menu doesn't show, whether they are empty or not: a list of names from PARTS, set from the back end
   normalizes :parts_hidden, with: ->( parts ) { PARTS & Array( parts ).map( &:to_s ) }, apply_to_nil: true
 
-  # The parts that have the running announcements behind them, as the front of the site does (Karl, 2026-12-21: "other parts of the website could use it"): a list of names from ANNOUNCEMENT_PARTS, set from the back end, none to begin with, and never the gallery ("The gallery mustn't distract the guest")
+  # The parts that have the running announcements behind them, as the front of the site does (Karl, 2026-12-21: "other parts of the website could use it"): a list of names from ANNOUNCEMENT_PARTS, set from the back end, the map to begin with (2026-12-26: "The background announcement text is displayed on the map part of the web app."), and never the gallery ("The gallery mustn't distract the guest")
   ANNOUNCEMENT_PARTS = ( PARTS - %w[ gallery ] ).freeze
 
   normalizes :announcements_in, with: ->( parts ) { ANNOUNCEMENT_PARTS & Array( parts ).map( &:to_s ) }, apply_to_nil: true

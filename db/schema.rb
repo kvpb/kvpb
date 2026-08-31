@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_143000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -116,6 +116,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
     t.index ["sha256"], name: "index_editions_on_sha256"
   end
 
+  create_table "gazetteers", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "file_name", null: false
+    t.json "left_out", default: {}, null: false
+    t.datetime "published_at"
+    t.datetime "received_at", null: false
+    t.datetime "replaced_at"
+    t.string "sha256", null: false
+    t.datetime "updated_at", null: false
+    t.string "zone", null: false
+    t.index ["file_name"], name: "index_gazetteers_on_file_name", unique: true
+  end
+
   create_table "passages", force: :cascade do |t|
     t.integer "album_id", null: false
     t.text "body"
@@ -161,6 +174,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
     t.index ["album_id"], name: "index_photos_on_album_id"
   end
 
+  create_table "places", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.date "ends_on"
+    t.integer "gazetteer_id"
+    t.string "identifier", null: false
+    t.string "kind"
+    t.float "latitude"
+    t.float "longitude"
+    t.string "name", null: false
+    t.string "origin", default: "file", null: false
+    t.integer "position", default: 0, null: false
+    t.date "starts_on"
+    t.datetime "updated_at", null: false
+    t.index ["ends_on"], name: "index_places_on_ends_on"
+    t.index ["gazetteer_id"], name: "index_places_on_gazetteer_id"
+    t.index ["identifier"], name: "index_places_on_identifier"
+  end
+
   create_table "prints", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "identifier", null: false
@@ -181,7 +213,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
   end
 
   create_table "settings", force: :cascade do |t|
-    t.json "announcements_in", default: [], null: false
+    t.json "announcements_in", default: ["map"], null: false
     t.json "choices", default: {}, null: false
     t.json "code_pieces_hidden", default: [], null: false
     t.datetime "created_at", null: false
@@ -197,6 +229,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
     t.json "wordmark_stays_in", default: [], null: false
     t.boolean "youtube_visible", default: false, null: false
     t.index ["login_token"], name: "index_settings_on_login_token", unique: true
+  end
+
+  create_table "sightings", force: :cascade do |t|
+    t.integer "album_id"
+    t.datetime "created_at", null: false
+    t.integer "photo_id"
+    t.integer "place_id", null: false
+    t.datetime "updated_at", null: false
+    t.string "words"
+    t.index ["album_id"], name: "index_sightings_on_album_id", unique: true
+    t.index ["photo_id"], name: "index_sightings_on_photo_id", unique: true
+    t.index ["place_id"], name: "index_sightings_on_place_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -228,6 +272,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
   add_foreign_key "passages", "albums"
   add_foreign_key "photo_dwell_events", "photos"
   add_foreign_key "photos", "albums"
+  add_foreign_key "places", "gazetteers"
   add_foreign_key "sessions", "users"
+  add_foreign_key "sightings", "albums", on_delete: :cascade
+  add_foreign_key "sightings", "photos", on_delete: :cascade
+  add_foreign_key "sightings", "places"
   add_foreign_key "year_covers", "photos", on_delete: :cascade
 end

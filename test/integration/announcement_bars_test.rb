@@ -108,9 +108,16 @@ class AnnouncementBarsTest < ActionDispatch::IntegrationTest
     assert_select "link[rel='stylesheet'][href*='announcement_bars']", count: 1
   end
 
-  test "a part has them behind it once the back end has set it so, and the gallery never" do
+  test "a part has them behind it once the back end has set it so, the map to begin with, and the gallery never" do
     sign_in_as( users( :one ) )
     get code_path
+    assert_select "#announcement_lines", count: 0
+
+    get map_path
+    assert_select "#announcement_lines", count: 1
+
+    Setting.current.update!( announcements_in: [] )
+    get map_path
     assert_select "#announcement_lines", count: 0
 
     Setting.current.update!( announcements_in: %w[ code gallery map ] )
@@ -130,6 +137,31 @@ class AnnouncementBarsTest < ActionDispatch::IntegrationTest
 
     get see_path
     assert_select "#announcement_lines", count: 0
+  end
+
+  test "behind the map, each of Karl's names is followed by a word in the writing it is in, and nowhere else" do
+    sign_in_as( users( :one ) )
+    Setting.current.update!( announcements_in: %w[ code map ] )
+    names = [ "Karl Vincent Pierre Bertin", "カール・ヴァンサン・ピエール・ベルタン", "Karl Thomas George West", "カール・トーマス・ジョージ・ウェスト" ]
+
+    get map_path
+    japanese = Rails.public_path.join( "fonts/hiragino-sans-w9-ideograms.woff" ).exist? ? "世界中で" : " worldwide"
+    texts = [ "Karl Vincent Pierre Bertin worldwide", "カール・ヴァンサン・ピエール・ベルタン#{ japanese }", "Karl Thomas George West worldwide", "カール・トーマス・ジョージ・ウェスト#{ japanese }" ]
+    assert_equal texts, told( :texts )
+    assert_select "header, #wordmark, title", text: /worldwide|世界中で/i, count: 0
+
+    starts = told( :starts )
+    assert_equal ApplicationHelper::ANNOUNCEMENT_BARS, starts.size
+    assert starts.uniq.size > 8, "the bars begin at different places"
+    assert starts.all? { |start| start.between?( 0, ApplicationController.helpers.announcement_run_em( texts ) / ApplicationHelper::ANNOUNCEMENT_REPEATS + 1 ) }
+
+    get code_path
+    assert_equal names, told( :texts )
+    assert told( :starts ).all?( &:zero? )
+
+    get root_path
+    assert_equal names, told( :texts )
+    assert told( :starts ).all?( &:zero? )
   end
 
   test "every ideogram the bars may say is in the range of the file made for them" do

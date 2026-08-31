@@ -1,0 +1,21 @@
+<%= turbo_stream.remove "mark_new" %>
+<%= turbo_stream.remove @mark if @mark %>
+<% unless @place.destroyed? || @place.latitude.nil? %>
+	<%= turbo_stream.append "map_marks" do %><%= render "places/mark", place: @place, address: pin_path( @place.id ) %><% end %>
+<% end %>
+<% place = link_to_if( Place.published.exists?( id: @place.id ), smart_quotes( @place.name ), place_path( @place ), data: { turbo_frame: "_top" } ) %>
+<%= turbo_stream.update "map_place" do %><%= render "pins/form", place: Place.new( origin: "hand" ), stuck: safe_join( [ place, @place.destroyed? || @place.latitude.nil? ? " is out of the map." : " is on the map." ] ) %><% end %>
+<%= turbo_stream.replace "pins_lost" do %><%= render "pins/lost" %><% end %>
+
+<%#
+	stuck.turbo_stream.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

@@ -62,6 +62,19 @@ Rails.application.routes.draw do
   patch  "/backend/journal/:identifier",              to: "articles#update"
   delete "/backend/journal/:identifier",              to: "articles#destroy", as: "backend_article"
 
+  # the map is told in files too, and has no editor either
+  get    "/backend/map",                              to: "gazetteers#index",   as: "backend_map"
+  post   "/backend/map",                              to: "gazetteers#create"
+  get    "/backend/map/files/:id",                    to: "gazetteers#show",    as: "gazetteer"
+  patch  "/backend/map/files/:id/publish",            to: "gazetteers#publish", as: "publish_gazetteer"
+  delete "/backend/map/files/:id",                    to: "gazetteers#destroy"
+  # but pins may be stuck in it by hand, and those the gallery stuck in may be moved
+  post   "/backend/map/pins",                         to: "pins#create",        as: "pins"
+  get    "/backend/map/pins/new",                     to: "pins#new",           as: "new_pin"
+  get    "/backend/map/pins/:id",                     to: "pins#edit",          as: "pin"
+  patch  "/backend/map/pins/:id",                     to: "pins#update"
+  delete "/backend/map/pins/:id",                     to: "pins#destroy"
+
   patch  "/backend/journal/:article_identifier/comments/:id/approve", to: "comments#approve", as: "approve_article_comment"
   delete "/backend/journal/:article_identifier/comments/:id/reject",  to: "comments#reject",  as: "reject_article_comment"
 
@@ -174,7 +187,13 @@ Rails.application.routes.draw do
     get ":repository/blame/*address",          action: "blame",        as: "repository_blame"
     get ":repository/archive/*address",        action: "archive",      as: "repository_archive"
   end
-  get "/map",                       to: "pages#map",                  as: "map"
+  # get "/map",                       to: "pages#map",                  as: "map"
+  get "/map",                       to: "places#index",               as: "map"
+  # a place is a position on it (Karl, 2026-12-25: "Shouldn't the URL end in "map?position=aumessas-cevennes-france" or something?"), and a link kept from before then leads there
+  get "/map/:identifier",           to: redirect( "/map?position=%{identifier}" )
+  direct( :place ) { |place, options| route_for( :map, position: place, **options ) }
+  # and a photograph of that place, in the stead of the map
+  direct( :place_photo ) { |place, photo, options| "#{ route_for( :place, place, **options ) }&photo=#{ photo.id }" }
   get "/search",                    to: "pages#search",               as: "search"
 
 
