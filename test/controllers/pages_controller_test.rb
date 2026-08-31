@@ -51,6 +51,15 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "code opens, and its menu entry leads to it, as soon as there is a repository" do
+    create_repository
+
+    get code_path
+    assert_response :success
+    get root_path
+    assert_select "a#code[href='/code']", count: 1
+  end
+
   test "map redirects guests to root, since it has no content yet" do
     get map_path
 

@@ -10,6 +10,13 @@ module SettingsHelper
     journal_news: [ "News under the journal’s bar", { "none" => "none", "still" => "the latest titles", "running" => "the latest titles, running" } ],
     journal_text_file: [ "A .txt file is read as", { "markdown" => "Markdown", "raw" => "raw text" } ],
     files_log: [ "Log of the files", { "kept" => "kept whole", "pruned" => "without the files deleted since" } ],
+    code_list: [ "List of the repositories", { "lines" => "a line each", "cards" => "a card each" } ],
+    code_dates: [ "Dates in the code", { "ago" => "how long ago, as on GitHub", "date" => "the day" } ],
+    code_forks: [ "Repositories forked from someone else’s", { "hidden" => "left out of the list", "shown" => "in the list, with whose they are, as on GitHub" } ],
+    code_long_lines: [ "Long lines of code", { "wrap" => "go on under themselves", "scroll" => "are moved sideways in their box, as on GitHub" } ],
+    code_colorblind: [ "Colors of the code for colorblind visitors", { "precalculated" => "worked out beforehand", "live" => "worked out by the browser, for the kind of screen it has" } ],
+    code_rain: [ "Characters falling behind the code", { "faint" => "faint", "strong" => "strong", "none" => "none" } ],
+    code_rain_glyphs: [ "What falls behind the code", { "katakana" => "katakana and digits, as in the film", "code" => "the characters of code" } ],
     dyslexic_typeface: [ "Typeface for dyslexic readers", { "arial" => "Arial, spaced out", "opendyslexic" => "OpenDyslexic, spaced out" } ],
     switch_colors: [ "Colors of the second switch", { "inverted" => "inverted", "same" => "the light switch’s" } ],
     dyslexic_icon: [ "Icon of the switch for dyslexic readers", { "letters" => "“Aa”", "mirror" => "“d” and “b”" } ],
@@ -17,6 +24,13 @@ module SettingsHelper
     switch_memory: [ "The second switch is remembered", { "session" => "for the session, as the light switch is", "kept" => "from one visit to the next" } ],
     announcements: [ "What runs behind the parts", { "names" => "Karl’s names, as behind the front page", "part" => "the part’s own name, in every language of the site" } ],
     cursor_shapes: [ "Cursor that flies to the light switch when the menu shuts", { "same" => "the arrow of macOS on every system", "system" => "the arrow of the visitor’s system" } ]
+  }.freeze
+
+  # and every one of Setting::CODE_PIECES
+  CODE_PIECE_LABELS = {
+    "description" => "the repository’s description", "activity" => "a year of commits, drawn, in the list", "languages" => "the languages", "license" => "the license", "clone" => "the address to clone",
+    "archives" => "the archives, .zip and .tar.gz", "history" => "the commits", "branches" => "the branches", "tags" => "the tags", "contributors" => "the contributors", "search" => "the search in a repository",
+    "last_commit" => "the last commit, above the files", "ages" => "how old each file is", "messages" => "the last commit of each file", "blame" => "blame", "raw" => "the raw file", "github" => "the same repository on GitHub"
   }.freeze
 end
 

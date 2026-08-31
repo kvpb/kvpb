@@ -14,6 +14,7 @@ class Search
   SECTION_WORDS = {
     read: [ "read", "journal", "article", "articles", "news", "newspaper", "front page", "blog", "writing", "text" ],
     see: [ "see", "gallery", "photo", "photos", "photograph", "photographs", "photography", "album", "albums", "picture", "pictures", "image", "images", "print", "prints" ],
+    code: [ "code", "repository", "repositories", "git", "github", "source", "program", "programs", "script", "scripts", "software" ],
     about: [ "about", "about me", "get to know", "contact", "contact me", "message", "timeline", "skills", "cv", "resume", "who" ]
   }.freeze
 
@@ -26,7 +27,7 @@ class Search
   def results
     return [] if query.length < MINIMUM_LENGTH
 
-    sections + about + articles + albums + prints
+    sections + about + articles + albums + prints + repositories
   end
 
   private
@@ -87,6 +88,10 @@ class Search
         found << Result.new( kind: "section", title: "gallery", detail: summary, path: routes.see_path, image: image_path( latest.cover ) )
       end
 
+      if word_matches?( :code ) && all_repositories.any?
+        found << Result.new( kind: "section", title: "code", detail: "#{ count( all_repositories.size, "repository" ) } · latest: #{ all_repositories.first.name }", path: routes.code_path )
+      end
+
       found
     end
 
@@ -137,6 +142,23 @@ class Search
       found.first( LIMIT_PER_KIND ).map do |album, detail|
         Result.new( kind: "album", title: album.title.presence || album.identifier, detail: detail, path: routes.album_path( album ) )
       end
+    end
+
+    # a repository is found by its name, by what it is said to be, or by the main language it is written in
+    def repositories
+      found = all_repositories.select { |repository| [ repository.name, repository.description, language_main( repository ) ].any? { |words| words.to_s.downcase.include?( query.downcase ) } }
+      found.first( LIMIT_PER_KIND ).map do |repository|
+        Result.new( kind: "repository", title: repository.name, detail: [ repository.description.presence, language_main( repository ) ].compact.join( " · " ), path: routes.repository_path( repository ) )
+      end
+    end
+
+    def all_repositories
+      @all_repositories ||= Setting.current.choice( :code_forks ) == "shown" ? Repository.all : Repository.all.select { |repository| repository.fork_of.blank? }
+    end
+
+    def language_main( repository )
+      share = repository.languages( repository.branch_default.sha ).first
+      Language.find( share.language ).name if share
     end
 
     def prints

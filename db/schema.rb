@@ -183,6 +183,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
   create_table "settings", force: :cascade do |t|
     t.json "announcements_in", default: [], null: false
     t.json "choices", default: {}, null: false
+    t.json "code_pieces_hidden", default: [], null: false
     t.datetime "created_at", null: false
     t.boolean "featured_works_visible", default: false, null: false
     t.boolean "github_visible", default: true, null: false

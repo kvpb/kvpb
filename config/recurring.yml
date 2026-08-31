@@ -7,6 +7,10 @@ production:
     class: RefreshHttpStatusRegistryJob
     queue: default
     schedule: every day at 4:30am
+  # mirror_repositories: # the code part's repositories, from GitHub: it needs git in the server's image
+  #   class: MirrorRepositoriesJob
+  #   queue: default
+  #   schedule: every day at 5am
 
 # production:
 #   periodic_cleanup:

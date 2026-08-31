@@ -1,0 +1,30 @@
+<section id="code_page">
+	<%= render "header" %>
+	<div id="place"><%= render "place", page: :blob %></div>
+	<%= render "commit_last", commit: @repository.commit_last( @sha, @path ) %>
+	<div id="file">
+		<%= render "file_bar" %>
+		<% if @file.picture? %>
+			<p id="file_picture"><%= tag.img src: code_page_path( :raw ), alt: @file.name %></p>
+		<% elsif !@file.shown? %>
+			<p id="file_unshown"><%= link_to manually_translate( "raw" ), code_page_path( :raw ), data: { turbo: false }, lang: language_of( "raw" ) || "en" %></p>
+		<% elsif @formatted %>
+			<div class="formatted"><%= formatted_text( @file ) %></div>
+		<% else %>
+			<pre class="code_lines <%= choice( :code_long_lines ) %>" data-controller="line-selection"><code><% @file.lines.each.with_index( 1 ) do |line, number| %><span class="line" id="L<%= number %>"><a href="#L<%= number %>" data-line="<%= number %>" data-action="line-selection#choose" aria-label="<%= number %>"></a><span><%= line %></span></span><% end %></code></pre>
+		<% end %>
+	</div>
+</section>
+
+<%#
+	blob.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

@@ -1,0 +1,1001 @@
+/* The code part: an imitation of the GitHub of its first years, not a copy. What is GitHub's is what its pages do and where things are; the sizes, margins, borders and the colors of the page are this site's, and the code's own colors alone are GitHub's, to the letter */
+
+/*   t h e   c o d e   */
+
+/* @primer/primitives 11.10.1, Copyright (c) 2018 GitHub Inc., and Linguist, Copyright (c) 2017 GitHub, Inc., both under the MIT License */
+:root{
+	--code_text: rgba( 31, 35, 40, 1 );
+	--code_comment: rgba( 89, 99, 110, 1 );
+	--code_constant: rgba( 5, 80, 174, 1 );
+	--code_entity: rgba( 102, 57, 186, 1 );
+	--code_tag: rgba( 5, 80, 174, 1 );
+	--code_keyword: rgba( 207, 34, 46, 1 );
+	--code_string: rgba( 10, 48, 105, 1 );
+	--code_regexp: rgba( 17, 99, 41, 1 );
+	--code_variable: rgba( 149, 56, 0, 1 );
+	--code_heading: rgba( 5, 80, 174, 1 );
+	--code_deleted: rgba( 130, 7, 30, 1 );
+	--code_deleted_ground: rgba( 255, 235, 233, 1 );
+	--code_inserted: rgba( 17, 99, 41, 1 );
+	--code_inserted_ground: rgba( 218, 251, 225, 1 );
+	--code_range: rgba( 130, 80, 223, 1 );
+	--code_added: rgba( 218, 251, 225, 1 );
+	--code_added_number: rgba( 172, 238, 187, 1 );
+	--code_removed: rgba( 255, 235, 233, 1 );
+	--code_removed_number: rgba( 255, 206, 203, 1 );
+	--code_hunk: rgba( 221, 244, 255, 1 );
+	--code_hunk_number: rgba( 182, 227, 255, 1 );
+	--code_selected: rgba( 255, 248, 197, 1 );
+}
+:root[ data-theme="dark" ]{
+	--code_text: rgba( 240, 246, 252, 1 );
+	--code_comment: rgba( 145, 152, 161, 1 );
+	--code_constant: rgba( 121, 192, 255, 1 );
+	--code_entity: rgba( 210, 168, 255, 1 );
+	--code_tag: rgba( 126, 231, 135, 1 );
+	--code_keyword: rgba( 255, 123, 114, 1 );
+	--code_string: rgba( 165, 214, 255, 1 );
+	--code_regexp: rgba( 126, 231, 135, 1 );
+	--code_variable: rgba( 255, 166, 87, 1 );
+	--code_heading: rgba( 31, 111, 235, 1 );
+	--code_deleted: rgba( 255, 220, 215, 1 );
+	--code_deleted_ground: rgba( 103, 6, 12, 1 );
+	--code_inserted: rgba( 175, 245, 180, 1 );
+	--code_inserted_ground: rgba( 3, 58, 22, 1 );
+	--code_range: rgba( 210, 168, 255, 1 );
+	--code_added: rgba( 46, 160, 67, .15 );
+	--code_added_number: rgba( 63, 185, 80, .3 );
+	--code_removed: rgba( 248, 81, 73, .1 );
+	--code_removed_number: rgba( 248, 81, 73, .3 );
+	--code_hunk: rgba( 56, 139, 253, .1 );
+	--code_hunk_number: rgba( 12, 45, 107, 1 );
+	--code_selected: rgba( 187, 128, 9, .15 );
+}
+/* colorblind visitors' : GitHub's own but for the fewest that had to move, three by day and three by night, worked out from Stockman and Sharpe's cones, Brettel, Vienot and Mollon's model and Szafir's distances for thin strokes, so that no two are mistaken for each other by any kind of color blindness. The browser works them out itself instead when the switch is .live (color_blindness.js) */
+:root[ data-colorblind ]:not( :has( #second_toggle.live ) ){
+	--code_entity: rgba( 157, 6, 237, 1 );
+	--code_keyword: rgba( 177, 28, 55, 1 );
+	--code_regexp: rgba( 62, 40, 0, 1 );
+}
+:root[ data-theme="dark" ][ data-colorblind ]:not( :has( #second_toggle.live ) ){
+	--code_entity: rgba( 196, 102, 255, 1 );
+	--code_keyword: rgba( 255, 123, 114, 1 );
+	--code_regexp: rgba( 194, 210, 17, 1 );
+	--code_tag: rgba( 194, 210, 17, 1 );
+}
+.pl-c{
+	color: var( --code_comment );
+}
+.pl-c1{
+	color: var( --code_constant );
+}
+.pl-e, .pl-en{
+	color: var( --code_entity );
+}
+.pl-ent{
+	color: var( --code_tag );
+}
+.pl-k{
+	color: var( --code_keyword );
+}
+.pl-s, .pl-corl{
+	color: var( --code_string );
+}
+.pl-corl{
+	text-decoration: underline;
+}
+.pl-sr{
+	color: var( --code_regexp );
+	font-weight: 700;
+}
+.pl-v{
+	color: var( --code_variable );
+}
+.pl-mh{
+	color: var( --code_heading );
+	font-weight: 700;
+}
+.pl-mb{
+	font-weight: 700;
+}
+.pl-mi{
+	font-style: italic;
+}
+.pl-md{
+	background: var( --code_deleted_ground );
+	color: var( --code_deleted );
+}
+.pl-mi1{
+	background: var( --code_inserted_ground );
+	color: var( --code_inserted );
+}
+.pl-mdr{
+	color: var( --code_range );
+	font-weight: 700;
+}
+.language{
+	--language: var( --color-muted );
+}
+.language_c{ --language: rgba( 85, 85, 85, 1 ); }
+.language_cpp{ --language: rgba( 243, 75, 125, 1 ); }
+.language_rust{ --language: rgba( 222, 165, 132, 1 ); }
+.language_go{ --language: rgba( 0, 173, 216, 1 ); }
+.language_python{ --language: rgba( 53, 114, 165, 1 ); }
+.language_cython{ --language: rgba( 254, 223, 91, 1 ); }
+.language_lua{ --language: rgba( 0, 0, 128, 1 ); }
+.language_ruby, .language_erb{ --language: rgba( 112, 21, 22, 1 ); }
+.language_javascript{ --language: rgba( 241, 224, 90, 1 ); }
+.language_typescript{ --language: rgba( 49, 120, 198, 1 ); }
+.language_html{ --language: rgba( 227, 76, 38, 1 ); }
+.language_css{ --language: rgba( 102, 51, 153, 1 ); }
+.language_scss{ --language: rgba( 198, 83, 140, 1 ); }
+.language_shell{ --language: rgba( 137, 224, 81, 1 ); }
+.language_powershell{ --language: rgba( 1, 36, 86, 1 ); }
+.language_applescript{ --language: rgba( 16, 31, 31, 1 ); }
+.language_r{ --language: rgba( 25, 140, 231, 1 ); }
+.language_batch{ --language: rgba( 193, 241, 46, 1 ); }
+.language_vim{ --language: rgba( 25, 159, 75, 1 ); }
+.language_make{ --language: rgba( 66, 120, 25, 1 ); }
+.language_docker{ --language: rgba( 56, 77, 84, 1 ); }
+.language_json{ --language: rgba( 41, 41, 41, 1 ); }
+.language_yaml{ --language: rgba( 203, 23, 30, 1 ); }
+.language_toml{ --language: rgba( 156, 66, 33, 1 ); }
+.language_ini{ --language: rgba( 209, 219, 224, 1 ); }
+.language_gitconfig{ --language: rgba( 244, 77, 39, 1 ); }
+.language_xml, .language_plist{ --language: rgba( 0, 96, 172, 1 ); }
+.language_markdown{ --language: rgba( 8, 63, 161, 1 ); }
+
+/*   t h e   p a g e   */
+
+#code_page{
+	--code_typeface: /*'Helvetica Monospaced Pro', */'Arial Mono MT Pro', 'Courier New', Courier, monospace;
+	--line: .75pt solid var( --color-border );
+	container: code / inline-size;
+	position: relative;
+	margin-top: 12pt;
+	font-size: 10.5pt;
+	line-height: 1.45;
+}
+:where( #code_page ) :is( h1, h2, h3, p, ul, ol, pre, table ){
+	margin: 0;
+	padding: 0;
+}
+:where( #code_page ) :is( ul, ol ):where( :not( .formatted * ) ){
+	list-style: none;
+}
+/* what is read stands on a ground of its own, that nothing behind the page may be read through */
+:is( #tree, #file, #readme, .commits, .change, .found, .references, #contributors, .formatted ){
+	background: color-mix( in srgb, var( --color-bg ) 90%, transparent );
+}
+#code_page a{
+	color: var( --color-fg );
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+#code_page a:hover{
+	text-decoration: underline;
+	text-decoration-thickness: from-font;
+	text-underline-offset: .2em;
+}
+#code_page :is( time, .sha, .count, .commit_facts ){
+	color: var( --color-muted );
+}
+#code_page .sha{
+	font-family: var( --code_typeface );
+	overflow-wrap: anywhere;
+}
+#code_page a.sha{
+	color: inherit;
+}
+.language::before{
+	content: "";
+	display: inline-block;
+	width: .7em;
+	height: .7em;
+	margin-right: .4em;
+	border-radius: 50%;
+	background: var( --language );
+	/* the darkest and the palest would be lost on one of the two grounds */
+	box-shadow: 0 0 0 .5pt var( --color-border );
+}
+#code_page .activity{
+	display: block;
+	width: 116pt;
+	max-width: 100%;
+	height: 15pt;
+	fill: var( --color-mid );
+}
+
+/*   t h e   l i s t   o f   t h e   r e p o s i t o r i e s   */
+
+#repositories li{
+	display: grid;
+	grid-template: "name graph" auto "fork graph" auto "description graph" auto "facts graph" auto / minmax( 0, 1fr ) auto;
+	column-gap: 12pt;
+	padding: 10pt 0;
+	border-bottom: var( --line );
+}
+#repositories li:first-child{
+	border-top: var( --line );
+}
+#repositories h2{
+	grid-area: name;
+	font-size: 14pt;
+	line-height: 1.25;
+}
+#repositories .repository_description{
+	grid-area: description;
+	max-width: 44em;
+	margin-top: 2pt;
+	overflow-wrap: anywhere;
+}
+#repositories .repository_facts{
+	grid-area: facts;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 12pt;
+	margin-top: 4pt;
+	color: var( --color-muted );
+	font-size: 9pt;
+}
+.repository_fork{
+	color: var( --color-muted );
+	font-size: 9pt;
+}
+#repositories .repository_fork{
+	grid-area: fork;
+}
+#repositories .activity{
+	grid-area: graph;
+	align-self: center;
+}
+#repositories.cards{
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( min( 210pt, 100% ), 1fr ) );
+	gap: 10pt;
+}
+#repositories.cards li, #repositories.cards li:first-child{
+	grid-template: "name" auto "fork" auto "description" 1fr "facts" auto "graph" auto / minmax( 0, 1fr );
+	padding: 10pt;
+	border: var( --line );
+}
+#repositories.cards .activity{
+	width: 100%;
+	margin-top: 8pt;
+}
+
+/*   t h e   t o p   o f   a   r e p o s i t o r y ' s   p a g e s   */
+
+#repository_header{
+	display: block;
+	padding: 0;
+}
+#repository_header h1{
+	font-size: 18pt;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+}
+#repository_header .slash{
+	margin: 0 .2em;
+	color: var( --color-mid );
+	font-weight: 400;
+}
+#repository_header .repository_description{
+	max-width: 44em;
+	margin-top: 3pt;
+	font-size: 12pt;
+}
+#repository_pages{
+	display: flex;
+	flex-flow: row wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6pt 14pt;
+	margin: 10pt 0;
+	padding: 6pt 0;
+	border: solid var( --color-border );
+	border-width: .75pt 0;
+}
+#repository_pages ul{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3pt 14pt;
+}
+#repository_pages a{
+	font-size: 9pt;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+#repository_pages a[ aria-current ]{
+	text-decoration: underline;
+	text-decoration-thickness: 1.5pt;
+	text-underline-offset: .25em;
+}
+#repository_pages .count{
+	font-weight: 400;
+}
+#repository_search{
+	min-width: 0;
+	max-width: 100%;
+}
+#repository_search input{
+	box-sizing: border-box;
+	width: 120pt;
+	max-width: 100%;
+	padding: 2pt 5pt;
+	border: var( --line );
+	border-radius: 0;
+	background: transparent;
+	color: var( --color-fg );
+	font: 9pt 'Arial', 'Hiragino Kaku Gothic Pro', sans-serif;
+	appearance: none;
+}
+
+/*   w h e r e   o n e   i s   */
+
+#languages_bar{
+	display: flex;
+	height: 6pt;
+	margin-bottom: 5pt;
+	border-radius: 3pt;
+	overflow: hidden;
+}
+#languages_bar span{
+	flex: var( --share ) 1 0;
+	background: var( --language );
+}
+#languages_bar span::before{
+	content: none;
+}
+#languages{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 12pt;
+	margin-bottom: 10pt;
+	color: var( --color-muted );
+	font-size: 9pt;
+}
+#languages li > span{
+	color: var( --color-fg );
+	font-weight: 700;
+}
+#place{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6pt 14pt;
+	margin-bottom: 10pt;
+	font-size: 9pt;
+}
+#place > a, #archives a{
+	font-weight: 700;
+}
+#revision{
+	position: relative;
+}
+#revision summary{
+	padding: 2pt 6pt;
+	border: var( --line );
+	cursor: pointer;
+	list-style: none;
+}
+#revision summary::-webkit-details-marker{
+	display: none;
+}
+#revision summary::after{
+	content: "";
+	display: inline-block;
+	margin-left: .4em;
+	border: .3em solid transparent;
+	border-top-color: currentcolor;
+	translate: 0 .15em;
+}
+#revision summary > span{
+	color: var( --color-muted );
+}
+#revision > div{
+	position: absolute;
+	z-index: 3;
+	box-sizing: border-box;
+	min-width: 100%;
+	max-width: min( 260pt, 100cqw );
+	width: max-content;
+	max-height: 60vh;
+	padding: 6pt;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border: var( --line );
+	background: var( --color-bg );
+}
+#revision h2{
+	margin: 0 0 2pt;
+	color: var( --color-muted );
+	font-size: 9pt;
+}
+#revision ul + h2{
+	margin-top: 6pt;
+}
+#revision li a{
+	display: block;
+	padding: 1.5pt 0;
+}
+#revision a[ aria-current ]{
+	font-weight: 700;
+}
+#clone{
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	min-width: 0;
+	max-width: 100%;
+	border: var( --line );
+}
+#clone span{
+	padding: 2pt 0 2pt 6pt;
+	color: var( --color-muted );
+	font-family: var( --code_typeface );
+	white-space: nowrap;
+}
+#clone input{
+	flex: 0 1 auto;
+	width: 100%;
+	min-width: 0;
+	padding: 2pt 6pt;
+	border: none;
+	background: transparent;
+	color: var( --color-fg );
+	font: 9pt var( --code_typeface );
+}
+#clone button{
+	flex: none;
+	padding: 2pt 6pt;
+	white-space: nowrap;
+	border: none;
+	border-left: var( --line );
+	background: transparent;
+	color: var( --color-fg );
+	font: 700 9pt 'Arial', 'Hiragino Kaku Gothic Pro', sans-serif;
+	cursor: pointer;
+}
+
+/*   t h e   f i l e s   */
+
+.commit_last{
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 12pt;
+	padding: 6pt 8pt;
+	border: var( --line );
+	background: var( --code_ground );
+	font-size: 9pt;
+}
+.commit_last + :is( #tree, #file ){
+	border-top: none;
+}
+.commit_last .commit_subject{
+	flex: 1 1 60%;
+	min-width: 0;
+	font-weight: 400;
+}
+:root{
+	--code_ground: color-mix( in srgb, var( --color-fg ) 4%, transparent );
+}
+#tree{
+	display: block;
+	border: var( --line );
+}
+#tree tbody{
+	display: block;
+}
+#tree tr{
+	display: grid;
+	grid-template-columns: minmax( 0, 15em ) 8em minmax( 0, 1fr );
+	column-gap: 12pt;
+	padding: 3.5pt 8pt;
+}
+#tree tr + tr{
+	border-top: var( --line );
+}
+#tree tr:hover{
+	background: var( --code_ground );
+}
+#tree td{
+	padding: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+#tree .tree .entry_name{
+	font-weight: 700;
+}
+#tree .tree .entry_name a::after{
+	content: "/";
+	color: var( --color-mid );
+}
+/* a line of the message is enough here: whole, it is the commit's own page's */
+#tree .entry_message a{
+	display: block;
+	overflow: hidden;
+	color: var( --color-muted );
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.commit_last .commit_subject, .commits .commit_subject{
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+#file, #readme{
+	border: var( --line );
+}
+#readme{
+	display: block;
+	margin-top: 14pt;
+}
+#readme > h2, #file_bar{
+	padding: 6pt 8pt;
+	border-bottom: var( --line );
+	background: var( --code_ground );
+	font-size: 9pt;
+}
+#file_bar{
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 3pt 14pt;
+}
+#file_bar > p{
+	color: var( --color-muted );
+}
+#file_bar > p > * + *{
+	margin-left: 8pt;
+}
+#file_bar ul{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 14pt;
+}
+#file_bar a{
+	font-weight: 700;
+}
+#file_bar a[ aria-current ]{
+	text-decoration: underline;
+	text-decoration-thickness: 1.5pt;
+	text-underline-offset: .25em;
+}
+#file_picture, #file_unshown{
+	padding: 14pt;
+	text-align: center;
+}
+#file_picture img{
+	max-width: 100%;
+	height: auto;
+	/* what is transparent in a picture is seen to be */
+	background: repeating-conic-gradient( var( --color-faint ) 0 25%, transparent 0 50% ) 0 0 / 12pt 12pt;
+}
+
+/*   l i n e s   o f   c o d e   */
+
+.code_lines, .patch{
+	--digits: 4;
+	font-family: var( --code_typeface );
+	font-size: 9pt;
+	line-height: 1.5;
+	color: var( --code_text );
+	tab-size: 4;
+}
+:is( pre.code_lines, pre.patch ){
+	padding: 6pt 0;
+}
+:is( .code_lines, .patch ) code{
+	display: block;
+	font: inherit;
+}
+:is( .code_lines, .patch ) .line{
+	display: flex;
+	scroll-margin-top: 30vh;
+}
+:is( .code_lines, .patch ) .line > span{
+	flex: 1 1 0;
+	min-width: 0;
+	padding: 0 8pt;
+	/* a long line goes on under itself: no page of this site is wider than its window */
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+/* or it stays whole, and the lines are moved sideways in their box, as on GitHub */
+:is( .code_lines, .patch ).scroll{
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+}
+:is( .code_lines, .patch ).scroll code{
+	width: max-content;
+	min-width: 100%;
+}
+:is( .code_lines, .patch ).scroll .line > span{
+	flex: 1 0 auto;
+	white-space: pre;
+}
+:is( .code_lines, .patch ) .line > :is( a, i ){
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	width: calc( var( --digits ) * 1ch + 12pt );
+	padding: 0 4pt 0 8pt;
+	color: var( --color-mid );
+	font-style: normal;
+	text-align: right;
+	user-select: none;
+	-webkit-user-select: none;
+}
+/* the numbers are drawn and not written, for a copy of the code to be the code alone */
+:is( .code_lines, .patch ) .line > :is( a, i )::before{
+	content: attr( data-line );
+}
+#code_page .code_lines .line > a:hover{
+	color: var( --color-fg );
+	text-decoration: none;
+}
+.code_lines .line:is( :target, .selected ){
+	background: var( --code_selected );
+}
+#code_page .code_lines:has( .selected ) .line:target:not( .selected ){
+	background: none;
+}
+.patch .line.added{
+	background: var( --code_added );
+}
+.patch .line.added > i{
+	background: var( --code_added_number );
+	color: inherit;
+}
+.patch .line.removed{
+	background: var( --code_removed );
+}
+.patch .line.removed > i{
+	background: var( --code_removed_number );
+	color: inherit;
+}
+.patch .line.hunk{
+	background: var( --code_hunk );
+	color: var( --code_comment );
+}
+.patch .line.hunk > i{
+	background: var( --code_hunk_number );
+}
+.patch .line > span::before{
+	content: " ";
+	display: inline-block;
+	width: 1.5ch;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.patch .line.added > span::before{
+	content: "+";
+}
+.patch .line.removed > span::before{
+	content: "-";
+}
+.patch .line.hunk > span::before{
+	content: none;
+}
+
+/*   b l a m e   */
+
+#blame li{
+	display: grid;
+	grid-template-columns: minmax( 0, 15em ) minmax( 0, 1fr );
+}
+#blame li + li{
+	border-top: var( --line );
+}
+#blame .commit_facts{
+	overflow: hidden;
+	padding: 1.5pt 8pt;
+	border-right: var( --line );
+	font-size: 8pt;
+	line-height: 1.5;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+#blame .code_lines{
+	padding: 0;
+}
+
+/*   c o m m i t s   */
+
+.commits_day{
+	margin: 14pt 0 5pt;
+	font-size: 10.5pt;
+}
+.commits{
+	border: var( --line );
+}
+.commits li{
+	padding: 6pt 8pt;
+}
+.commits li + li{
+	border-top: var( --line );
+}
+.commit_subject{
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+.commit_facts{
+	font-size: 9pt;
+}
+#code_page .commit_facts b{
+	color: var( --color-fg );
+}
+#commit{
+	display: block;
+	padding: 8pt;
+	border: var( --line );
+	background: var( --code_ground );
+}
+#commit h2{
+	font-size: 12pt;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+#commit > pre{
+	margin-top: 6pt;
+	font-family: var( --code_typeface );
+	font-size: 9pt;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+#commit .commit_facts{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 10pt;
+	margin-top: 6pt;
+}
+#changes_count{
+	margin: 12pt 0 4pt;
+	font-weight: 700;
+}
+#changes_list{
+	font-size: 9pt;
+}
+/* signs say it as well as colors do */
+#code_page :is( #changes_count, #changes_list ) :is( .added, .removed ){
+	color: var( --color-muted );
+	font-weight: 400;
+	white-space: nowrap;
+}
+.change{
+	margin-top: 14pt;
+	border: var( --line );
+	scroll-margin-top: 12pt;
+}
+#code_page :is( .change, .found ) > h3{
+	padding: 6pt 8pt;
+	border-bottom: var( --line );
+	background: var( --code_ground );
+	font-size: 9pt;
+	overflow-wrap: anywhere;
+}
+#code_page .change > h3:last-child{
+	border-bottom: none;
+}
+
+/*   b r a n c h e s ,   t a g s ,   c o n t r i b u t o r s ,   s e a r c h   */
+
+.references, #contributors{
+	border: var( --line );
+}
+.references li{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 12pt;
+	padding: 5pt 8pt;
+	font-size: 9pt;
+}
+.references li > a:first-child{
+	flex: 1 1 12em;
+	min-width: 0;
+	font-size: 10.5pt;
+	font-weight: 700;
+}
+:is( .references, #contributors ) li + li{
+	border-top: var( --line );
+}
+#contributors li{
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 12pt;
+	padding: 5pt 8pt;
+	background: linear-gradient( var( --code_ground ) 0 0 ) no-repeat 0 0 / calc( var( --share ) * 100% ) 100%;
+}
+#found_count{
+	margin-bottom: 8pt;
+	font-weight: 700;
+}
+.found{
+	margin-bottom: 14pt;
+	border: var( --line );
+}
+.found mark{
+	background: var( --code_selected );
+	color: inherit;
+	box-shadow: 0 0 0 .75pt var( --code_selected );
+}
+
+/*   a   t e x t ,   f o r m a t t e d   */
+
+.formatted{
+	padding: 14pt;
+	font-size: 12pt;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+#code_page .formatted > :first-child{
+	margin-top: 0;
+}
+#code_page .formatted > :last-child{
+	margin-bottom: 0;
+}
+#code_page .formatted :is( p, ul, ol, dl, table, pre, blockquote, details ){
+	margin: 0 0 12pt;
+}
+#code_page .formatted :is( ul, ol ){
+	padding-left: 1.6em;
+}
+#code_page .formatted li > :is( ul, ol ){
+	margin-bottom: 0;
+}
+#code_page .formatted :is( h1, h2, h3, h4, h5, h6 ){
+	margin: 18pt 0 9pt;
+	font-weight: 700;
+	line-height: 1.25;
+}
+#code_page .formatted :is( h1, h2 ){
+	padding-bottom: 4pt;
+	border-bottom: var( --line );
+	font-size: 20pt;
+}
+#code_page .formatted h3{
+	font-size: 16pt;
+}
+#code_page .formatted h4{
+	font-size: 14pt;
+}
+#code_page .formatted :is( h5, h6 ){
+	font-size: 12pt;
+}
+#code_page .formatted a{
+	text-decoration: underline;
+	text-decoration-thickness: from-font;
+	text-underline-offset: .15em;
+}
+.formatted img{
+	max-width: 100%;
+	height: auto;
+}
+.formatted :is( code, kbd, samp ){
+	padding: .1em .3em;
+	background: var( --code_ground );
+	font-family: var( --code_typeface );
+	font-size: 10.5pt;
+}
+#code_page pre.formatted{
+	padding: 14pt;
+	font-family: var( --code_typeface );
+	font-size: 9pt;
+	white-space: pre-wrap;
+}
+#code_page .formatted pre{
+	padding: 9pt;
+	background: var( --code_ground );
+	color: var( --code_text );
+	font-size: 9pt;
+	line-height: 1.5;
+	tab-size: 4;
+	white-space: pre-wrap;
+}
+.formatted pre code{
+	padding: 0;
+	background: none;
+	font-size: inherit;
+}
+#code_page .formatted blockquote{
+	margin-left: 0;
+	padding-left: 12pt;
+	border-left: 3pt solid var( --color-border );
+	color: var( --color-muted );
+}
+.formatted table{
+	display: block;
+	max-width: 100%;
+	border-collapse: collapse;
+}
+.formatted :is( th, td ){
+	padding: 4pt 8pt;
+	border: var( --line );
+	overflow-wrap: anywhere;
+}
+.formatted hr{
+	margin: 18pt 0;
+	border: none;
+	border-top: 2pt solid var( --color-border );
+}
+#code_page .formatted li:has( > input[ type="checkbox" ] ){
+	list-style: none;
+}
+.formatted li > input[ type="checkbox" ]{
+	margin: 0 .4em 0 -1.4em;
+}
+
+/*   n a r r o w   */
+
+@container code ( max-width: 34em ){
+	#repositories.lines li{
+		grid-template: "name" auto "fork" auto "description" auto "facts" auto "graph" auto / minmax( 0, 1fr );
+	}
+	#repositories.lines .activity{
+		margin-top: 5pt;
+	}
+	#tree tr{
+		grid-template-columns: minmax( 0, 1fr ) auto;
+	}
+	#tree .entry_message{
+		grid-column: 1 / -1;
+		font-size: 9pt;
+	}
+	#blame li{
+		grid-template-columns: minmax( 0, 1fr );
+	}
+	#blame .commit_facts{
+		border-right: none;
+		background: var( --code_ground );
+	}
+	.formatted{
+		padding: 9pt;
+	}
+}
+@container code ( max-width: 18em ){
+	#clone span{
+		display: none;
+	}
+	#tree tr{
+		grid-template-columns: minmax( 0, 1fr );
+	}
+	:is( .code_lines, .patch ) .line > :is( a, i ){
+		width: calc( var( --digits ) * 1ch + 4pt );
+		padding: 0 2pt;
+	}
+	.patch .line > i:first-child{
+		display: none;
+	}
+}
+
+/*   t h e   r a i n   */
+
+#rain{
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	z-index: -1;
+	pointer-events: none;
+}
+#rain.faint{
+	opacity: .16;
+}
+#rain.strong{
+	opacity: .55;
+}
+
+/*//	code.css
+////	kvpb.fr
+////
+////	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+////	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+////	local-part@domain
+////
+////	Copyright 2026 by Karl Vincent Pierre Bertin
+////
+////	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+*/

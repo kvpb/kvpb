@@ -219,6 +219,30 @@ class SearchTest < ActionDispatch::IntegrationTest
     assert_select ".search_result_card", count: 0
   end
 
+  test "a repository is found by its name, by what it is said to be, or by the language it is written in" do
+    create_repository.path.join( "description" ).write( "says hello and farewell" )
+
+    [ "samp", "farewell", "ruby" ].each do |words|
+      get search_path( q: words ), headers: XHR
+      assert_select "a.search_result_card[href='/code/sample'] .search_result_kind", { text: "repository", count: 1 }, words
+    end
+    get search_path( q: "github" ), headers: XHR
+    assert_select "a.search_result_card[href='/code'] .search_result_detail", text: "1 repository · latest: sample", count: 1
+  end
+
+  test "a repository forked from someone else's is found only once such are shown" do
+    create_repository( "forked" ).path.join( "fork" ).write( "someone/forked" )
+
+    get search_path( q: "forked" ), headers: XHR
+    assert_select ".search_result_card", count: 0
+    get search_path( q: "github" ), headers: XHR
+    assert_select "a.search_result_card[href='/code']", count: 0
+
+    Setting.current.update!( choices: { code_forks: "shown" } )
+    get search_path( q: "forked" ), headers: XHR
+    assert_select "a.search_result_card[href='/code/forked']", count: 1
+  end
+
   test "the characters LIKE treats specially are matched literally" do
     #   Skill.create!( name: "100% sure", category: :languages )
     #   Skill.create!( name: "1000 sure", category: :languages )

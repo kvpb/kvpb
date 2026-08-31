@@ -1,0 +1,29 @@
+<section id="code_page">
+	<%= render "header" %>
+	<div id="place"><%= render "place", page: :blame %></div>
+	<div id="file">
+		<%= render "file_bar" %>
+		<% number = 0 %>
+		<ol id="blame">
+			<% @runs.each do |commit, count| %>
+				<li>
+					<p class="commit_facts"><%= code_time( commit.written_at ) %> <%= commit_link( commit ) %></p>
+					<pre class="code_lines <%= choice( :code_long_lines ) %>"><code><% count.times do %><% number += 1 %><span class="line" id="L<%= number %>"><a href="#L<%= number %>" data-line="<%= number %>" aria-label="<%= number %>"></a><span><%= @file.lines[ number - 1 ] %></span></span><% end %></code></pre>
+				</li>
+			<% end %>
+		</ol>
+	</div>
+</section>
+
+<%#
+	blame.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

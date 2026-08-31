@@ -66,6 +66,16 @@
 				<%= select_tag "setting[choices][#{ name }]", options_for_select( Setting::CHOICES.fetch( name ).map { |value| [ "#{ labels.fetch( value ) } (#{ value })", value ] }, @setting.choice( name ) ), id: "setting_choices_#{ name }" %>
 			</div>
 		<% end %>
+		<div class="setting_entry">
+			<span>The pages of the code show:</span>
+		</div>
+		<%= hidden_field_tag "setting[code_pieces_shown][]", "", id: nil %>
+		<% SettingsHelper::CODE_PIECE_LABELS.each do |piece, label| %>
+			<div class="setting_entry">
+				<%= check_box_tag "setting[code_pieces_shown][]", piece, !@setting.code_pieces_hidden.include?( piece ), id: "setting_code_pieces_shown_#{ piece }" %>
+				<%= label_tag "setting_code_pieces_shown_#{ piece }", label %>
+			</div>
+		<% end %>
 		<%= form.submit "Save" %>
 	<% end %>
 </section>
