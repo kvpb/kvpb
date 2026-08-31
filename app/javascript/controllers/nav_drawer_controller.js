@@ -31,6 +31,9 @@ const NAVIGATION_BAR = "bar"
 
 // only the first body of a document can be a page being reloaded: one that Turbo swaps in later never is
 let reloaded = true
+// whether the page that comes is gone back to, or forward, which Turbo puts the window of back where it was, but no list
+let returned = false
+document.addEventListener( "turbo:visit", ( event ) => { returned = event.detail.action === "restore" } )
 
 export default class extends Controller {
 	// whether the page asks for the drawer closed by itself once its header is out of the window, as the back end has set it for the part of the site the page is in: off, in the part about Karl, the drawer is closed by hand, with Escape, and by nothing else
@@ -48,7 +51,11 @@ export default class extends Controller {
 		this.toggle = document.getElementById( "theme_toggle" )
 		this.second = document.getElementById( "second_toggle" )
 		this.notice = document.getElementById( "copyright_notice_block" )
+		// a page that stands still, as the map's did when it had a drawer, has a list that is scrolled in its stead ([data-nav-drawer-scrolled]): what is told of any other page by how far down the window is, is told of this one by how far down its list is, whose header never leaves the window
+		this.list = document.querySelector( "[data-nav-drawer-scrolled]" )
 		const place = this.keptPlace()
+		if ( this.list && ( place || returned ) ) this.list.scrollTop = this.keptList()
+		this.keepList()
 		if ( !place || !place.closed ) this.element.classList.remove( "nav_closed", "nav_instant" )
 		if ( !this.header || !this.nav || !this.wordmark || !this.toggle ) {
 			this.element.classList.remove( "nav_closed", "nav_instant" )
@@ -90,6 +97,7 @@ export default class extends Controller {
 
 		this.listeners = [
 			[ window, "scroll", () => this.scrolled(), { passive: true } ],
+			[ this.list, "scroll", () => this.scrolled(), { passive: true } ],
 			[ window, "resize", () => { this.measure(); this.scrolled() } ],
 			[ window, "pagehide", () => this.save() ],
 			[ document, "visibilitychange", () => { if ( document.visibilityState === "hidden" ) this.save() } ],
@@ -469,9 +477,25 @@ export default class extends Controller {
 	// on pagehide, which a reload fires, and a moment after each scroll; never while the window is being put back, when where it is means nothing yet
 	save() {
 		if ( this.restoring ) return
+		this.keepList()
 		try {
 			sessionStorage.setItem( this.placeKey(), JSON.stringify( { y: Math.round( window.scrollY ), closed: this.closed, width: this.element.style.getPropertyValue( "--nav_width" ), ...this.anchor() } ) )
 		} catch ( error ) {}
+	}
+
+	// where the list of a page that stands still is, which is one for all of its addresses: opening one of the map's places, or going back from it, leaves it where it is
+	keepList() {
+		try {
+			if ( this.list ) sessionStorage.setItem( `list:${ location.pathname }`, this.list.scrollTop )
+		} catch ( error ) {}
+	}
+
+	keptList() {
+		try {
+			return Number( sessionStorage.getItem( `list:${ location.pathname }` ) )
+		} catch ( error ) {
+			return 0
+		}
 	}
 
 	// what the window is looking at, as something the page can find again: the nearest thing with an id around the point at its middle, if it is no taller than three windows, and where its top is in the window — so that it can be put back there whatever
@@ -548,7 +572,8 @@ export default class extends Controller {
 		if ( this.floats() ) this.element.classList.toggle( "nav_over_content", window.scrollY > 0 )
 		this.footing()
 
-		const asked = this.closesItselfValue && this.headerGone && !this.atEdge() && this.pinnedAt === null
+		// const asked = this.closesItselfValue && this.headerGone && !this.atEdge() && this.pinnedAt === null
+		const asked = this.closesItselfValue && ( this.headerGone || Boolean( this.list ) ) && !this.atEdge() && this.pinnedAt === null
 		if ( this.pushedIn && asked ) this.pushedIn = false
 		const closed = ( asked || this.pushedIn ) && !this.hovering && !this.searching()
 		if ( closed === this.closed ) return
@@ -566,9 +591,16 @@ export default class extends Controller {
 		this.element.classList.toggle( "nav_footer_over_content", window.scrollY + window.innerHeight < document.documentElement.scrollHeight - EDGE )
 	}
 
+	// how far down the page is, or its list where it stands still
+	down() {
+		return this.list ? this.list.scrollTop : window.scrollY
+	}
+
 	// at the top or the bottom of the page, and held there until the page is a good way off, so that a window resting at an edge does not set the whole page changing width at the least scroll
 	atEdge() {
-		const near = ( distance ) => window.scrollY <= distance || window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - distance
+		// const near = ( distance ) => window.scrollY <= distance || window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - distance
+		// only at its top for a list, which has nothing under it to be read with the navigation, and would be made longer by it, and so no longer at its bottom
+		const near = ( distance ) => this.down() <= distance || ( !this.list && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - distance )
 		if ( near( EDGE ) ) this.edgeHeld = true
 		else if ( !near( EDGE_RELEASE ) ) this.edgeHeld = false
 		return this.edgeHeld
@@ -653,7 +685,7 @@ export default class extends Controller {
 		if ( this.frame ) return
 		this.frame = requestAnimationFrame( () => {
 			this.frame = null
-			if ( this.pinnedAt !== null && Math.abs( window.scrollY - this.pinnedAt ) > ESCAPE_DISTANCE ) this.pinnedAt = null
+			if ( this.pinnedAt !== null && Math.abs( this.down() - this.pinnedAt ) > ESCAPE_DISTANCE ) this.pinnedAt = null
 			this.update()
 		} )
 	}
@@ -665,7 +697,7 @@ export default class extends Controller {
 
 		if ( this.closed ) {
 			this.pushedIn = false
-			this.pinnedAt = window.scrollY
+			this.pinnedAt = this.down()
 			this.update()
 		} else {
 			this.pushIn()

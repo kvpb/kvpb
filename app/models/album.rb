@@ -6,6 +6,7 @@ class Album < ApplicationRecord
 
   has_many :photos, -> { order( :position ) }, dependent: :destroy
   has_many :passages, -> { order( :position ) }, dependent: :destroy
+  has_one :sighting, dependent: :delete
   # The photograph chosen by hand to stand for this album on the map of the years — see YearMap. One of its own, or none
   belongs_to :map_photo, class_name: "Photo", optional: true
   has_one_attached :cover_photo do |attachable|
@@ -13,6 +14,8 @@ class Album < ApplicationRecord
   end
 
   before_validation :assign_identifier, if: -> { identifier.blank? }
+  # The map shows the places of the albums that are out, and of no other. The one Karl has written for an album is that of its photographs that have none too
+  after_update_commit -> { FetchPlacesJob.perform_later }, if: -> { saved_change_to_published_at? || saved_change_to_location? }
 
   validates :identifier, presence: true, uniqueness: true
   validate :map_photo_belongs_to_album, if: -> { map_photo_id.present? }

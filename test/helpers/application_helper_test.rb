@@ -152,7 +152,7 @@ class ApplicationHelperTest < ActionView::TestCase
       [ "articles", "index" ] => "journal",
       [ "albums", "index" ] => "gallery", [ "albums", "show" ] => "gallery", [ "prints", "show" ] => "gallery", [ "photos", "edit" ] => "gallery", [ "passages", "new" ] => "gallery",
       # [ "pages", "listen" ] => "records", [ "pages", "watch" ] => "videos", [ "pages", "code" ] => "code", [ "pages", "map" ] => "map",
-      [ "pages", "listen" ] => "records", [ "pages", "watch" ] => "videos", [ "repositories", "index" ] => "code", [ "pages", "map" ] => "map",
+      [ "pages", "listen" ] => "records", [ "pages", "watch" ] => "videos", [ "repositories", "index" ] => "code", [ "places", "index" ] => "map",
       [ "pages", "gettoknowandcontact" ] => nil, [ "pages", "search" ] => nil, [ "settings", "edit" ] => nil, [ "messages", "index" ] => nil, [ "errors", "show" ] => nil
     }.each do |( controller_value, action_value ), part|
       define_singleton_method( :controller_name ) { controller_value }
@@ -170,7 +170,7 @@ class ApplicationHelperTest < ActionView::TestCase
     pages = {
       "journal" => [ "articles", "index", read_path ], "gallery" => [ "albums", "index", see_path ], "records" => [ "pages", "listen", listen_path ],
       # "videos" => [ "pages", "watch", watch_path ], "code" => [ "pages", "code", code_path ], "map" => [ "pages", "map", map_path ]
-      "videos" => [ "pages", "watch", watch_path ], "code" => [ "repositories", "index", code_path ], "map" => [ "pages", "map", map_path ]
+      "videos" => [ "pages", "watch", watch_path ], "code" => [ "repositories", "index", code_path ], "map" => [ "places", "index", map_path ]
     }
     assert_equal Setting::PARTS.sort, pages.keys.sort
 
@@ -199,7 +199,7 @@ class ApplicationHelperTest < ActionView::TestCase
     pages = {
       "about" => [ "pages", "gettoknowandcontact" ], "journal" => [ "articles", "index" ], "gallery" => [ "albums", "index" ], "records" => [ "pages", "listen" ],
       # "videos" => [ "pages", "watch" ], "code" => [ "pages", "code" ], "map" => [ "pages", "map" ]
-      "videos" => [ "pages", "watch" ], "code" => [ "repositories", "index" ], "map" => [ "pages", "map" ]
+      "videos" => [ "pages", "watch" ], "code" => [ "repositories", "index" ], "map" => [ "places", "index" ]
     }
     assert_equal Setting::NAV_PARTS.sort, pages.keys.sort
 
@@ -252,7 +252,7 @@ class ApplicationHelperTest < ActionView::TestCase
     pages = {
       "about" => [ "pages", "gettoknowandcontact" ], "journal" => [ "articles", "index" ], "gallery" => [ "albums", "index" ], "records" => [ "pages", "listen" ],
       # "videos" => [ "pages", "watch" ], "code" => [ "pages", "code" ], "map" => [ "pages", "map" ]
-      "videos" => [ "pages", "watch" ], "code" => [ "repositories", "index" ], "map" => [ "pages", "map" ]
+      "videos" => [ "pages", "watch" ], "code" => [ "repositories", "index" ], "map" => [ "places", "index" ]
     }
     assert_equal Setting::NAV_PARTS.sort, ApplicationHelper::NAVIGATION_TYPES.keys.sort
     # assert_empty ApplicationHelper::NAVIGATION_TYPES.values - %w[ contents-first drawer none original ]
@@ -309,7 +309,8 @@ class ApplicationHelperTest < ActionView::TestCase
     {
       [ "articles", "index" ] => [ "journal", "JN", "ジナル" ], [ "albums", "index" ] => [ "gallery", "GLR", "ギラリ" ], [ "pages", "listen" ] => [ "music", "MS", nil ],
       # [ "pages", "watch" ] => [ "films", "F", nil ], [ "pages", "code" ] => [ "code", "C", nil ], [ "pages", "map" ] => [ "map", "M", nil ]
-      [ "pages", "watch" ] => [ "films", "F", nil ], [ "repositories", "index" ] => [ "code", "C", "コド" ], [ "pages", "map" ] => [ "map", "M", nil ]
+      [ "pages", "watch" ] => [ "films", "F", nil ], [ "repositories", "index" ] => [ "code", "C", "コド" ], [ "places", "index" ] => [ "map", "M", nil ],
+      [ "editions", "index" ] => [ "back end", "BE", nil ], [ "gazetteers", "index" ] => [ "back end", "BE", nil ], [ "pins", "edit" ] => [ "back end", "BE", nil ]
     }.each do |( controller_value, action_value ), ( label, abbreviation, abbreviation_ja )|
       define_singleton_method( :controller_name ) { controller_value }
       define_singleton_method( :action_name ) { action_value }

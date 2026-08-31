@@ -1,0 +1,58 @@
+<%# The map's back end: every pin there is, those of the gallery too, whether visitors see them or not, and a new one where the map is clicked ; then the files, which go in here %>
+<section id="map_page" data-controller="pin" data-action="map:spot->pin#stick turbo:frame-load->pin#leave">
+	<%= render "places/map", places: @places, address: ->( place ) { pin_path( place.id ) }, ground: "streets" %>
+	<template data-pin-target="new"><%= render "places/mark", place: Place.new( name: "", identifier: "new", latitude: 0, longitude: 0 ), address: new_pin_path, open: true %></template>
+	<%= turbo_frame_tag "map_place" do %><%= render "pins/form", place: Place.new( origin: "hand" ) %><% end %>
+	<%= render "pins/lost" %>
+	<% unless choice( :map_gallery ) == "shown" %><p class="field_hint">The gallery’s places are on this map alone: visitors see them once <%= link_to "the settings", settings_path %> say so.</p><% end %>
+</section>
+<section id="editions">
+	<%= form_with url: backend_map_path, multipart: true, id: "reception", data: { controller: "reception", action: "change->reception#receive" } do |form| %>
+		<%= form.label :files, "Files of the map, .kml, .kmz, .gpx or .geojson" %>
+		<%= form.file_field :files, multiple: true, include_hidden: false, accept: PlaceFile::EXTENSIONS.join( "," ), data: { reception_target: "files" } %>
+		<%= form.hidden_field :details, data: { reception_target: "details" } %>
+		<%= form.hidden_field :time_zone, data: { reception_target: "timeZone" } %>
+		<%= form.submit "Send" %>
+	<% end %>
+
+	<% @gazetteers.each do |gazetteer| %>
+		<article class="files edition <%= gazetteer.published? ? "published" : "draft" %>">
+			<p class="file_name"><%= gazetteer.file_name %></p>
+			<dl>
+				<dt>state</dt><dd><%= gazetteer.published? ? "published" : gazetteer.waiting? ? "waiting" : "replaced" %></dd>
+				<dt>received</dt><dd><%= gazetteer.local( gazetteer.received_at ).strftime( "%Y-%m-%d %H:%M:%S.%L %Z" ) %></dd>
+				<dt>places</dt><dd><%= gazetteer.places.size %></dd>
+				<% if gazetteer.left_out.any? %><dt>left out</dt><dd><%= left_out( gazetteer ) %></dd><% end %>
+			</dl>
+			<details>
+				<summary><%= pluralize( gazetteer.places.size, "place" ) %></summary>
+				<table class="log">
+					<% gazetteer.places.each do |place| %>
+						<tr><td><%= place.name %></td><td><%= place.kind %></td><td><%= place.dates_label %></td><td><%= place.coordinates %></td><td><%= place_path( place ) %></td></tr>
+					<% end %>
+				</table>
+			</details>
+			<div class="edition_actions">
+				<%= link_to "Look at it", map_path( file: gazetteer.id ) %>
+				<%= link_to "The file", gazetteer_path( gazetteer ) %>
+				<% unless gazetteer.published? %><%= button_to gazetteer.waiting? ? "Publish" : "Publish again", publish_gazetteer_path( gazetteer ), method: :patch %><% end %>
+				<%= button_to "Delete the file", gazetteer_path( gazetteer ), method: :delete, data: { turbo_confirm: "Delete #{ gazetteer.file_name } from the server, and its places from the map?" } %>
+			</div>
+		</article>
+	<% end %>
+
+	<%= render "log" %>
+</section>
+
+<%#
+	index.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

@@ -1,0 +1,23 @@
+<%# a place that a file tells of, which is changed there %>
+<%# locals: ( place: ) -%>
+<article class="place" data-mark="mark_<%= place.identifier %>">
+	<% if false %><h1><%= smart_quotes( place.name ) %></h1><% end %>
+	<%= map_title( place ) %>
+	<% if false %><p class="place_facts"><%= map_kind( place ) %><% if place.starts_on %><time datetime="<%= place.starts_on %>"><%= map_dates( place ) %></time><% end %><span class="coordinates"><%= place.coordinates %></span></p><% end %>
+	<p class="place_facts"><%= map_kind( place ) %><% if place.starts_on %><time datetime="<%= place.starts_on %>"><%= map_dates( place ) %></time><% end %></p>
+	<p class="field_hint">It comes from <%= place.gazetteer.file_name %>, where it is changed.</p>
+	<%= link_to "", new_pin_path, class: "place_close", "aria-label": "close" %>
+</article>
+
+<%#
+	_file.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

@@ -15,6 +15,7 @@ class Search
     read: [ "read", "journal", "article", "articles", "news", "newspaper", "front page", "blog", "writing", "text" ],
     see: [ "see", "gallery", "photo", "photos", "photograph", "photographs", "photography", "album", "albums", "picture", "pictures", "image", "images", "print", "prints" ],
     code: [ "code", "repository", "repositories", "git", "github", "source", "program", "programs", "script", "scripts", "software" ],
+    map: [ "map", "place", "places", "points of interest", "travel", "travels", "trip", "trips", "visit", "visits", "exploration", "explorations", "discovery", "discoveries" ],
     about: [ "about", "about me", "get to know", "contact", "contact me", "message", "timeline", "skills", "cv", "resume", "who" ]
   }.freeze
 
@@ -27,7 +28,7 @@ class Search
   def results
     return [] if query.length < MINIMUM_LENGTH
 
-    sections + about + articles + albums + prints + repositories
+    sections + about + articles + albums + prints + repositories + places
   end
 
   private
@@ -90,6 +91,10 @@ class Search
 
       if word_matches?( :code ) && all_repositories.any?
         found << Result.new( kind: "section", title: "code", detail: "#{ count( all_repositories.size, "repository" ) } · latest: #{ all_repositories.first.name }", path: routes.code_path )
+      end
+
+      if word_matches?( :map ) && Place.published.exists?
+        found << Result.new( kind: "section", title: "map", detail: "#{ count( Place.published.count, "place" ) } · latest: #{ Place.published.latest_first.first.name }", path: routes.map_path )
       end
 
       found
@@ -159,6 +164,13 @@ class Search
     def language_main( repository )
       share = repository.languages( repository.branch_default.sha ).first
       Language.find( share.language ).name if share
+    end
+
+    # a place is found by its name, by its kind, or by what its file tells of it
+    def places
+      written( Place.published.latest_first, :name, :kind, :text ).map do |place|
+        Result.new( kind: "place", title: place.name, detail: [ place.kind, place.dates_label, excerpt( place.text ).presence ].compact.join( " · " ), path: routes.map_path( position: place ) )
+      end
     end
 
     def prints

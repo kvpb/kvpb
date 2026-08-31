@@ -7,6 +7,10 @@ class Photo < ApplicationRecord
     attachable.variant :thumbnail, **WebImage::THUMBNAIL, preprocessed: true
   end
   has_many :dwell_events, class_name: "PhotoDwellEvent", dependent: :destroy
+  # The place of the map it was taken at. The map fetches it by itself (GalleryPlaces), and again each time where or when a photograph was taken changes
+  has_one :sighting, dependent: :delete
+  after_update -> { Sighting.where( photo: self ).delete_all }, if: -> { saved_change_to_latitude? || saved_change_to_longitude? }
+  after_commit -> { FetchPlacesJob.perform_later }, if: -> { destroyed? || saved_changes.keys.intersect?( %w[ album_id place latitude longitude taken_at ] ) }
 
   validates :position, presence: true
 

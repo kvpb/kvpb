@@ -1,0 +1,32 @@
+<%# the albums of the gallery that are at a place as a whole, by their titles, then the photographs that were taken there, the latest first, each leading to the address it is given, which opens it in the stead of the map, or else to its album %>
+<%# locals: ( place:, address: nil ) -%>
+<% albums = place.albums_published.to_a %>
+<% if albums.any? %>
+	<ul class="place_albums">
+		<% albums.each do |album| %><li><%= link_to smart_quotes( album.title ), album_path( album ), data: { turbo_frame: "_top" } %></li><% end %>
+	</ul>
+<% end %>
+<% photos = place.photos_published.to_a %>
+<% if photos.any? %>
+	<ul class="place_photos" data-controller="kept-scroll" data-kept-scroll-name-value="<%= place.identifier %> photos" data-action="scroll->kept-scroll#keep">
+		<% photos.each do |photo| %>
+			<% if false %>
+			<li><%= link_to image_tag( photo.thumbnail, alt: photo.title.presence || photo.album.title.presence || place.label, width: 640, height: 640, loading: "lazy", draggable: false ), album_path( photo.album ), data: { turbo_frame: "_top" } %></li>
+			<% end %>
+			<li><%= link_to image_tag( photo.thumbnail, alt: map_photo_name( photo, place ), width: 640, height: 640, loading: "lazy", draggable: false ), address ? address.( photo ) : album_path( photo.album ), data: { turbo_frame: address ? "map_photo" : "_top" } %></li>
+		<% end %>
+	</ul>
+<% end %>
+
+<%#
+	_photos.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

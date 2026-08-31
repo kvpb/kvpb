@@ -1,0 +1,33 @@
+<%# the map: its ground, by one of the names of MapHelper::GROUNDS, and a pin at each of the places given, which leads to the address it is given, or, for the one that is open, to the one that closes it, and what may come in its stead, if anything does %>
+<%# locals: ( places:, address:, ground: choice( :map_ground ), open: nil, closed: nil, stead: nil ) -%>
+<%# the places on the map are links the list has too, so they are left out of what is read aloud and of the keyboard's way %>
+<div id="map_box">
+	<div id="map_view" class="<%= ground %>" role="group" aria-label="<%= manually_translate( "map" ) %>" tabindex="0" data-controller="map" data-map-title-value="KVPB.FR" data-map-ground-value="<%= map_ground( ground ).to_json %>" data-action="<%= [ "pointerdown->map#hold", "click->map#choose:capture", "dblclick->map#double", "wheel->map#wheel:!passive", "touchstart->map#pinch:!passive", "touchmove->map#pinch:!passive", "touchend->map#pinch", "touchcancel->map#pinch", "keydown->map#press", "turbo:frame-load@document->map#open" ].join( " " ) %>">
+		<div id="map_ground" data-map-target="ground"><noscript><%= map_still( ground ) %></noscript></div>
+		<div id="map_shadows" data-map-target="shadows"></div>
+		<div id="map_marks" data-map-target="marks" aria-hidden="true">
+			<% places.each do |place| %><%= render "places/mark", place: place, address: address.( place ), open: place == open, closed: closed %><% end %>
+		</div>
+		<div id="map_buttons">
+			<button type="button" id="map_farther" aria-label="<%= manually_translate( "zoom out" ) %>" data-action="map#farther"></button>
+			<button type="button" id="map_nearer" aria-label="<%= manually_translate( "zoom in" ) %>" data-action="map#nearer"></button>
+		</div>
+		<p id="map_hint" data-map-target="hint" lang="<%= language_of( "Move the map with two fingers." ) %>" aria-hidden="true"><%= manually_translate( "Move the map with two fingers." ) %></p>
+		<%= map_sight( ground ) %>
+		<%= stead %>
+	</div>
+	<p id="map_credit"><%= map_credit( ground ) %></p>
+</div>
+
+<%#
+	_map.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

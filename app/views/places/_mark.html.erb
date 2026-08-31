@@ -1,0 +1,17 @@
+<%# a pushpin, stuck in the map where the place is, those of the south in front of those of the north, and the name of the place, which the script has room for or not %>
+<%# locals: ( place:, address:, open: false, closed: nil ) -%>
+<% x, y = map_position( place ) %>
+<%= link_to open && closed || address, id: "mark_#{ place.identifier }", class: token_list( "mark", open: open ), style: "--x: #{ x }; --y: #{ y }; --front: #{ ( y * 1_000_000_000 ).round }", tabindex: -1, draggable: false, data: { map_target: "mark", turbo_frame: "map_place", address: ( address if open && closed ) } do %><span class="pin"></span><span class="mark_name"><%= smart_quotes( place.label ) %></span><% end %>
+
+<%#
+	_mark.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

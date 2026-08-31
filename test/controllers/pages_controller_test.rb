@@ -74,6 +74,15 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "map opens, and its menu entry leads to it, as soon as there is a place" do
+    publish_places( [ "Zion", 37.2982, -113.0263 ] )
+
+    get map_path
+
+    assert_response :success
+    assert_select "a#map[href='/map']", count: 1
+  end
+
   #   test "the menu shows code and map as dead entries, without a link, while they are empty" do
   #     get root_path
   #
