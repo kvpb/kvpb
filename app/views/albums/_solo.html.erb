@@ -11,6 +11,7 @@
 	</p>
 	<%= link_to "Edit album", edit_album_path( album ), class: "photo_edit_link" if admin? %>
 	<%= link_to "Edit photo", edit_photo_path( album, photo ), class: "photo_edit_link" if admin? && !alone %>
+	<%= year_cover_control( @page, photo, @year_cover ) if admin? %>
 </div>
 
 <%#

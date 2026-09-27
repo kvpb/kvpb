@@ -25,6 +25,10 @@
 						<%= render "photos/info", photo: item %>
 					</p>
 					<%= link_to "Edit photo", edit_photo_path( @album, item ), class: "photo_edit_link" if admin? %>
+					<% rank = @album.podium_rank( item ) if admin? && @album.photos.size > 1 %>
+					<%= tag.p( "#{ rank.ordinalize } on the podium#{ ", set by hand" if item.podium_place }", class: "photo_edit_link" ) if rank %>
+					<%= year_cover_control( @page, item, @year_cover ) if admin? %>
+					<%= year_cover_control( YearMap::FEATURED, item, @featured_cover ) if admin? && item.featured? %>
 				</div>
 			<% end %>
 		<% end %>
