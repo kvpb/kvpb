@@ -129,6 +129,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_143000) do
     t.index ["file_name"], name: "index_gazetteers_on_file_name", unique: true
   end
 
+  create_table "milestones", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "date_label"
+    t.date "date_label_ends_on"
+    t.text "description"
+    t.date "ends_on"
+    t.boolean "hidden", default: false, null: false
+    t.integer "kind", default: 0, null: false
+    t.string "location"
+    t.string "organization"
+    t.date "starts_on", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["starts_on"], name: "index_milestones_on_starts_on"
+  end
+
   create_table "passages", force: :cascade do |t|
     t.integer "album_id", null: false
     t.text "body"
@@ -241,6 +257,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_143000) do
     t.index ["album_id"], name: "index_sightings_on_album_id", unique: true
     t.index ["photo_id"], name: "index_sightings_on_photo_id", unique: true
     t.index ["place_id"], name: "index_sightings_on_place_id"
+  end
+
+  create_table "skills", force: :cascade do |t|
+    t.string "badge_url"
+    t.integer "category", null: false
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["category", "position"], name: "index_skills_on_category_and_position"
   end
 
   create_table "users", force: :cascade do |t|

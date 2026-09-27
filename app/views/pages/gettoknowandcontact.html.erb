@@ -1,0 +1,225 @@
+<% content_for :title, "KVPB.FR" %>
+<%# content_for :title, "Karl Vincent Pierre Bertin AKA Karl Thomas George West" %>
+<% content_for :head do %>
+	<meta name="title" content="Karl Vincent Pierre Bertin AKA Karl Thomas George West">
+	<meta property="og:title" content="Karl Vincent Pierre Bertin AKA Karl Thomas George West">
+<% end %>
+
+<%# the announcement bars, tried here, on the front page, as Karl asked (2026-12-21: "They can be tested on the webpage of the root of the website.") %>
+<%# the trial as it was, one word in the three languages (Karl, 2026-12-21), kept: announcement_bars( "announcement", "annonce", "Ankündigung" ) %>
+<%# his names, in Latin and in Japanese scripts, one after another, as the ring of the disc has them (Karl, 2026-12-21: "Just write my names in Latin and Japanese scripts one after another.") %>
+<% if false %>
+<% announcement_bars( "Karl Vincent Pierre Bertin", "カール・ビンセント・ピエール・ベルティン", "Karl Thomas George West", "カール・トーマス・ジョージ・ウェスト" ) %>
+<% end %>
+<% announcement_bars( "Karl Vincent Pierre Bertin", "カール・ヴァンサン・ピエール・ベルタン", "Karl Thomas George West", "カール・トーマス・ジョージ・ウェスト" ) %>
+
+<section id="gettoknowandcontact_page">
+	<%# the words of this page in the guest's language, written once each (ManualTranslation) %>
+	<% translated = tag.attributes( lang: translation_language ) %>
+	<% if false %>
+	<section id="contact_form_section">
+	<% end %>
+	<section id="contact_form_section" <%= translated %>>
+		<% sent = flash[ :message_sent ].present? %>
+		<%# "Gotta contact me?" %>
+		<%# "'You've contacted me.'" %>
+		<% if false %>
+		<h2 data-controller="rewrite-heading" data-rewrite-heading-sent-value="<%= sent %>">
+		<% end %>
+		<% heading = manually_translate( "Wanna reach out to me?" ) %>
+		<h2 data-controller="rewrite-heading" data-rewrite-heading-sent-value="<%= sent %>" data-rewrite-heading-original-value="<%= heading %>" data-rewrite-heading-replacement-value="<%= manually_translate( "I may or may not get back to you." ) %>">
+			<% if false %>
+			<span class="heading_line" data-rewrite-heading-target="line"><span data-rewrite-heading-target="text">Wanna reach out to me?</span><span class="type_cursor"></span></span>
+			<% end %>
+			<span class="heading_line" data-rewrite-heading-target="line"><span data-rewrite-heading-target="text"><%= heading %></span><span class="type_cursor"></span></span>
+		</h2>
+
+		<% if @message.errors.any? %>
+			<ul class="errors">
+				<% @message.errors.full_messages.each do |error_message| %><li><%= error_message %></li><% end %>
+			</ul>
+		<% end %>
+
+		<%# the form as Turbo sent it, which would lay the server's error page over the front page's own, kept: form_with model: @message, url: contact_path, scope: :message, html: { class: ( "message_sent" if sent ) } do |form| %>
+		<%# sent by the browser itself, so that a refusal is shown as any other error page of the site is (ContactsController) %>
+		<%= form_with model: @message, url: contact_path, scope: :message, data: { turbo: false }, html: { class: ( "message_sent" if sent ) } do |form| %>
+			<% if false %>
+			<%= form.label :name, "What’s your name?" %>
+			<% end %>
+			<% if false %>
+			<%= form.label :name, manually_translate( "What’s your name?" ) %>
+			<% end %>
+			<% if false %>
+			<%= form.label :name, keep_eszett( manually_translate( "What’s your name?" ) ) %>
+			<% end %>
+			<%= form.label :name, capitalizable_eszett( manually_translate( "What’s your name?" ) ) %>
+			<div class="text_field_glass" data-controller="squircle-dash-border">
+				<% if false %>
+				<%= form.text_field :name, required: true, maxlength: Message::MAX_NAME, placeholder: "name", disabled: sent %>
+				<% end %>
+				<%= form.text_field :name, required: true, maxlength: Message::MAX_NAME, placeholder: manually_translate( "name" ), disabled: sent %>
+			</div>
+
+			<% if false %>
+			<%= form.label :phone_number, "What’s your number?" %>
+			<% end %>
+			<%= form.label :phone_number, manually_translate( "What’s your number?" ) %>
+			<div class="text_field_glass" data-controller="squircle-dash-border">
+				<% if false %>
+				<%= form.telephone_field :phone_number, required: true, maxlength: Message::MAX_PHONE_NUMBER, placeholder: "phone number", disabled: sent %>
+				<% end %>
+				<%= form.telephone_field :phone_number, required: true, maxlength: Message::MAX_PHONE_NUMBER, placeholder: manually_translate( "phone number" ), disabled: sent %>
+			</div>
+
+			<% if false %>
+			<%= form.label :email_address, "What’s your email address?" %>
+			<% end %>
+			<%= form.label :email_address, manually_translate( "What’s your email address?" ) %>
+			<div class="text_field_glass" data-controller="squircle-dash-border">
+				<% if false %>
+				<%= form.email_field :email_address, required: true, maxlength: Message::MAX_EMAIL_ADDRESS, placeholder: "email address", disabled: sent %>
+				<% end %>
+				<%= form.email_field :email_address, required: true, maxlength: Message::MAX_EMAIL_ADDRESS, placeholder: manually_translate( "email address" ), disabled: sent %>
+			</div>
+
+			<%# "What do you have to tell me?" %>
+			<% if false %>
+			<%= form.label :body, "What do you wanna tell me?" %>
+			<% end %>
+			<%= form.label :body, manually_translate( "What do you wanna tell me?" ) %>
+			<div class="text_field_glass" data-controller="squircle-dash-border">
+				<% if false %>
+				<%= form.text_area :body, required: true, maxlength: Message::MAX_BODY, placeholder: "message", disabled: sent %>
+				<% end %>
+				<%= form.text_area :body, required: true, maxlength: Message::MAX_BODY, placeholder: manually_translate( "message" ), disabled: sent %>
+			</div>
+
+			<div class="website_field" aria-hidden="true">
+				<%= form.label :website, "Leave blank" %>
+				<%= form.text_field :website, tabindex: -1, autocomplete: "off" %>
+			</div>
+
+			<div class="submit_squircle" data-controller="squircle-fill">
+				<% if sent %>
+					<% if false %>
+					<%= form.submit "Sent", disabled: true %>
+					<% end %>
+					<%= form.submit manually_translate( "Sent" ), disabled: true %>
+				<% else %>
+					<% if false %>
+					<%= form.submit "Send" %>
+					<% end %>
+					<%= form.submit manually_translate( "Send" ) %>
+				<% end %>
+			</div>
+		<% end %>
+	</section>
+
+	<div class="about_layout">
+		<div class="about_sidebar">
+			<div class="name_disc_center">
+				<div class="name_disc" data-controller="medallion-physics">
+					<% if @profile_photo.attached? %>
+						<div class="profile_photo_medallion" data-medallion-physics-target="medallion">
+							<div class="profile_photo_medallion_clip">
+								<%= image_tag @profile_photo, class: "profile_photo_disc", draggable: false %>
+							</div>
+						</div>
+					<% end %>
+					<div class="name_ring name_ring_latin" aria-hidden="true">
+						<% ring_text = "Karl Vincent Pierre Bertin `kvpb`  Karl Thomas George West `ktgw`  " %>
+						<% ring_code = false %>
+						<% ring_chars = ring_text.chars.map do |char| %>
+							<% ring_code = !ring_code if char == "`" %>
+							<% [ char, ring_code || char == "`" ] %>
+						<% end %>
+						<% ring_chars.reverse.each_with_index do |( char, code ), i| %>
+							<span style="transform: translate( -50%, -50% ) rotate( <%= 360.0 / ring_chars.length * i %>deg ) translateY( calc( var( --disc ) * -105 / 237 ) )"><span class="ring_char<%= " ring_code" if code %>"><%= char %></span></span>
+						<% end %>
+					</div>
+					<div class="name_ring name_ring_japanese" aria-hidden="true">
+						<% if false %>
+						<% ring_text_ja = "カール・ビンセント・ピエール・ベルティン  カール・トーマス・ジョージ・ウェスト  " %>
+						<% end %>
+						<% ring_text_ja = "カール・ヴァンサン・ピエール・ベルタン  カール・トーマス・ジョージ・ウェスト  " %>
+						<% ring_text_ja.chars.reverse.each_with_index do |char, i| %>
+							<span style="transform: translate( -50%, -50% ) rotate( <%= 360.0 / ring_text_ja.length * i %>deg ) translateY( calc( var( --disc ) * -118 / 237 ) )"><span class="ring_char"><%= char %></span></span>
+						<% end %>
+					</div>
+				</div>
+			</div>
+
+			<% Skill::DISPLAYED_CATEGORIES.each do |category| %>
+				<% items = @skills_by_category[ category ] || [] %>
+				<div class="skills_group">
+					<% if false %>
+					<h3><%= Skill::CATEGORY_LABELS.fetch( category ) %></h3>
+					<% end %>
+					<h3 <%= translated %>><%= manually_translate( Skill::CATEGORY_LABELS.fetch( category ) ) %></h3>
+					<% if items.any? %>
+						<ul>
+							<% if false %>
+							<% items.each do |skill| %><li><% if skill.badge_url.present? %><%= image_tag skill.badge_url, alt: skill.name, class: "skill_badge" %><% else %><%= skill.name %><% end %></li><% end %>
+							<% end %>
+							<% items.each do |skill| %><% name = manually_translate( skill.name ) %><li <%= tag.attributes( lang: ( translation_language if name != skill.name ) ) %>><% if skill.badge_url.present? %><%= image_tag badge_of( skill, name ), alt: name, class: "skill_badge" %><% else %><%= name %><% end %></li><% end %>
+						</ul>
+					<% end %>
+				</div>
+			<% end %>
+		</div>
+
+		<% if @milestones.any? %>
+			<div class="resume_timeline">
+				<% if false %>
+				<h2>timeline</h2>
+				<% end %>
+				<h2 <%= translated %>><%= manually_translate( "timeline" ) %></h2>
+				<ol class="timeline">
+					<% @milestones.each do |milestone| %>
+						<% if false %>
+						<li class="timeline_entry timeline_entry_<%= milestone.kind %><%= " timeline_entry_filler" unless milestone.persisted? %>">
+						<% end %>
+						<li class="timeline_entry timeline_entry_<%= milestone.kind %><%= " timeline_entry_filler" if milestone.filler %>">
+							<% if false %>
+							<p class="timeline_dates"><%= milestone.date_range_label %></p>
+							<% end %>
+							<% if false %>
+							<p class="timeline_dates" <%= tag.attributes( lang: ( translation_language if milestone.date_label.blank? ) ) %>><%= milestone.date_range_label %></p>
+							<h3 class="timeline_title"><%= smart_quotes( milestone.title ) %></h3>
+							<% end %>
+							<%# a title, and a date written in words, are read in the guest's language where the table has them, and as he wrote them where it has not %>
+							<p class="timeline_dates" <%= tag.attributes( lang: ( milestone.date_label.blank? ? translation_language : language_of( milestone.date_label ) ) ) %>><%= milestone.date_range_label %></p>
+							<h3 class="timeline_title" <%= tag.attributes( lang: language_of( milestone.title ) ) %>><%= smart_quotes( manually_translate( milestone.title ) ) %></h3>
+							<% if false %>
+							<% if milestone.organization.present? %><p class="timeline_organization"><%= smart_quotes( milestone.organization ) %></p><% end %>
+							<% end %>
+							<%# an organisation in France bears a French name: marked as such, so that it divides, and is read aloud, as French %>
+							<% if milestone.organization.present? %><p class="timeline_organization" <%= tag.attributes( lang: ( "fr" if milestone.location == "France" ) ) %>><%= smart_quotes( milestone.organization ) %></p><% end %>
+							<% if false %>
+							<% if milestone.location.present? %><p class="timeline_location"><%= milestone.location %></p><% end %>
+							<% end %>
+							<% if false %>
+							<% if milestone.location.present? %><p class="timeline_location" <%= tag.attributes( lang: ( translation_language if ManualTranslation::WORDS.key?( milestone.location ) ) ) %>><%= manually_translate( milestone.location ) %></p><% end %>
+							<% end %>
+							<% if milestone.location.present? %><p class="timeline_location" <%= tag.attributes( lang: language_of( milestone.location ) ) %>><%= manually_translate( milestone.location ) %></p><% end %>
+							<% if milestone.description.present? %><p class="timeline_description"><%= smart_quotes( milestone.description ) %></p><% end %>
+						</li>
+					<% end %>
+				</ol>
+			</div>
+		<% end %>
+	</div>
+</section>
+
+<%#
+	gettoknowandcontact.html.erb
+	kvpb.fr
+
+	Karl V. P. B. `kvpb`	AKA Karl Thomas George West `ktgw`
+	+33 A BB BB BB BB		+1 (DDD) DDD-DDDD
+	local-part@domain
+
+	Copyright 2026 by Karl Vincent Pierre Bertin
+
+	Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies and that both that copyright notice and this permission notice appear in supporting documentation, and that the name of Karl Vincent Pierre Bertin not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Karl Vincent Pierre Bertin makes no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+%>

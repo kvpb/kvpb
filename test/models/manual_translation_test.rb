@@ -72,6 +72,11 @@ class ManualTranslationTest < ActiveSupport::TestCase
     end
     ManualTranslation::HEADERS.each_value { |names| assert_empty names.keys - ManualTranslation::HEADER_FORMS.keys }
   end
+
+  test "every word is given in languages the site has, and every list of the page about him has its heading in German" do
+    ManualTranslation::WORDS.each_value { |words| assert_empty words.keys.map( &:to_s ) - ManualTranslation::LANGUAGES }
+    Skill::DISPLAYED_CATEGORIES.each { |category| assert ManualTranslation::WORDS.dig( Skill::CATEGORY_LABELS.fetch( category ), :de ), category }
+  end
 end
 
 #	manual_translation_test.rb

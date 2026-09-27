@@ -16,6 +16,18 @@ module ApplicationHelper
     image_tag( source, options.merge( data: data ) )
   end
 
+  # A list's badge is a picture with its words written into its address (img.shields.io/badge/-US%20English-000?…): for a translated name, the same badge with those words in it (Karl, 2026-12-22:
+  # "FR French becomes Français, FR" — and nothing would have changed on screen, the words being in the picture). shields.io reads a dash or an underscore doubled, and the rest percent-encoded
+  def badge_of( skill, name )
+    return skill.badge_url if name == skill.name
+
+    skill.badge_url.sub( %r{(?<=/badge/|-)#{ Regexp.escape( badge_words( skill.name ) ) }(?=-[^-/?]*(?:\?|\z))}, badge_words( name ) )
+  end
+
+  def badge_words( words )
+    ERB::Util.url_encode( words.gsub( "-", "--" ).gsub( "_", "__" ) )
+  end
+
   def smart_quotes( text )
     sanitize( RubyPants.new( text.to_s ).to_html, tags: [] )
   end
