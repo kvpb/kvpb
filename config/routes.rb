@@ -79,6 +79,34 @@ Rails.application.routes.draw do
   patch  "/backend/journal/:article_identifier/comments/:id/approve", to: "comments#approve", as: "approve_article_comment"
   delete "/backend/journal/:article_identifier/comments/:id/reject",  to: "comments#reject",  as: "reject_article_comment"
 
+  # the old primary — hall_of_fame_path and friends keep their own name below, only the literal URL changes
+  # get    "/hall-of-fame",                     to: "honorees#index",  as: "hall_of_fame"
+  # post   "/hall-of-fame",                     to: "honorees#create"
+  # get    "/hall-of-fame/new",                 to: "honorees#new",    as: "new_honoree"
+  # get    "/hall-of-fame/:identifier",         to: "honorees#show",   as: "honoree"
+  # get    "/hall-of-fame/:identifier/edit",    to: "honorees#edit",   as: "edit_honoree"
+  # patch  "/hall-of-fame/:identifier",         to: "honorees#update"
+  # delete "/hall-of-fame/:identifier",         to: "honorees#destroy"
+  get    "/hall-of-fame",                     to: "honorees#index",  as: "old_hall_of_fame"
+  get    "/halloffame",                       to: "honorees#index",  as: "hall_of_fame"
+  get    "/halloffame/:identifier",           to: "honorees#show",   as: "honoree"
+
+  # an honoree's own new/create/edit/update/destroy is never a visitor's to reach either — only the
+  # back end creates or changes this content, moved under /backend the same way. hall_of_fame_path
+  # and honoree_path (what a visitor reads) keep their own URL; every helper name below keeps its
+  # name too, only backend_honoree_path is new, for the update/destroy a form aims at honoree_path
+  # today
+  # post   "/halloffame",                       to: "honorees#create"
+  # get    "/halloffame/new",                   to: "honorees#new",    as: "new_honoree"
+  # get    "/halloffame/:identifier/edit",      to: "honorees#edit",   as: "edit_honoree"
+  # patch  "/halloffame/:identifier",           to: "honorees#update"
+  # delete "/halloffame/:identifier",           to: "honorees#destroy"
+  post   "/backend/halloffame",                          to: "honorees#create"
+  get    "/backend/halloffame/new",                      to: "honorees#new",     as: "new_honoree"
+  get    "/backend/halloffame/:identifier/edit",         to: "honorees#edit",    as: "edit_honoree"
+  patch  "/backend/halloffame/:identifier",              to: "honorees#update"
+  delete "/backend/halloffame/:identifier",              to: "honorees#destroy", as: "backend_honoree"
+
   # the old primary — see_path and friends keep their own name below, only the literal URL changes
   # get    "/gallery",                          to: "albums#index"
   # get    "/see",                              to: "albums#index",    as: "see"

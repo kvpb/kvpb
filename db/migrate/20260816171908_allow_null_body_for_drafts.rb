@@ -1,6 +1,7 @@
 class AllowNullBodyForDrafts < ActiveRecord::Migration[ 8.1 ]
   def change
     change_column_null :articles, :body, true
+    change_column_null :honorees, :body, true
   end
 end
 
