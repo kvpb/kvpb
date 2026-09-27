@@ -15,6 +15,11 @@ module ApplicationHelper
     simple_format( RubyPants.new( text.to_s ).to_html )
   end
 
+  def format_dwell( seconds )
+    total = seconds.to_i
+    "%dm %02ds" % [ total / 60, total % 60 ]
+  end
+
   # The strip a newspaper runs under its flag. Every figure in it is derived rather than typed:
   # the volume counts the years the journal has been running, the number counts what it has actually
   # published — so the line keeps itself true without anyone maintaining it. No city, unlike the
@@ -68,7 +73,9 @@ module ApplicationHelper
       { label: "code", empty: section_empty?( :code ) }
     elsif controller_name == "pages" && action_name == "map"
       { label: "map", empty: section_empty?( :map ) }
-    elsif %w[messages milestones skills photo_dwells photo_dwell_events].include?( controller_name )
+    elsif controller_name == "messages"
+      { label: "inbox", empty: false }
+    elsif %w[milestones skills photo_dwells photo_dwell_events settings].include?( controller_name )
       { label: "back end", empty: false }
     end
   end
@@ -125,6 +132,37 @@ module ApplicationHelper
   # A button of the footer menu: a link set like the send button of the contact form — a filled squircle behind it, which squircle_fill_controller.js draws, and its label in the colour of the page's background
   def footer_button( label, path )
     tag.span( link_to( label, path, data: { controller: "blink-on-press" } ), class: "footer_button", data: { controller: "squircle-fill" } )
+  end
+
+  # Whether a page's picture on the map can be chosen at all: every page has its square there but page zero, which has one only if Karl has
+  # switched it on in the settings — a picture chosen for a square nobody sees would change nothing
+  def year_cover_offered?( page )
+    return false if page.nil?
+    page != YearMap::FEATURED || Setting.current.featured_works_visible?
+  end
+
+  # What the admin is offered under a photograph on a page of the gallery: to make it the picture that page's square on the map
+  # is shown by — or, if it already is, to be told so
+  def year_cover_control( page, photo, cover )
+    return unless year_cover_offered?( page )
+    name = gallery_page_title( page )
+    if cover&.photo_id == photo.id
+      tag.p( "The picture of #{ name } on the map", class: "photo_edit_link" )
+    else
+      button_to( "Use as the picture of #{ name } on the map", year_cover_path( year: page ), method: :patch, params: { photo_id: photo.id } )
+    end
+  end
+
+  # What the admin is told at the top of a page of the gallery about the picture its square on the map is shown by, and how to
+  # take the choice back if one was made
+  def year_cover_note( page, cover )
+    return unless year_cover_offered?( page )
+    name = gallery_page_title( page )
+    if cover
+      safe_join( [ tag.p( "The map shows the picture of #{ name } you chose.", class: "field_hint" ), button_to( "Back to the one visitors have looked at longest", year_cover_path( year: page ), method: :delete ) ] )
+    else
+      tag.p( "The map shows the picture of #{ name } visitors have looked at longest. Choose another under any of the pictures below.", class: "field_hint" )
+    end
   end
 end
 

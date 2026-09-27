@@ -24,6 +24,8 @@
 						<%= render "photos/info", photo: item %>
 					</p>
 					<%= link_to "Edit photo", edit_photo_path( @album, item ), class: "photo_edit_link" if admin? %>
+					<%= year_cover_control( @page, item, @year_cover ) if admin? %>
+					<%= year_cover_control( YearMap::FEATURED, item, @featured_cover ) if admin? && @album.featured? %>
 				</div>
 			<% end %>
 		<% end %>

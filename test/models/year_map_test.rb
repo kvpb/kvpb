@@ -108,6 +108,53 @@ class YearMapTest < ActiveSupport::TestCase
     assert_equal undated, entries.last.album
   end
 
+  test "a year's picture chosen by hand is the one it is shown by, whatever visitors have looked at longest" do
+    album = album_in( 2024 )
+    famous = photo_in( album, position: 1, dwell: 90 )
+    chosen = photo_in( album, position: 2, dwell: 1 )
+    YearCover.create!( year: 2024, photo: chosen )
+
+    entry = YearMap.new( Album.published ).entries.find( &:year_tile? )
+
+    assert_equal chosen, entry.photo
+    assert_not_equal famous, entry.photo
+  end
+
+  test "the albums with no date are shown by a picture chosen by hand too" do
+    album_in( 2024 )
+    undated = album_in( nil, title: "Whenever" )
+    photo_in( undated, position: 1, dwell: 50 )
+    chosen = photo_in( undated, position: 2 )
+    YearCover.create!( year: nil, photo: chosen )
+
+    entry = YearMap.new( Album.published ).entries.find { |candidate| candidate.year == :undated }
+
+    assert_equal chosen, entry.photo
+  end
+
+  test "a chosen picture that has since gone to another year is forgotten, and the year goes back to the one most looked at" do
+    moved = album_in( 2024, title: "Moved" )
+    photo_in( moved, position: 1, dwell: 90 )
+    chosen = photo_in( moved, position: 2, dwell: 1 )
+    YearCover.create!( year: 2024, photo: chosen )
+    stays = photo_in( album_in( 2024, title: "Stays" ), position: 1, dwell: 5 )
+    moved.update!( taken_until: Date.new( 2023, 6, 15 ) )
+
+    entries = YearMap.new( Album.published ).entries.select( &:year_tile? )
+
+    assert_equal stays, entries.find { |entry| entry.year == 2024 }.photo
+    assert_not_equal chosen, entries.find { |entry| entry.year == 2023 }.photo
+  end
+
+  test "a chosen picture still unpublished is not shown to a visitor, who is shown the one most looked at, and is to the admin" do
+    shown = photo_in( album_in( 2024 ), position: 1, dwell: 5 )
+    secret = photo_in( album_in( 2024, title: "Draft", published: false ), position: 1 )
+    YearCover.create!( year: 2024, photo: secret )
+
+    assert_equal shown, YearMap.new( Album.published ).entries.find( &:year_tile? ).photo
+    assert_equal secret, YearMap.new( Album.all ).entries.find( &:year_tile? ).photo
+  end
+
   test "the featured works are page zero ahead of every year, and there is none while nothing is featured" do
     album_in( 2025 )
 
@@ -166,6 +213,33 @@ class YearMapTest < ActiveSupport::TestCase
     newer = photo_in( album_in( 2024, title: "Newer", featured: true, date: Date.new( 2024, 8, 1 ) ), position: 1 )
 
     assert_equal newer, YearMap.new( Album.published, featured_tile: true ).entries.first.photo
+  end
+
+  test "the picture of the featured works chosen by hand is the one they are shown by, and is forgotten once it is no featured work's" do
+    album = album_in( 2024, title: "Beloved", featured: true )
+    photo_in( album, position: 1, dwell: 90 )
+    chosen = photo_in( album, position: 2, dwell: 1 )
+    YearCover.create!( year: YearCover::FEATURED, photo: chosen )
+
+    assert_equal chosen, YearMap.new( Album.published, featured_tile: true ).entries.first.photo
+
+    album.update!( featured: false )
+    own = photo_in( album_in( 2022, title: "Other", featured: true ), position: 1, dwell: 3 )
+
+    assert_equal own, YearMap.new( Album.published, featured_tile: true ).entries.first.photo
+  end
+
+  test "a year's picture chosen by hand stays its picture when its album becomes a featured work, which only adds that picture to the featured works" do
+    moved = album_in( 2024, title: "Moved" )
+    chosen = photo_in( moved, position: 1, dwell: 1 )
+    YearCover.create!( year: 2024, photo: chosen )
+    photo_in( album_in( 2024, title: "Stays" ), position: 1, dwell: 5 )
+    moved.update!( featured: true )
+
+    entries = YearMap.new( Album.published, featured_tile: true ).entries
+
+    assert_equal chosen, entries.find { |entry| entry.year == 2024 }.photo
+    assert_equal chosen, entries.find { |entry| entry.year == :featured }.photo
   end
 
   test "what Karl lists by hand stays a square of its own whether it is a featured work or not, placed among the years by its own date" do

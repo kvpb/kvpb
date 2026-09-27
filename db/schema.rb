@@ -108,7 +108,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100100) do
     t.index ["published_at"], name: "index_honorees_on_published_at"
   end
 
-
   create_table "milestones", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "date_label"
@@ -194,6 +193,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100100) do
     t.boolean "registration_enabled", default: false, null: false
     t.boolean "twitter_visible", default: false, null: false
     t.datetime "updated_at", null: false
+    t.boolean "youtube_visible", default: false, null: false
     t.index ["login_token"], name: "index_settings_on_login_token", unique: true
   end
 
@@ -218,6 +218,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100100) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  create_table "year_covers", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "photo_id", null: false
+    t.datetime "updated_at", null: false
+    t.integer "year"
+    t.index ["photo_id"], name: "index_year_covers_on_photo_id"
+    t.index ["year"], name: "index_year_covers_on_year", unique: true
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "albums", "photos", column: "map_photo_id", on_delete: :nullify
@@ -227,4 +236,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100100) do
   add_foreign_key "photo_dwell_events", "photos"
   add_foreign_key "photos", "albums"
   add_foreign_key "sessions", "users"
+  add_foreign_key "year_covers", "photos", on_delete: :cascade
 end

@@ -106,7 +106,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
 
   test "create requires a signed-in admin" do
     assert_no_difference( "Album.count" ) do
-      post see_path, params: { album: { title: "Someone's trip" } }
+      post backend_gallery_path, params: { album: { title: "Someone's trip" } }
     end
   end
 
@@ -114,7 +114,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as( users( :one ) )
 
     assert_difference( "Album.count", 1 ) do
-      post see_path, params: { album: { title: "New Trip" } }
+      post backend_gallery_path, params: { album: { title: "New Trip" } }
     end
 
     assert_not Album.find_by!( identifier: "new-trip" ).published?
@@ -124,7 +124,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as( users( :one ) )
     album = Album.create!( title: "Draft" )
 
-    patch album_path( album ), params: { album: { published_at: Time.current } }
+    patch backend_album_path( album ), params: { album: { published_at: Time.current } }
 
     assert album.reload.published?
   end
@@ -134,7 +134,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
     album = Album.create!( title: "With Photos" )
     attach_photo!( album, io: StringIO.new( "fake" ), filename: "a.jpg" )
 
-    patch album_path( album ), params: { album: { title: "Renamed" } }
+    patch backend_album_path( album ), params: { album: { title: "Renamed" } }
 
     assert_equal 1, album.reload.photos.count
     assert_equal "Renamed", album.title
@@ -145,7 +145,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
     album = Album.create!( title: "With Photos" )
     attach_photo!( album, io: StringIO.new( "fake" ), filename: "a.jpg" )
 
-    patch album_path( album ), params: { album: { photos: [ fixture_file_upload( "test/fixtures/files/sample.jpg", "image/jpeg" ) ] } }
+    patch backend_album_path( album ), params: { album: { photos: [ fixture_file_upload( "test/fixtures/files/sample.jpg", "image/jpeg" ) ] } }
 
     assert_equal 2, album.reload.photos.count
   end
@@ -153,7 +153,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
   test "create derives the captured period from the uploaded photos' own EXIF" do
     sign_in_as( users( :one ) )
 
-    post see_path, params: { album: { title: "EXIF Trip", photos: [
+    post backend_gallery_path, params: { album: { title: "EXIF Trip", photos: [
       fixture_file_upload( "test/fixtures/files/sample_early.jpg", "image/jpeg" ),
       fixture_file_upload( "test/fixtures/files/sample_late.jpg", "image/jpeg" )
     ] } }
@@ -169,7 +169,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
     attach_photo!( album, io: File.open( file_fixture( "sample_early.jpg" ) ), filename: "early.jpg" )
     album.refresh_captured_period!
 
-    patch album_path( album ), params: { album: { photos: [ fixture_file_upload( "test/fixtures/files/sample_late.jpg", "image/jpeg" ) ] } }
+    patch backend_album_path( album ), params: { album: { photos: [ fixture_file_upload( "test/fixtures/files/sample_late.jpg", "image/jpeg" ) ] } }
 
     assert_equal Date.new( 2024, 3, 15 ), album.reload.taken_from
     assert_equal Date.new( 2024, 8, 22 ), album.taken_until
@@ -178,7 +178,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
   test "destroy requires a signed-in admin" do
     album = Album.create!( title: "Published", published_at: 1.day.ago )
     assert_no_difference( "Album.count" ) do
-      delete album_path( album )
+      delete backend_album_path( album )
     end
   end
 
@@ -498,7 +498,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
     attach_photo!( album, io: File.open( file_fixture( "sample.jpg" ) ), filename: "first.jpg" )
     second = attach_photo!( album, io: File.open( file_fixture( "sample.jpg" ) ), filename: "second.jpg" )
 
-    patch album_path( album ), params: { album: { featured: "1", map_listed: "1", map_title: "Roadtrip", map_photo_id: second.id } }
+    patch backend_album_path( album ), params: { album: { featured: "1", map_listed: "1", map_title: "Roadtrip", map_photo_id: second.id } }
 
     album.reload
     assert album.featured?
@@ -512,7 +512,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
     album = album_in( 2024, title: "Mine" )
     other = attach_photo!( album_in( 2023, title: "Other" ), io: File.open( file_fixture( "sample.jpg" ) ), filename: "other.jpg" )
 
-    patch album_path( album ), params: { album: { map_photo_id: other.id } }
+    patch backend_album_path( album ), params: { album: { map_photo_id: other.id } }
 
     assert_response :unprocessable_entity
     assert_nil album.reload.map_photo_id
@@ -521,7 +521,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
   test "a guest can't make anything a featured work, nor list it on the map" do
     album = album_in( 2024, title: "Mine" )
 
-    patch album_path( album ), params: { album: { featured: "1", map_listed: "1" } }
+    patch backend_album_path( album ), params: { album: { featured: "1", map_listed: "1" } }
 
     assert_not album.reload.featured?
     assert_not album.map_listed?
@@ -619,6 +619,129 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
 
     get album_path( album )
     assert_select "#footer_menu", count: 0
+  end
+
+  test "an admin is offered, under each photograph of a year, to make it the year's picture on the map, and a guest is not" do
+    album = album_in( 2024, title: "Mine" )
+    photo = attach_photo!( album, io: File.open( file_fixture( "sample.jpg" ) ), filename: "mine.jpg" )
+
+    get see_path
+    assert_select "form[action='#{ year_cover_path( year: 2024 ) }']", count: 0
+
+    sign_in_as( users( :one ) )
+    get see_path
+    assert_select "form[action='#{ year_cover_path( year: 2024 ) }'] button", text: "Use as the picture of 2024 on the map"
+    assert_select "form[action='#{ year_cover_path( year: 2024 ) }'] input[name='photo_id'][value='#{ photo.id }']"
+  end
+
+  test "the picture chosen by hand for a year is said to be, to the admin, with the way to take the choice back" do
+    chosen = attach_photo!( album_in( 2024, title: "Chosen" ), io: File.open( file_fixture( "sample.jpg" ) ), filename: "chosen.jpg" )
+    attach_photo!( album_in( 2024, title: "Other" ), io: File.open( file_fixture( "sample.jpg" ) ), filename: "other.jpg" )
+    YearCover.create!( year: 2024, photo: chosen )
+    sign_in_as( users( :one ) )
+
+    get see_path
+
+    assert_select "p.field_hint", text: /you chose/
+    assert_select "form[action='#{ year_cover_path( year: 2024 ) }'] input[name='_method'][value='delete']"
+    assert_select "p.photo_edit_link", text: "The picture of 2024 on the map", count: 1
+    assert_select "form[action='#{ year_cover_path( year: 2024 ) }'] button", text: "Use as the picture of 2024 on the map", count: 1
+  end
+
+  test "while no picture is chosen for a year the admin is told which the map shows, and how to choose" do
+    attach_photo!( album_in( 2024 ), io: File.open( file_fixture( "sample.jpg" ) ), filename: "any.jpg" )
+    sign_in_as( users( :one ) )
+
+    get see_path
+
+    assert_select "p.field_hint", text: /visitors have looked at longest/
+    assert_select "input[name='_method'][value='delete']", count: 0
+  end
+
+  test "the map shows a year by the picture chosen for it" do
+    attach_photo!( album_in( 2024, title: "First" ), io: File.open( file_fixture( "sample.jpg" ) ), filename: "first.jpg" )
+    second = attach_photo!( album_in( 2024, title: "Second" ), io: File.open( file_fixture( "sample.jpg" ) ), filename: "second.jpg" )
+    YearCover.create!( year: 2024, photo: second )
+
+    get see_path
+
+    assert_select "#year_map .year_map_tile[href='#{ see_path( year: 2024 ) }'] img[src$='/second.jpg']"
+  end
+
+  test "an admin is offered, under each featured work, to make it the featured works' picture on the map, once that square is shown, and is told which the map shows" do
+    Setting.current.update!( featured_works_visible: true )
+    album = album_in( 2024, title: "Beloved", featured: true )
+    photo = attach_photo!( album, io: File.open( file_fixture( "sample.jpg" ) ), filename: "beloved.jpg" )
+
+    get see_path
+    assert_select "form[action='#{ year_cover_path( year: :featured ) }']", count: 0
+
+    sign_in_as( users( :one ) )
+    get see_path
+
+    assert_select "p.field_hint", text: /picture of the featured works visitors have looked at longest/
+    assert_select "form[action='#{ year_cover_path( year: :featured ) }'] button", text: "Use as the picture of the featured works on the map"
+    assert_select "form[action='#{ year_cover_path( year: :featured ) }'] input[name='photo_id'][value='#{ photo.id }']"
+  end
+
+  test "while the featured works have no square on the map the admin is offered no picture for it" do
+    album = album_in( 2024, title: "Beloved", featured: true )
+    attach_photo!( album, io: File.open( file_fixture( "sample.jpg" ) ), filename: "beloved.jpg" )
+    sign_in_as( users( :one ) )
+
+    get see_path
+
+    assert_select "form[action='#{ year_cover_path( year: :featured ) }']", count: 0
+    assert_select "p.field_hint", count: 0
+  end
+
+  test "a featured work on the page of its year is offered to the admin as that year's picture, like any other photograph there" do
+    album = album_in( 2024, title: "Beloved", featured: true )
+    photo = attach_photo!( album, io: File.open( file_fixture( "sample.jpg" ) ), filename: "beloved.jpg" )
+    sign_in_as( users( :one ) )
+
+    get see_path( year: 2024 )
+
+    assert_select "form[action='#{ year_cover_path( year: 2024 ) }'] button", text: "Use as the picture of 2024 on the map"
+    assert_select "form[action='#{ year_cover_path( year: 2024 ) }'] input[name='photo_id'][value='#{ photo.id }']"
+  end
+
+  test "the map shows the featured works by the picture chosen for them" do
+    Setting.current.update!( featured_works_visible: true )
+    attach_photo!( album_in( 2024, title: "First", featured: true ), io: File.open( file_fixture( "sample.jpg" ) ), filename: "first.jpg" )
+    second = attach_photo!( album_in( 2023, title: "Second", featured: true ), io: File.open( file_fixture( "sample.jpg" ) ), filename: "second.jpg" )
+    YearCover.create!( year: YearCover::FEATURED, photo: second )
+
+    get see_path
+
+    assert_select "#year_map .year_map_tile[href='#{ see_path }'] img[src$='/second.jpg']"
+  end
+
+  test "on a featured work's own page the admin is offered the featured works' picture, once their square is shown, as well as its year's" do
+    album = album_in( 2024, title: "Two shots", featured: true )
+    2.times { |i| attach_photo!( album, io: File.open( file_fixture( "sample.jpg" ) ), filename: "shot#{ i }.jpg" ) }
+    sign_in_as( users( :one ) )
+
+    get album_path( album )
+
+    assert_select "form[action='#{ year_cover_path( year: :featured ) }']", count: 0
+    assert_select "form[action='#{ year_cover_path( year: 2024 ) }'] button", text: "Use as the picture of 2024 on the map", count: 2
+
+    Setting.current.update!( featured_works_visible: true )
+    get album_path( album )
+
+    assert_select "form[action='#{ year_cover_path( year: :featured ) }'] button", text: "Use as the picture of the featured works on the map", count: 2
+    assert_select "form[action='#{ year_cover_path( year: 2024 ) }'] button", text: "Use as the picture of 2024 on the map", count: 2
+  end
+
+  test "an admin is offered the same under each photograph on an album's own page" do
+    album = album_in( 2024, title: "Two shots" )
+    2.times { |i| attach_photo!( album, io: File.open( file_fixture( "sample.jpg" ) ), filename: "shot#{ i }.jpg" ) }
+    sign_in_as( users( :one ) )
+
+    get album_path( album )
+
+    assert_select "form[action='#{ year_cover_path( year: 2024 ) }'] button", text: "Use as the picture of 2024 on the map", count: 2
   end
 
   private

@@ -3,6 +3,7 @@
 	<%= render "year_map", map: @map, page: @page %>
 	<%# page zero, the featured works, has no heading: it is where the gallery opens, and says nothing of itself %>
 	<% if @page.present? && @page != YearMap::FEATURED %><h2 class="gallery_heading<%= " undated" if @page == YearMap::UNDATED %>"><%= gallery_page_title( @page ) %></h2><% end %>
+	<%= year_cover_note( @page, @year_cover ) if admin? %>
 	<% if @albums.empty? %>
 		<p>Nothing here yet.</p>
 	<% end %>
@@ -19,6 +20,7 @@
 					<%= render "photos/info", photo: photos[ 0 ] %>
 				</p>
 				<%= link_to "Edit album", edit_album_path( album ), class: "photo_edit_link" if admin? %>
+				<%= year_cover_control( @page, photos[ 0 ], @year_cover ) if admin? %>
 			</div>
 		<% else %>
 			<%= link_to album_path( album ), id: "album-#{ album.identifier }", class: "album_cover_flow #{"draft" unless album.published?}" do %>

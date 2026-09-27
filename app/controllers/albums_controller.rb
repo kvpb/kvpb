@@ -17,9 +17,14 @@ class AlbumsController < ApplicationController
     position = @pages.index( @page )
     @newer_page = @pages[ position - 1 ] if position&.positive?
     @older_page = @pages[ position + 1 ] if position
+    @year_cover = YearCover.of( @page ) if admin? && @page
   end
 
   def show
+    return unless admin?
+    @page = @album.taken_until&.year || YearMap::UNDATED
+    @year_cover = YearCover.of( @page )
+    @featured_cover = YearCover.of( YearMap::FEATURED ) if @album.featured?
   end
 
   def new

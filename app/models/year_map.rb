@@ -1,7 +1,8 @@
 # The map of the years at the head of the gallery: a square for every year something was photographed in, each shown by the
-# photograph of that page visitors have looked at longest, and between the years whichever trips and events Karl has chosen to
-# list by hand, each placed among them by its own date, newest first. Built from the albums the visitor may see — a guest's
-# published ones, the admin's all of them — so a page never appears on it that has nothing to open
+# photograph of that page Karl chose for it or, where he hasn't, the one visitors have looked at longest, and between the years
+# whichever trips and events Karl has chosen to list by hand, each placed among them by its own date, newest first. Built from the
+# albums the visitor may see — a guest's published ones, the admin's all of them — so a page never appears on it that has nothing
+# to open
 #
 # The featured works are page zero, where the gallery opens. Their square — first of all, whatever its date, with no lettering — is
 # on the map only when there are featured works and Karl has switched it on in the settings, which it isn't until he does: page zero
@@ -101,6 +102,16 @@ class YearMap
       end
     end
 
+    # But a page's picture can be chosen by hand, and then that is the one — for as long as it still is one of that page's own
+    # photographs a visitor may see: one moved to another year, no longer a featured work's or left unpublished no longer counts, and
+    # the page goes back to the one visitors have looked at longest
+    def chosen_photo_ids
+      @chosen_photo_ids ||= begin
+        pages_of_photo = photo_rows.to_h { |id, album_id| [ id, pages_of_album[ album_id ] ] }
+        YearCover.photo_ids.select { |page, photo_id| pages_of_photo[ photo_id ]&.include?( page ) }
+      end
+    end
+
     # The same for one album: the one it has been looked at longest by, else its first
     def best_photo_id_of( album_id )
       group = photo_rows.select { |_, id| id == album_id }
@@ -109,7 +120,7 @@ class YearMap
 
     def featured_entries
       return [] unless featured_tile?
-      [ Entry.new( year: FEATURED, photo: photos[ best_photo_ids[ FEATURED ] ] ) ]
+      [ Entry.new( year: FEATURED, photo: photos[ chosen_photo_ids[ FEATURED ] || best_photo_ids[ FEATURED ] ] ) ]
     end
 
     # Whether the featured works have their square on the map: when Karl has asked for it, and only if there are any to show
@@ -123,7 +134,7 @@ class YearMap
     end
 
     def year_entries
-      years.map { |year| Entry.new( year: year, photo: photos[ best_photo_ids[ year ] ] ) }
+      years.map { |year| Entry.new( year: year, photo: photos[ chosen_photo_ids[ year ] || best_photo_ids[ year ] ] ) }
     end
 
     # Whichever albums Karl listed by hand: shown by the photograph he picked for each, or the album's own best
@@ -139,7 +150,7 @@ class YearMap
     end
 
     def shown_ids
-      tile_pages.map { |page| best_photo_ids[ page ] } + @albums.listed_on_map.map { |album| album.map_photo_id || best_photo_id_of( album.id ) }
+      tile_pages.map { |page| chosen_photo_ids[ page ] || best_photo_ids[ page ] } + @albums.listed_on_map.map { |album| album.map_photo_id || best_photo_id_of( album.id ) }
     end
 end
 
